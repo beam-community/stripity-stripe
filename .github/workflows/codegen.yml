@@ -11,8 +11,9 @@ on:
 
 jobs:
   check:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     name: Check if changed
+    timeout-minutes: 10
     strategy:
       fail-fast: false
 
@@ -27,18 +28,18 @@ jobs:
         run: |
           # check if the file exist before
           [[ -f .latest-tag-stripe-openapi-sdk ]] && CURRENT_TAG=$(<.latest-tag-stripe-openapi-sdk) || CURRENT_TAG=''
-          echo "::set-output name=CURRENT_TAG::${CURRENT_TAG}"
+          echo "CURRENT_TAG=${CURRENT_TAG}" >> "$GITHUB_OUTPUT"
       - name: Get latest Stripe SDK tag
         id: latest-tag
         run: |
-          wget https://api.github.com/repos/stripe/openapi/releases/latest
-          tag_name=$(cat latest | jq -r '.tag_name')
-          echo "::set-output name=LATEST_TAG::${tag_name}"
+          tag_name=$(curl -fsSL https://api.github.com/repos/stripe/openapi/releases/latest | jq -r '.tag_name')
+          echo "LATEST_TAG=${tag_name}" >> "$GITHUB_OUTPUT"
   generate:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
     name: Update services
     needs: check
     if: ${{ needs.check.outputs.current_tag != needs.check.outputs.latest_tag }}
+    timeout-minutes: 30
 
     env:
       LATEST_STRIPE_SDK_TAG: ${{ needs.check.outputs.latest_tag }}
@@ -48,7 +49,7 @@ jobs:
       fail-fast: false
     services:
        stripe-mock:
-         image: stripe/stripe-mock:v0.144.0
+         image: stripe/stripe-mock:v0.198.0
          ports:
            - 12111:12111
            - 12112:12112
@@ -57,8 +58,8 @@ jobs:
 
       - uses: erlef/setup-beam@v1.24.1
         with:
-          otp-version: "26"
-          elixir-version: "1.16"
+          otp-version: "27"
+          elixir-version: "1.19"
 
       - name: Checkout stripe/openapi (official OpenApi definitions)
         uses: actions/checkout@v7.0.1
@@ -74,9 +75,17 @@ jobs:
           mix local.rebar --force
           mix local.hex --force
           mix deps.get
-      - name: Test generated code
+      - name: Generate code
         run: |
           mix stripe.generate
+      - name: Update pinned Stripe API version
+        run: |
+          API_VERSION=$(jq -r '.info.version' priv/openapi/spec3.sdk.json)
+          echo "Pinning Stripe-Version to ${API_VERSION}"
+          sed -i "s/@api_version \".*\"/@api_version \"${API_VERSION}\"/" lib/stripe/api.ex
+          # Scoped to the default-version test: the next test asserts a deliberately
+          # pinned older version and must not be rewritten.
+          sed -i "/test \"gets default api version\" do/,/^  end$/ s/{\"Stripe-Version\", \".*\"}/{\"Stripe-Version\", \"${API_VERSION}\"}/" test/stripe/api_test.exs
       - name: Run formatter
         run: mix format
       - name: Test generated code
@@ -94,13 +103,15 @@ jobs:
           git config --local user.name "github-actions[bot]"
           git add priv/openapi
           git add lib/generated
+          git add lib/stripe/api.ex
+          git add test/stripe/api_test.exs
           git add .latest-tag-stripe-openapi-sdk
           echo "Update services based on ${{ env.LATEST_STRIPE_SDK_TAG }} of Stripe OpenApi SDK" >> commit-msg
           echo >> commit-msg
           echo "Reference: https://github.com/stripe/openapi/releases/tag/${{ env.LATEST_STRIPE_SDK_TAG }}" >> commit-msg
           git commit -F commit-msg
       - name: Push changes
-        uses: ad-m/github-push-action@master
+        uses: ad-m/github-push-action@881a6320fdb16eb5318c5054f31c218aec2b324c # v1.3.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: main
