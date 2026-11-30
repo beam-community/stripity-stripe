@@ -1,7 +1,7 @@
 defmodule Stripe.Source do
   use Stripe.Entity
 
-  @moduledoc "`Source` objects allow you to accept a variety of payment methods. They\nrepresent a customer's payment instrument, and can be used with the Stripe API\njust like a `Card` object: once chargeable, they can be charged, or can be\nattached to customers.\n\nStripe doesn't recommend using the deprecated [Sources API](https://stripe.com/docs/api/sources).\nWe recommend that you adopt the [PaymentMethods API](https://stripe.com/docs/api/payment_methods).\nThis newer API provides access to our latest features and payment method types.\n\nRelated guides: [Sources API](https://stripe.com/docs/sources) and [Sources & Customers](https://stripe.com/docs/sources/customers)."
+  @moduledoc "`Source` objects allow you to accept a variety of payment methods. They\nrepresent a customer's payment instrument, and can be used with the Stripe API\njust like a `Card` object: once chargeable, they can be charged, or can be\nattached to customers.\n\nThis API is deprecated. Use the [PaymentMethods API](https://docs.stripe.com/api/payment_methods) instead.\n\nRelated guides: [Sources API](https://docs.stripe.com/sources) and [Sources & Customers](https://docs.stripe.com/sources/customers)."
   (
     defstruct [
       :allow_redisplay,
@@ -45,47 +45,47 @@ defmodule Stripe.Source do
       :sofort
     ]
 
-    @typedoc "The `source` type.\n\n  * `ach_credit_transfer` \n  * `ach_debit` \n  * `acss_debit` \n  * `alipay` \n  * `allow_redisplay` This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. The field defaults to “unspecified”.\n  * `amount` A positive integer in the smallest currency unit (that is, 100 cents for $1.00, or 1 for ¥1, Japanese Yen being a zero-decimal currency) representing the total amount associated with the source. This is the amount for which the source will be chargeable once ready. Required for `single_use` sources.\n  * `au_becs_debit` \n  * `bancontact` \n  * `card` \n  * `card_present` \n  * `client_secret` The client secret of the source. Used for client-side retrieval using a publishable key.\n  * `code_verification` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO code for the currency](https://stripe.com/docs/currencies) associated with the source. This is the currency for which the source will be chargeable once ready. Required for `single_use` sources.\n  * `customer` The ID of the customer to which this source is attached. This will not be present when the source has not been attached to a customer.\n  * `eps` \n  * `flow` The authentication `flow` of the source. `flow` is one of `redirect`, `receiver`, `code_verification`, `none`.\n  * `giropay` \n  * `id` Unique identifier for the object.\n  * `ideal` \n  * `klarna` \n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `multibanco` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `owner` Information about the owner of the payment instrument that may be used or required by particular source types.\n  * `p24` \n  * `receiver` \n  * `redirect` \n  * `sepa_credit_transfer` \n  * `sepa_debit` \n  * `sofort` \n  * `source_order` \n  * `statement_descriptor` Extra information about a source. This will appear on your customer's statement every time you charge the source.\n  * `status` The status of the source, one of `canceled`, `chargeable`, `consumed`, `failed`, or `pending`. Only `chargeable` sources can be used to create a charge.\n  * `three_d_secure` \n  * `type` The `type` of the source. The `type` is a payment method, one of `ach_credit_transfer`, `ach_debit`, `alipay`, `bancontact`, `card`, `card_present`, `eps`, `giropay`, `ideal`, `multibanco`, `klarna`, `p24`, `sepa_debit`, `sofort`, `three_d_secure`, or `wechat`. An additional hash is included on the source with a name matching this value. It contains additional information specific to the [payment method](https://stripe.com/docs/sources) used.\n  * `usage` Either `reusable` or `single_use`. Whether this source should be reusable or not. Some source types may or may not be reusable by construction, while others may leave the option at creation. If an incompatible value is passed, an error will be returned.\n  * `wechat` \n"
+    @typedoc "The `source` type.\n\n  * `ach_credit_transfer` \n  * `ach_debit` \n  * `acss_debit` \n  * `alipay` \n  * `allow_redisplay` This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. The field defaults to “unspecified”.\n  * `amount` A positive integer in the smallest currency unit (that is, 100 cents for $1.00, or 1 for ¥1, Japanese Yen being a zero-decimal currency) representing the total amount associated with the source. This is the amount for which the source will be chargeable once ready. Required for `single_use` sources.\n  * `au_becs_debit` \n  * `bancontact` \n  * `card` \n  * `card_present` \n  * `client_secret` The client secret of the source. Used for client-side retrieval using a publishable key.\n  * `code_verification` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO code for the currency](https://stripe.com/docs/currencies) associated with the source. This is the currency for which the source will be chargeable once ready. Required for `single_use` sources.\n  * `customer` The ID of the customer to which this source is attached. This will not be present when the source has not been attached to a customer.\n  * `eps` \n  * `flow` The authentication `flow` of the source. `flow` is one of `redirect`, `receiver`, `code_verification`, `none`.\n  * `giropay` \n  * `id` Unique identifier for the object.\n  * `ideal` \n  * `klarna` \n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `multibanco` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `owner` Information about the owner of the payment instrument that may be used or required by particular source types.\n  * `p24` \n  * `receiver` \n  * `redirect` \n  * `sepa_credit_transfer` \n  * `sepa_debit` \n  * `sofort` \n  * `source_order` \n  * `statement_descriptor` Extra information about a source. This will appear on your customer's statement every time you charge the source.\n  * `status` The status of the source, one of `canceled`, `chargeable`, `consumed`, `failed`, or `pending`. Only `chargeable` sources can be used to create a charge.\n  * `three_d_secure` \n  * `type` The `type` of the source. The `type` is a payment method, one of `ach_credit_transfer`, `ach_debit`, `alipay`, `bancontact`, `card`, `card_present`, `eps`, `giropay`, `ideal`, `multibanco`, `klarna`, `p24`, `sepa_debit`, `sofort`, `three_d_secure`, or `wechat`. An additional hash is included on the source with a name matching this value. It contains additional information specific to the [payment method](https://docs.stripe.com/sources) used.\n  * `usage` Either `reusable` or `single_use`. Whether this source should be reusable or not. Some source types may or may not be reusable by construction, while others may leave the option at creation. If an incompatible value is passed, an error will be returned.\n  * `wechat` \n"
     @type t :: %__MODULE__{
-            ach_credit_transfer: term,
-            ach_debit: term,
-            acss_debit: term,
-            alipay: term,
+            ach_credit_transfer: Stripe.SourceTypeAchCreditTransfer.t(),
+            ach_debit: Stripe.SourceTypeAchDebit.t(),
+            acss_debit: Stripe.SourceTypeAcssDebit.t(),
+            alipay: Stripe.SourceTypeAlipay.t(),
             allow_redisplay: binary | nil,
             amount: integer | nil,
-            au_becs_debit: term,
-            bancontact: term,
-            card: term,
-            card_present: term,
+            au_becs_debit: Stripe.SourceTypeAuBecsDebit.t(),
+            bancontact: Stripe.SourceTypeBancontact.t(),
+            card: Stripe.SourceTypeCard.t(),
+            card_present: Stripe.SourceTypeCardPresent.t(),
             client_secret: binary,
             code_verification: term,
             created: integer,
             currency: binary | nil,
             customer: binary,
-            eps: term,
+            eps: Stripe.SourceTypeEps.t(),
             flow: binary,
-            giropay: term,
+            giropay: Stripe.SourceTypeGiropay.t(),
             id: binary,
-            ideal: term,
-            klarna: term,
+            ideal: Stripe.SourceTypeIdeal.t(),
+            klarna: Stripe.SourceTypeKlarna.t(),
             livemode: boolean,
             metadata: term | nil,
-            multibanco: term,
+            multibanco: Stripe.SourceTypeMultibanco.t(),
             object: binary,
             owner: term | nil,
-            p24: term,
+            p24: Stripe.SourceTypeP24.t(),
             receiver: term,
             redirect: term,
-            sepa_credit_transfer: term,
-            sepa_debit: term,
-            sofort: term,
+            sepa_credit_transfer: Stripe.SourceTypeSepaCreditTransfer.t(),
+            sepa_debit: Stripe.SourceTypeSepaDebit.t(),
+            sofort: Stripe.SourceTypeSofort.t(),
             source_order: term,
             statement_descriptor: binary | nil,
             status: binary,
-            three_d_secure: term,
+            three_d_secure: Stripe.SourceTypeThreeDSecure.t(),
             type: binary,
             usage: binary | nil,
-            wechat: term
+            wechat: Stripe.SourceTypeWechat.t()
           }
   )
 
@@ -241,7 +241,8 @@ defmodule Stripe.Source do
             [customer, id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:delete)
@@ -284,7 +285,8 @@ defmodule Stripe.Source do
             [source]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -335,7 +337,8 @@ defmodule Stripe.Source do
             [source]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -373,7 +376,8 @@ defmodule Stripe.Source do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/sources", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -423,7 +427,8 @@ defmodule Stripe.Source do
             [source]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -466,7 +471,8 @@ defmodule Stripe.Source do
             [source]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

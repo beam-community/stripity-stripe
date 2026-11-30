@@ -1,8 +1,15 @@
 defmodule Stripe.OpenApi.Phases.BuildModules do
   @moduledoc false
+
+  # Schemas whose generated module would collide with a hand-written one in lib/stripe/.
+  # "error" is the API error envelope (Stripe calls it StripeErrorResponse); it carries no
+  # operations and would be generated as Stripe.Error, clashing with lib/stripe/error.ex.
+  @excluded_schemas ~w(error)
+
   def run(blueprint, _options \\ []) do
     components =
       for {name, map} <- blueprint.source["components"]["schemas"],
+          name not in @excluded_schemas,
           # map["x-stripeOperations"] != nil,
           map["x-resourceId"] != nil || map["x-stripeResource"] != nil || name == "api_errors",
           into: %{} do

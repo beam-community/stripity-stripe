@@ -1,7 +1,7 @@
 defmodule Stripe.Charge do
   use Stripe.Entity
 
-  @moduledoc "The `Charge` object represents a single attempt to move money into your Stripe account.\nPaymentIntent confirmation is the most common way to create Charges, but [Account Debits](https://stripe.com/docs/connect/account-debits) may also create Charges.\nSome legacy payment flows create Charges directly, which is not recommended for new integrations."
+  @moduledoc "The `Charge` object represents a single attempt to move money into your Stripe account.\nPaymentIntent confirmation is the most common way to create Charges, but [Account Debits](https://docs.stripe.com/connect/account-debits) may also create Charges.\nThe create and capture methods are deprecated and will be deleted soon. If your integration uses either of them, you need to update it to use a different payment flow, such as [the Payment Intents API](https://docs.stripe.com/payments/payment-intents)."
   (
     defstruct [
       :receipt_url,
@@ -54,12 +54,12 @@ defmodule Stripe.Charge do
       :presentment_details
     ]
 
-    @typedoc "The `charge` type.\n\n  * `amount` Amount intended to be collected by this payment. A positive integer representing how much to charge in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency). The minimum amount is $0.50 US or [equivalent in charge currency](https://stripe.com/docs/currencies#minimum-and-maximum-charge-amounts). The amount value supports up to eight digits (e.g., a value of 99999999 for a USD charge of $999,999.99).\n  * `amount_captured` Amount in cents (or local equivalent) captured (can be less than the amount attribute on the charge if a partial capture was made).\n  * `amount_refunded` Amount in cents (or local equivalent) refunded (can be less than the amount attribute on the charge if a partial refund was issued).\n  * `application` ID of the Connect application that created the charge.\n  * `application_fee` The application fee (if any) for the charge. [See the Connect documentation](https://stripe.com/docs/connect/direct-charges#collect-fees) for details.\n  * `application_fee_amount` The amount of the application fee (if any) requested for the charge. [See the Connect documentation](https://stripe.com/docs/connect/direct-charges#collect-fees) for details.\n  * `authorization_code` Authorization code on the charge.\n  * `balance_transaction` ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes).\n  * `billing_details` \n  * `calculated_statement_descriptor` The full statement descriptor that is passed to card networks, and that is displayed on your customers' credit card and bank statements. Allows you to see what the statement descriptor looks like after the static and dynamic portions are combined. This value only exists for card payments.\n  * `captured` If the charge was created without capturing, this Boolean represents whether it is still uncaptured or has since been captured.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `customer` ID of the customer this charge is for if one exists.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `disputed` Whether the charge has been disputed.\n  * `failure_balance_transaction` ID of the balance transaction that describes the reversal of the balance on your account due to payment failure.\n  * `failure_code` Error code explaining reason for charge failure if available (see [the errors section](https://stripe.com/docs/error-codes) for a list of codes).\n  * `failure_message` Message to user further explaining reason for charge failure if available.\n  * `fraud_details` Information on fraud assessments for the charge.\n  * `id` Unique identifier for the object.\n  * `level3` \n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account (if any) the charge was made on behalf of without triggering an automatic transfer. See the [Connect documentation](https://stripe.com/docs/connect/separate-charges-and-transfers) for details.\n  * `outcome` Details about whether the payment was accepted, and why. See [understanding declines](https://stripe.com/docs/declines) for details.\n  * `paid` `true` if the charge succeeded, or was successfully authorized for later capture.\n  * `payment_intent` ID of the PaymentIntent associated with this charge, if one exists.\n  * `payment_method` ID of the payment method used in this charge.\n  * `payment_method_details` Details about the payment method at the time of the transaction.\n  * `presentment_details` \n  * `radar_options` \n  * `receipt_email` This is the email address that the receipt for this charge was sent to.\n  * `receipt_number` This is the transaction number that appears on email receipts sent for this charge. This attribute will be `null` until a receipt has been sent.\n  * `receipt_url` This is the URL to view the receipt for this charge. The receipt is kept up-to-date to the latest state of the charge, including any refunds. If the charge is for an Invoice, the receipt will be stylized as an Invoice receipt.\n  * `refunded` Whether the charge has been fully refunded. If the charge is only partially refunded, this attribute will still be false.\n  * `refunds` A list of refunds that have been applied to the charge.\n  * `review` ID of the review associated with this charge if one exists.\n  * `shipping` Shipping information for the charge.\n  * `source` This is a legacy field that will be removed in the future. It contains the Source, Card, or BankAccount object used for the charge. For details about the payment method used for this charge, refer to `payment_method` or `payment_method_details` instead.\n  * `source_transfer` The transfer ID which created this charge. Only present if the charge came from another Stripe account. [See the Connect documentation](https://docs.stripe.com/connect/destination-charges) for details.\n  * `statement_descriptor` For a non-card charge, text that appears on the customer's statement as the statement descriptor. This value overrides the account's default statement descriptor. For information about requirements, including the 22-character limit, see [the Statement Descriptor docs](https://docs.stripe.com/get-started/account/statement-descriptors).\n\nFor a card charge, this value is ignored unless you don't specify a `statement_descriptor_suffix`, in which case this value is used as the suffix.\n  * `statement_descriptor_suffix` Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement. If the account has no prefix value, the suffix is concatenated to the account's statement descriptor.\n  * `status` The status of the payment is either `succeeded`, `pending`, or `failed`.\n  * `transfer` ID of the transfer to the `destination` account (only applicable if the charge was created using the `destination` parameter).\n  * `transfer_data` An optional dictionary including the account to automatically transfer to as part of a destination charge. [See the Connect documentation](https://stripe.com/docs/connect/destination-charges) for details.\n  * `transfer_group` A string that identifies this transaction as part of a group. See the [Connect documentation](https://stripe.com/docs/connect/separate-charges-and-transfers#transfer-options) for details.\n"
+    @typedoc "The `charge` type.\n\n  * `amount` Amount intended to be collected by this payment. A positive integer representing how much to charge in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal) (e.g., 100 cents to charge $1.00 or 100 to charge ¥100, a zero-decimal currency). The minimum amount is $0.50 US or [equivalent in charge currency](https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts). The amount value supports up to eight digits (e.g., a value of 99999999 for a USD charge of $999,999.99).\n  * `amount_captured` Amount in cents (or local equivalent) captured (can be less than the amount attribute on the charge if a partial capture was made).\n  * `amount_refunded` Amount in cents (or local equivalent) refunded (can be less than the amount attribute on the charge if a partial refund was issued).\n  * `application` ID of the Connect application that created the charge.\n  * `application_fee` The application fee (if any) for the charge. [See the Connect documentation](https://docs.stripe.com/connect/direct-charges#collect-fees) for details.\n  * `application_fee_amount` The amount of the application fee (if any) requested for the charge. [See the Connect documentation](https://docs.stripe.com/connect/direct-charges#collect-fees) for details.\n  * `authorization_code` Authorization code on the charge.\n  * `balance_transaction` ID of the balance transaction that describes the impact of this charge on your account balance (not including refunds or disputes).\n  * `billing_details` \n  * `calculated_statement_descriptor` The full statement descriptor that is passed to card networks, and that is displayed on your customers' credit card and bank statements. Allows you to see what the statement descriptor looks like after the static and dynamic portions are combined. This value only exists for card payments.\n  * `captured` If the charge was created without capturing, this Boolean represents whether it is still uncaptured or has since been captured.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `customer` ID of the customer this charge is for if one exists.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `disputed` Whether the charge has been disputed.\n  * `failure_balance_transaction` ID of the balance transaction that describes the reversal of the balance on your account due to payment failure.\n  * `failure_code` Error code explaining reason for charge failure if available (see [the errors section](https://docs.stripe.com/error-codes) for a list of codes).\n  * `failure_message` Message to user further explaining reason for charge failure if available.\n  * `fraud_details` Information on fraud assessments for the charge.\n  * `id` Unique identifier for the object.\n  * `level3` \n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account (if any) the charge was made on behalf of without triggering an automatic transfer. See the [Connect documentation](https://docs.stripe.com/connect/separate-charges-and-transfers) for details.\n  * `outcome` Details about whether the payment was accepted, and why. See [understanding declines](https://docs.stripe.com/declines) for details.\n  * `paid` `true` if the charge succeeded, or was successfully authorized for later capture.\n  * `payment_intent` ID of the PaymentIntent associated with this charge, if one exists.\n  * `payment_method` ID of the payment method used in this charge.\n  * `payment_method_details` Details about the payment method at the time of the transaction.\n  * `presentment_details` \n  * `radar_options` \n  * `receipt_email` This is the email address that the receipt for this charge was sent to.\n  * `receipt_number` This is the transaction number that appears on email receipts sent for this charge. This attribute will be `null` until a receipt has been sent.\n  * `receipt_url` This is the URL to view the receipt for this charge. The receipt is kept up-to-date to the latest state of the charge, including any refunds. If the charge is for an Invoice, the receipt will be stylized as an Invoice receipt.\n  * `refunded` Whether the charge has been fully refunded. If the charge is only partially refunded, this attribute will still be false.\n  * `refunds` A list of refunds that have been applied to the charge.\n  * `review` ID of the review associated with this charge if one exists.\n  * `shipping` Shipping information for the charge.\n  * `source` This is a legacy field that will be removed in the future. It contains the Source, Card, or BankAccount object used for the charge. For details about the payment method used for this charge, refer to `payment_method` or `payment_method_details` instead.\n  * `source_transfer` The transfer ID which created this charge. Only present if the charge came from another Stripe account. [See the Connect documentation](https://docs.stripe.com/connect/destination-charges) for details.\n  * `statement_descriptor` For a non-card charge, text that appears on the customer's statement as the statement descriptor. This value overrides the account's default statement descriptor. For information about requirements, including the 22-character limit, see [the Statement Descriptor docs](https://docs.stripe.com/get-started/account/statement-descriptors).\n\nFor a card charge, this value is ignored unless you don't specify a `statement_descriptor_suffix`, in which case this value is used as the suffix.\n  * `statement_descriptor_suffix` Provides information about a card charge. Concatenated to the account's [statement descriptor prefix](https://docs.stripe.com/get-started/account/statement-descriptors#static) to form the complete statement descriptor that appears on the customer's statement. If the account has no prefix value, the suffix is concatenated to the account's statement descriptor.\n  * `status` The status of the payment is either `succeeded`, `pending`, or `failed`.\n  * `transfer` ID of the transfer to the `destination` account (only applicable if the charge was created using the `destination` parameter).\n  * `transfer_data` An optional dictionary including the account to automatically transfer to as part of a destination charge. [See the Connect documentation](https://docs.stripe.com/connect/destination-charges) for details.\n  * `transfer_group` A string that identifies this transaction as part of a group. See the [Connect documentation](https://docs.stripe.com/connect/separate-charges-and-transfers#transfer-options) for details.\n"
     @type t :: %__MODULE__{
             amount: integer,
             amount_captured: integer,
             amount_refunded: integer,
-            application: (binary | term) | nil,
+            application: (binary | Stripe.Application.t()) | nil,
             application_fee: (binary | Stripe.ApplicationFee.t()) | nil,
             application_fee_amount: integer | nil,
             authorization_code: binary,
@@ -95,7 +95,7 @@ defmodule Stripe.Charge do
             refunded: boolean,
             refunds: term | nil,
             review: (binary | Stripe.Review.t()) | nil,
-            shipping: term | nil,
+            shipping: Stripe.Shipping.t() | nil,
             source: Stripe.PaymentSource.t() | nil,
             source_transfer: (binary | Stripe.Transfer.t()) | nil,
             statement_descriptor: binary | nil,
@@ -140,7 +140,7 @@ defmodule Stripe.Charge do
   )
 
   (
-    @typedoc "Options to configure Radar. See [Radar Session](https://stripe.com/docs/radar/radar-session) for more information."
+    @typedoc "Options to configure Radar. See [Radar Session](https://docs.stripe.com/radar/radar-session) for more information."
     @type radar_options :: %{optional(:session) => binary}
   )
 
@@ -156,8 +156,12 @@ defmodule Stripe.Charge do
   )
 
   (
-    @typedoc "An optional dictionary including the account to automatically transfer to as part of a destination charge. [See the Connect documentation](https://stripe.com/docs/connect/destination-charges) for details."
-    @type transfer_data :: %{optional(:amount) => integer, optional(:destination) => binary}
+    @typedoc "An optional dictionary including the account to automatically transfer to as part of a destination charge. [See the Connect documentation](https://docs.stripe.com/connect/destination-charges) for details."
+    @type transfer_data :: %{
+            optional(:amount) => integer,
+            optional(:description) => binary,
+            optional(:destination) => binary
+          }
   )
 
   (
@@ -184,7 +188,8 @@ defmodule Stripe.Charge do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/charges", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -227,7 +232,8 @@ defmodule Stripe.Charge do
             [charge]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -256,7 +262,8 @@ defmodule Stripe.Charge do
       def search(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/charges/search", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -268,7 +275,7 @@ defmodule Stripe.Charge do
   (
     nil
 
-    @doc "<p>This method is no longer recommended—use the <a href=\"/docs/api/payment_intents\">Payment Intents API</a>\nto initiate a new payment instead. Confirmation of the PaymentIntent creates the <code>Charge</code>\nobject used to request payment.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/charges`\n"
+    @doc "<p>This method is deprecated and will be removed soon. If your integration uses it, you need to update it to use a different payment flow, such as <a href=\"/docs/payments/payment-intents\">the Payment Intents API</a>.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/charges`\n"
     (
       @spec create(
               params :: %{
@@ -297,7 +304,8 @@ defmodule Stripe.Charge do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/charges", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -349,7 +357,8 @@ defmodule Stripe.Charge do
             [charge]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -361,7 +370,7 @@ defmodule Stripe.Charge do
   (
     nil
 
-    @doc "<p>Capture the payment of an existing, uncaptured charge that was created with the <code>capture</code> option set to false.</p>\n\n<p>Uncaptured payments expire a set number of days after they are created (<a href=\"/docs/charges/placing-a-hold\">7 by default</a>), after which they are marked as refunded and capture attempts will fail.</p>\n\n<p>Don’t use this method to capture a PaymentIntent-initiated charge. Use <a href=\"/docs/api/payment_intents/capture\">Capture a PaymentIntent</a>.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/charges/{charge}/capture`\n"
+    @doc "<p>This method is deprecated and will be removed soon. If your integration uses it, you need to update it to use a different payment flow, such as <a href=\"/docs/payments/payment-intents\">the Payment Intents API</a>.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/charges/{charge}/capture`\n"
     (
       @spec capture(
               charge :: binary(),
@@ -402,7 +411,8 @@ defmodule Stripe.Charge do
             [charge]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

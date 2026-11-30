@@ -5,7 +5,7 @@ defmodule Stripe.Entitlements.Feature do
   (
     defstruct [:active, :id, :livemode, :lookup_key, :metadata, :name, :object]
 
-    @typedoc "The `entitlements.feature` type.\n\n  * `active` Inactive features cannot be attached to new products and will not be returned from the features list endpoint.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `lookup_key` A unique key you provide as your own system identifier. This may be up to 80 characters.\n  * `metadata` Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` The feature's name, for your own purpose, not meant to be displayable to the customer.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n"
+    @typedoc "The `entitlements.feature` type.\n\n  * `active` Inactive features cannot be attached to new products and will not be returned from the features list endpoint.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `lookup_key` A unique key you provide as your own system identifier. This may be up to 80 characters.\n  * `metadata` Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` The feature's name, for your own purpose, not meant to be displayable to the customer.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n"
     @type t :: %__MODULE__{
             active: boolean,
             id: binary,
@@ -39,7 +39,8 @@ defmodule Stripe.Entitlements.Feature do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/entitlements/features", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -85,7 +86,8 @@ defmodule Stripe.Entitlements.Feature do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -114,7 +116,8 @@ defmodule Stripe.Entitlements.Feature do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/entitlements/features", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -165,7 +168,8 @@ defmodule Stripe.Entitlements.Feature do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

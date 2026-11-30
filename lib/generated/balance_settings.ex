@@ -21,6 +21,7 @@ defmodule Stripe.BalanceSettings do
   (
     @typedoc "Settings specific to the account's payouts."
     @type payouts :: %{
+            optional(:automatic_transfer_rules_by_currency) => map() | binary,
             optional(:minimum_balance_by_currency) => map() | binary,
             optional(:schedule) => schedule,
             optional(:statement_descriptor) => binary
@@ -39,7 +40,19 @@ defmodule Stripe.BalanceSettings do
 
   (
     @typedoc "Settings related to the account's balance settlement timing."
-    @type settlement_timing :: %{optional(:delay_days_override) => integer | binary}
+    @type settlement_timing :: %{
+            optional(:delay_days_override) => integer | binary,
+            optional(:start_of_day) => start_of_day | binary
+          }
+  )
+
+  (
+    @typedoc nil
+    @type start_of_day :: %{
+            optional(:hour) => integer,
+            optional(:minutes) => integer,
+            optional(:timezone) => binary
+          }
   )
 
   (
@@ -54,7 +67,8 @@ defmodule Stripe.BalanceSettings do
       def retrieve(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/balance_settings", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -78,7 +92,8 @@ defmodule Stripe.BalanceSettings do
       def update(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/balance_settings", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

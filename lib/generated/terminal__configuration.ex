@@ -6,33 +6,49 @@ defmodule Stripe.Terminal.Configuration do
     defstruct [
       :bbpos_wisepad3,
       :bbpos_wisepos_e,
+      :cellular,
       :id,
       :is_account_default,
       :livemode,
       :name,
       :object,
       :offline,
+      :reader_security,
       :reboot_window,
       :stripe_s700,
+      :stripe_s710,
+      :stripe_t600,
       :tipping,
+      :verifone_m425,
       :verifone_p400,
+      :verifone_p630,
+      :verifone_ux700,
+      :verifone_v660p,
       :wifi
     ]
 
-    @typedoc "The `terminal.configuration` type.\n\n  * `bbpos_wisepad3` \n  * `bbpos_wisepos_e` \n  * `id` Unique identifier for the object.\n  * `is_account_default` Whether this Configuration is the default for your account\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `name` String indicating the name of the Configuration object, set by the user\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `offline` \n  * `reboot_window` \n  * `stripe_s700` \n  * `tipping` \n  * `verifone_p400` \n  * `wifi` \n"
+    @typedoc "The `terminal.configuration` type.\n\n  * `bbpos_wisepad3` \n  * `bbpos_wisepos_e` \n  * `cellular` \n  * `id` Unique identifier for the object.\n  * `is_account_default` Whether this Configuration is the default for your account\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `name` String indicating the name of the Configuration object, set by the user\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `offline` \n  * `reader_security` \n  * `reboot_window` \n  * `stripe_s700` \n  * `stripe_s710` \n  * `stripe_t600` \n  * `tipping` \n  * `verifone_m425` \n  * `verifone_p400` \n  * `verifone_p630` \n  * `verifone_ux700` \n  * `verifone_v660p` \n  * `wifi` \n"
     @type t :: %__MODULE__{
             bbpos_wisepad3: term,
             bbpos_wisepos_e: term,
+            cellular: term,
             id: binary,
             is_account_default: boolean | nil,
             livemode: boolean,
             name: binary | nil,
             object: binary,
             offline: term,
+            reader_security: term,
             reboot_window: term,
             stripe_s700: term,
+            stripe_s710: term,
+            stripe_t600: term,
             tipping: term,
+            verifone_m425: term,
             verifone_p400: term,
+            verifone_p630: term,
+            verifone_ux700: term,
+            verifone_v660p: term,
             wifi: term
           }
   )
@@ -66,8 +82,8 @@ defmodule Stripe.Terminal.Configuration do
   )
 
   (
-    @typedoc "Tipping configuration for BGN"
-    @type bgn :: %{
+    @typedoc "Tipping configuration for CAD"
+    @type cad :: %{
             optional(:fixed_amounts) => list(integer),
             optional(:percentages) => list(integer),
             optional(:smart_tip_threshold) => integer
@@ -75,12 +91,8 @@ defmodule Stripe.Terminal.Configuration do
   )
 
   (
-    @typedoc "Tipping configuration for CAD"
-    @type cad :: %{
-            optional(:fixed_amounts) => list(integer),
-            optional(:percentages) => list(integer),
-            optional(:smart_tip_threshold) => integer
-          }
+    @typedoc nil
+    @type cellular :: %{optional(:enabled) => boolean}
   )
 
   (
@@ -241,6 +253,11 @@ defmodule Stripe.Terminal.Configuration do
   )
 
   (
+    @typedoc nil
+    @type reader_security :: %{optional(:admin_menu_passcode) => binary | binary}
+  )
+
+  (
     @typedoc "Reboot time settings for readers. that support customized reboot time configuration."
     @type reboot_window :: %{optional(:end_hour) => integer, optional(:start_hour) => integer}
   )
@@ -278,11 +295,20 @@ defmodule Stripe.Terminal.Configuration do
   )
 
   (
+    @typedoc "An object containing device type specific settings for Stripe S710 readers."
+    @type stripe_s710 :: %{optional(:splashscreen) => binary | binary}
+  )
+
+  (
+    @typedoc "An object containing device type specific settings for Stripe T600 readers."
+    @type stripe_t600 :: %{optional(:splashscreen) => binary | binary}
+  )
+
+  (
     @typedoc nil
     @type tipping :: %{
             optional(:aed) => aed,
             optional(:aud) => aud,
-            optional(:bgn) => bgn,
             optional(:cad) => cad,
             optional(:chf) => chf,
             optional(:czk) => czk,
@@ -315,8 +341,28 @@ defmodule Stripe.Terminal.Configuration do
   )
 
   (
+    @typedoc "An object containing device type specific settings for Verifone M425 readers."
+    @type verifone_m425 :: %{optional(:splashscreen) => binary | binary}
+  )
+
+  (
     @typedoc "An object containing device type specific settings for Verifone P400 readers."
     @type verifone_p400 :: %{optional(:splashscreen) => binary | binary}
+  )
+
+  (
+    @typedoc "An object containing device type specific settings for Verifone P630 readers."
+    @type verifone_p630 :: %{optional(:splashscreen) => binary | binary}
+  )
+
+  (
+    @typedoc "An object containing device type specific settings for Verifone UX700 readers."
+    @type verifone_ux700 :: %{optional(:splashscreen) => binary | binary}
+  )
+
+  (
+    @typedoc "An object containing device type specific settings for Verifone V660p readers."
+    @type verifone_v660p :: %{optional(:splashscreen) => binary | binary}
   )
 
   (
@@ -362,7 +408,8 @@ defmodule Stripe.Terminal.Configuration do
             [configuration]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -391,7 +438,8 @@ defmodule Stripe.Terminal.Configuration do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/terminal/configurations", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -437,7 +485,8 @@ defmodule Stripe.Terminal.Configuration do
             [configuration]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -455,13 +504,21 @@ defmodule Stripe.Terminal.Configuration do
               params :: %{
                 optional(:bbpos_wisepad3) => bbpos_wisepad3,
                 optional(:bbpos_wisepos_e) => bbpos_wisepos_e,
+                optional(:cellular) => cellular | binary,
                 optional(:expand) => list(binary),
                 optional(:name) => binary,
                 optional(:offline) => offline | binary,
+                optional(:reader_security) => reader_security | binary,
                 optional(:reboot_window) => reboot_window,
                 optional(:stripe_s700) => stripe_s700,
+                optional(:stripe_s710) => stripe_s710,
+                optional(:stripe_t600) => stripe_t600,
                 optional(:tipping) => tipping | binary,
+                optional(:verifone_m425) => verifone_m425,
                 optional(:verifone_p400) => verifone_p400,
+                optional(:verifone_p630) => verifone_p630,
+                optional(:verifone_ux700) => verifone_ux700,
+                optional(:verifone_v660p) => verifone_v660p,
                 optional(:wifi) => wifi | binary
               },
               opts :: Keyword.t()
@@ -472,7 +529,8 @@ defmodule Stripe.Terminal.Configuration do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/terminal/configurations", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -491,13 +549,21 @@ defmodule Stripe.Terminal.Configuration do
               params :: %{
                 optional(:bbpos_wisepad3) => bbpos_wisepad3 | binary,
                 optional(:bbpos_wisepos_e) => bbpos_wisepos_e | binary,
+                optional(:cellular) => cellular | binary,
                 optional(:expand) => list(binary),
                 optional(:name) => binary,
                 optional(:offline) => offline | binary,
+                optional(:reader_security) => reader_security | binary,
                 optional(:reboot_window) => reboot_window | binary,
                 optional(:stripe_s700) => stripe_s700 | binary,
+                optional(:stripe_s710) => stripe_s710 | binary,
+                optional(:stripe_t600) => stripe_t600 | binary,
                 optional(:tipping) => tipping | binary,
+                optional(:verifone_m425) => verifone_m425 | binary,
                 optional(:verifone_p400) => verifone_p400 | binary,
+                optional(:verifone_p630) => verifone_p630 | binary,
+                optional(:verifone_ux700) => verifone_ux700 | binary,
+                optional(:verifone_v660p) => verifone_v660p | binary,
                 optional(:wifi) => wifi | binary
               },
               opts :: Keyword.t()
@@ -529,7 +595,8 @@ defmodule Stripe.Terminal.Configuration do
             [configuration]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

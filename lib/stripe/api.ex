@@ -9,7 +9,7 @@ defmodule Stripe.API do
 
   @pool_name __MODULE__
 
-  @api_version "2025-11-17.clover"
+  @api_version "2026-11-18.endive"
   @idempotency_key_header "Idempotency-Key"
   @default_max_attempts 3
   @default_base_backoff 500

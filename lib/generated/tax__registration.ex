@@ -1,7 +1,7 @@
 defmodule Stripe.Tax.Registration do
   use Stripe.Entity
 
-  @moduledoc "A Tax `Registration` lets us know that your business is registered to collect tax on payments within a region, enabling you to [automatically collect tax](https://stripe.com/docs/tax).\n\nStripe doesn't register on your behalf with the relevant authorities when you create a Tax `Registration` object. For more information on how to register to collect tax, see [our guide](https://stripe.com/docs/tax/registering).\n\nRelated guide: [Using the Registrations API](https://stripe.com/docs/tax/registrations-api)"
+  @moduledoc "A Tax `Registration` lets us know that your business is registered to collect tax on payments within a region, enabling you to [automatically collect tax](https://docs.stripe.com/tax).\n\nStripe doesn't register on your behalf with the relevant authorities when you create a Tax `Registration` object. For more information on how to register to collect tax, see [our guide](https://docs.stripe.com/tax/registering).\n\nRelated guide: [Using the Registrations API](https://docs.stripe.com/tax/registrations-api)"
   (
     defstruct [
       :active_from,
@@ -15,7 +15,7 @@ defmodule Stripe.Tax.Registration do
       :status
     ]
 
-    @typedoc "The `tax.registration` type.\n\n  * `active_from` Time at which the registration becomes active. Measured in seconds since the Unix epoch.\n  * `country` Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).\n  * `country_options` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `expires_at` If set, the registration stops being active at this time. If not set, the registration will be active indefinitely. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The status of the registration. This field is present for convenience and can be deduced from `active_from` and `expires_at`.\n"
+    @typedoc "The `tax.registration` type.\n\n  * `active_from` Time at which the registration becomes active. Measured in seconds since the Unix epoch.\n  * `country` Two-letter country code ([ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2)).\n  * `country_options` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `expires_at` If set, the registration stops being active at this time. If not set, the registration will be active indefinitely. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The status of the registration. This field is present for convenience and can be deduced from `active_from` and `expires_at`.\n"
     @type t :: %__MODULE__{
             active_from: integer,
             country: binary,
@@ -27,6 +27,11 @@ defmodule Stripe.Tax.Registration do
             object: binary,
             status: binary
           }
+  )
+
+  (
+    @typedoc "Options for the admission tax registration."
+    @type admissions_tax :: %{optional(:jurisdiction) => binary}
   )
 
   (
@@ -55,6 +60,11 @@ defmodule Stripe.Tax.Registration do
             optional(:standard) => standard,
             optional(:type) => :ioss | :oss_non_union | :oss_union | :standard
           }
+  )
+
+  (
+    @typedoc "Options for the attendance tax registration."
+    @type attendance_tax :: %{optional(:jurisdiction) => binary}
   )
 
   (
@@ -124,6 +134,11 @@ defmodule Stripe.Tax.Registration do
   )
 
   (
+    @typedoc "Options for the registration in BW."
+    @type bw :: %{optional(:type) => :simplified}
+  )
+
+  (
     @typedoc "Options for the registration in BY."
     @type by :: %{optional(:type) => :simplified}
   )
@@ -144,6 +159,11 @@ defmodule Stripe.Tax.Registration do
   (
     @typedoc "Options for the registration in CH."
     @type ch :: %{optional(:standard) => standard, optional(:type) => :standard}
+  )
+
+  (
+    @typedoc "Options for the registration in CI."
+    @type ci :: %{optional(:type) => :simplified}
   )
 
   (
@@ -216,19 +236,23 @@ defmodule Stripe.Tax.Registration do
             optional(:ie) => ie,
             optional(:id) => id,
             optional(:es) => es,
+            optional(:lk) => lk,
             optional(:sg) => sg,
             optional(:gn) => gn,
             optional(:ru) => ru,
             optional(:cl) => cl,
             optional(:hu) => hu,
             optional(:kr) => kr,
+            optional(:ci) => ci,
             optional(:az) => az,
             optional(:ae) => ae,
+            optional(:gh) => gh,
             optional(:ke) => ke,
             optional(:jp) => jp,
             optional(:lv) => lv,
             optional(:no) => no,
             optional(:cz) => cz,
+            optional(:mu) => mu,
             optional(:ca) => ca,
             optional(:tj) => tj,
             optional(:al) => al,
@@ -239,6 +263,7 @@ defmodule Stripe.Tax.Registration do
             optional(:nz) => nz,
             optional(:dk) => dk,
             optional(:my) => my,
+            optional(:bw) => bw,
             optional(:la) => la,
             optional(:sr) => sr,
             optional(:mk) => mk,
@@ -337,10 +362,16 @@ defmodule Stripe.Tax.Registration do
   )
 
   (
+    @typedoc "Options for the entertainment tax registration."
+    @type entertainment_tax :: %{optional(:jurisdiction) => binary}
+  )
+
+  (
     @typedoc "Options for the registration in ES."
     @type es :: %{
+            optional(:igic) => igic,
             optional(:standard) => standard,
-            optional(:type) => :ioss | :oss_non_union | :oss_union | :standard
+            optional(:type) => :igic | :ioss | :oss_non_union | :oss_union | :standard
           }
   )
 
@@ -376,6 +407,11 @@ defmodule Stripe.Tax.Registration do
   )
 
   (
+    @typedoc "Options for the registration in GH."
+    @type gh :: %{optional(:type) => :simplified}
+  )
+
+  (
     @typedoc "Options for the registration in GN."
     @type gn :: %{optional(:standard) => standard, optional(:type) => :standard}
   )
@@ -386,6 +422,16 @@ defmodule Stripe.Tax.Registration do
             optional(:standard) => standard,
             optional(:type) => :ioss | :oss_non_union | :oss_union | :standard
           }
+  )
+
+  (
+    @typedoc "Options for the gross receipts tax registration."
+    @type gross_receipts_tax :: %{optional(:jurisdiction) => binary}
+  )
+
+  (
+    @typedoc "Options for the hospitality tax registration."
+    @type hospitality_tax :: %{optional(:jurisdiction) => binary}
   )
 
   (
@@ -415,6 +461,11 @@ defmodule Stripe.Tax.Registration do
             optional(:standard) => standard,
             optional(:type) => :ioss | :oss_non_union | :oss_union | :standard
           }
+  )
+
+  (
+    @typedoc "Options for the IGIC registration."
+    @type igic :: %{optional(:place_of_supply_scheme) => :inbound_goods | :standard}
   )
 
   (
@@ -471,6 +522,11 @@ defmodule Stripe.Tax.Registration do
   )
 
   (
+    @typedoc "Options for the registration in LK."
+    @type lk :: %{optional(:type) => :simplified}
+  )
+
+  (
     @typedoc "Options for the local amusement tax registration."
     @type local_amusement_tax :: %{optional(:jurisdiction) => binary}
   )
@@ -497,6 +553,11 @@ defmodule Stripe.Tax.Registration do
   )
 
   (
+    @typedoc "Options for the luxury tax registration."
+    @type luxury_tax :: %{optional(:jurisdiction) => binary}
+  )
+
+  (
     @typedoc "Options for the registration in LV."
     @type lv :: %{
             optional(:standard) => standard,
@@ -507,6 +568,11 @@ defmodule Stripe.Tax.Registration do
   (
     @typedoc "Options for the registration in MA."
     @type ma :: %{optional(:type) => :simplified}
+  )
+
+  (
+    @typedoc "Options for the mass transit parking tax registration."
+    @type mass_transit_parking_tax :: %{optional(:jurisdiction) => binary}
   )
 
   (
@@ -535,6 +601,11 @@ defmodule Stripe.Tax.Registration do
             optional(:standard) => standard,
             optional(:type) => :ioss | :oss_non_union | :oss_union | :standard
           }
+  )
+
+  (
+    @typedoc "Options for the registration in MU."
+    @type mu :: %{optional(:type) => :simplified}
   )
 
   (
@@ -581,6 +652,11 @@ defmodule Stripe.Tax.Registration do
   )
 
   (
+    @typedoc "Options for the parking tax registration."
+    @type parking_tax :: %{optional(:jurisdiction) => binary}
+  )
+
+  (
     @typedoc "Options for the registration in PE."
     @type pe :: %{optional(:type) => :simplified}
   )
@@ -609,6 +685,11 @@ defmodule Stripe.Tax.Registration do
             optional(:standard) => standard,
             optional(:type) => :ioss | :oss_non_union | :oss_union | :standard
           }
+  )
+
+  (
+    @typedoc "Options for the resort tax registration."
+    @type resort_tax :: %{optional(:jurisdiction) => binary}
   )
 
   (
@@ -694,6 +775,11 @@ defmodule Stripe.Tax.Registration do
   )
 
   (
+    @typedoc "Options for the tourism tax registration."
+    @type tourism_tax :: %{optional(:jurisdiction) => binary}
+  )
+
+  (
     @typedoc "Options for the registration in TR."
     @type tr :: %{optional(:type) => :simplified}
   )
@@ -721,17 +807,45 @@ defmodule Stripe.Tax.Registration do
   (
     @typedoc "Options for the registration in US."
     @type us :: %{
+            optional(:admissions_tax) => admissions_tax,
+            optional(:attendance_tax) => attendance_tax,
+            optional(:entertainment_tax) => entertainment_tax,
+            optional(:gross_receipts_tax) => gross_receipts_tax,
+            optional(:hospitality_tax) => hospitality_tax,
             optional(:local_amusement_tax) => local_amusement_tax,
             optional(:local_lease_tax) => local_lease_tax,
+            optional(:luxury_tax) => luxury_tax,
+            optional(:mass_transit_parking_tax) => mass_transit_parking_tax,
+            optional(:parking_tax) => parking_tax,
+            optional(:resort_tax) => resort_tax,
             optional(:state) => binary,
             optional(:state_sales_tax) => state_sales_tax,
+            optional(:tourism_tax) => tourism_tax,
             optional(:type) =>
-              :local_amusement_tax
+              :admissions_tax
+              | :attendance_tax
+              | :digital_excise_tax
+              | :entertainment_tax
+              | :gross_receipts_tax
+              | :hospitality_tax
+              | :local_amusement_tax
               | :local_lease_tax
+              | :luxury_tax
+              | :mass_transit_parking_tax
+              | :parking_tax
+              | :resort_tax
               | :state_communications_tax
               | :state_retail_delivery_fee
               | :state_sales_tax
+              | :tourism_tax
+              | :utility_users_tax,
+            optional(:utility_users_tax) => utility_users_tax
           }
+  )
+
+  (
+    @typedoc "Options for the utility users tax registration."
+    @type utility_users_tax :: %{optional(:jurisdiction) => binary}
   )
 
   (
@@ -785,7 +899,8 @@ defmodule Stripe.Tax.Registration do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/tax/registrations", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -831,7 +946,8 @@ defmodule Stripe.Tax.Registration do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -861,7 +977,8 @@ defmodule Stripe.Tax.Registration do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/tax/registrations", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -911,7 +1028,8 @@ defmodule Stripe.Tax.Registration do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
