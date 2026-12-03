@@ -1,7 +1,7 @@
 defmodule Stripe.Treasury.OutboundPayment do
   use Stripe.Entity
 
-  @moduledoc "Use [OutboundPayments](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/out-of/outbound-payments) to send funds to another party's external bank account or [FinancialAccount](https://stripe.com/docs/api#financial_accounts). To send money to an account belonging to the same user, use an [OutboundTransfer](https://stripe.com/docs/api#outbound_transfers).\n\nSimulate OutboundPayment state changes with the `/v1/test_helpers/treasury/outbound_payments` endpoints. These methods can only be called on test mode objects.\n\nRelated guide: [Moving money with Treasury using OutboundPayment objects](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/out-of/outbound-payments)"
+  @moduledoc "Legacy OutboundPayments are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect). Use [Outbound Payments](https://docs.stripe.com/api/v2/money-management/outbound-payments) instead of building a new v1 integration.\n\nUse [OutboundPayments](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/out-of/outbound-payments) to send funds to another party's external bank account or [FinancialAccount](https://docs.stripe.com/api#financial_accounts). To send money to an account belonging to the same user, use an [OutboundTransfer](https://docs.stripe.com/api#outbound_transfers).\n\nSimulate OutboundPayment state changes with the `/v1/test_helpers/treasury/outbound_payments` endpoints. These methods can only be called on test mode objects.\n\nRelated guide: [Moving money with Treasury using OutboundPayment objects](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/out-of/outbound-payments)"
   (
     defstruct [
       :amount,
@@ -28,7 +28,7 @@ defmodule Stripe.Treasury.OutboundPayment do
       :transaction
     ]
 
-    @typedoc "The `treasury.outbound_payment` type.\n\n  * `amount` Amount (in cents) transferred.\n  * `cancelable` Returns `true` if the object can be canceled, and `false` otherwise.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `customer` ID of the [customer](https://stripe.com/docs/api/customers) to whom an OutboundPayment is sent.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `destination_payment_method` The PaymentMethod via which an OutboundPayment is sent. This field can be empty if the OutboundPayment was created using `destination_payment_method_data`.\n  * `destination_payment_method_details` Details about the PaymentMethod for an OutboundPayment.\n  * `end_user_details` Details about the end user.\n  * `expected_arrival_date` The date when funds are expected to arrive in the destination account.\n  * `financial_account` The FinancialAccount that funds were pulled from.\n  * `hosted_regulatory_receipt_url` A [hosted transaction receipt](https://stripe.com/docs/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `returned_details` Details about a returned OutboundPayment. Only set when the status is `returned`.\n  * `statement_descriptor` The description that appears on the receiving end for an OutboundPayment (for example, bank statement for external bank transfer).\n  * `status` Current status of the OutboundPayment: `processing`, `failed`, `posted`, `returned`, `canceled`. An OutboundPayment is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundPayment has been \"confirmed\" and funds have left the account, or to `failed` or `canceled`. If an OutboundPayment fails to arrive at its destination, its status will change to `returned`.\n  * `status_transitions` \n  * `tracking_details` Details about network-specific tracking information if available.\n  * `transaction` The Transaction associated with this object.\n"
+    @typedoc "The `treasury.outbound_payment` type.\n\n  * `amount` Amount (in cents) transferred.\n  * `cancelable` Returns `true` if the object can be canceled, and `false` otherwise.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `customer` ID of the [customer](https://docs.stripe.com/api/customers) to whom an OutboundPayment is sent.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `destination_payment_method` The PaymentMethod via which an OutboundPayment is sent. This field can be empty if the OutboundPayment was created using `destination_payment_method_data`.\n  * `destination_payment_method_details` Details about the PaymentMethod for an OutboundPayment.\n  * `end_user_details` Details about the end user.\n  * `expected_arrival_date` The date when funds are expected to arrive in the destination account.\n  * `financial_account` The FinancialAccount that funds were pulled from.\n  * `hosted_regulatory_receipt_url` A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `returned_details` Details about a returned OutboundPayment. Only set when the status is `returned`.\n  * `statement_descriptor` The description that appears on the receiving end for an OutboundPayment (for example, bank statement for external bank transfer).\n  * `status` Current status of the OutboundPayment: `processing`, `failed`, `posted`, `returned`, `canceled`. An OutboundPayment is `processing` if it has been created and is pending. The status changes to `posted` once the OutboundPayment has been \"confirmed\" and funds have left the account, or to `failed` or `canceled`. If an OutboundPayment fails to arrive at its destination, its status will change to `returned`.\n  * `status_transitions` \n  * `tracking_details` Details about network-specific tracking information if available.\n  * `transaction` The Transaction associated with this object.\n"
     @type t :: %__MODULE__{
             amount: integer,
             cancelable: boolean,
@@ -49,7 +49,8 @@ defmodule Stripe.Treasury.OutboundPayment do
             returned_details: term | nil,
             statement_descriptor: binary,
             status: binary,
-            status_transitions: term,
+            status_transitions:
+              Stripe.TreasuryOutboundPaymentsResourceOutboundPaymentResourceStatusTransitions.t(),
             tracking_details: term | nil,
             transaction: binary | Stripe.Treasury.Transaction.t()
           }
@@ -179,7 +180,8 @@ defmodule Stripe.Treasury.OutboundPayment do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/treasury/outbound_payments", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -225,7 +227,8 @@ defmodule Stripe.Treasury.OutboundPayment do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -237,7 +240,7 @@ defmodule Stripe.Treasury.OutboundPayment do
   (
     nil
 
-    @doc "<p>Updates a test mode created OutboundPayment with tracking details. The OutboundPayment must not be cancelable, and cannot be in the <code>canceled</code> or <code>failed</code> states.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/outbound_payments/{id}`\n"
+    @doc "<p>Updates a test <code>OutboundPayment</code> with tracking details. The <code>OutboundPayment</code> must not be cancelable, and can’t be in the <code>canceled</code> or <code>failed</code> states.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/outbound_payments/{id}`\n"
     (
       @spec update(
               id :: binary(),
@@ -274,7 +277,8 @@ defmodule Stripe.Treasury.OutboundPayment do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -286,7 +290,7 @@ defmodule Stripe.Treasury.OutboundPayment do
   (
     nil
 
-    @doc "<p>Transitions a test mode created OutboundPayment to the <code>failed</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/outbound_payments/{id}/fail`\n"
+    @doc "<p>Transitions a test <code>OutboundPayment</code> to the <code>failed</code> status. The <code>OutboundPayment</code> must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/outbound_payments/{id}/fail`\n"
     (
       @spec fail(
               id :: binary(),
@@ -320,7 +324,8 @@ defmodule Stripe.Treasury.OutboundPayment do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -332,7 +337,7 @@ defmodule Stripe.Treasury.OutboundPayment do
   (
     nil
 
-    @doc "<p>Transitions a test mode created OutboundPayment to the <code>posted</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/outbound_payments/{id}/post`\n"
+    @doc "<p>Transitions a test <code>OutboundPayment</code> to the <code>posted</code> status. The <code>OutboundPayment</code> must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/outbound_payments/{id}/post`\n"
     (
       @spec post(
               id :: binary(),
@@ -366,7 +371,8 @@ defmodule Stripe.Treasury.OutboundPayment do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -378,7 +384,7 @@ defmodule Stripe.Treasury.OutboundPayment do
   (
     nil
 
-    @doc "<p>Transitions a test mode created OutboundPayment to the <code>returned</code> status. The OutboundPayment must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/outbound_payments/{id}/return`\n"
+    @doc "<p>Transitions a test <code>OutboundPayment</code> to the <code>returned</code> status. The <code>OutboundPayment</code> must already be in the <code>posted</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/outbound_payments/{id}/return`\n"
     (
       @spec return_outbound_payment(
               id :: binary(),
@@ -415,7 +421,8 @@ defmodule Stripe.Treasury.OutboundPayment do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -453,7 +460,8 @@ defmodule Stripe.Treasury.OutboundPayment do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/treasury/outbound_payments", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -499,7 +507,8 @@ defmodule Stripe.Treasury.OutboundPayment do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

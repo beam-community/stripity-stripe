@@ -1,7 +1,7 @@
 defmodule Stripe.Coupon do
   use Stripe.Entity
 
-  @moduledoc "A coupon contains information about a percent-off or amount-off discount you\nmight want to apply to a customer. Coupons may be applied to [subscriptions](https://stripe.com/docs/api#subscriptions), [invoices](https://stripe.com/docs/api#invoices),\n[checkout sessions](https://stripe.com/docs/api/checkout/sessions), [quotes](https://stripe.com/docs/api#quotes), and more. Coupons do not work with conventional one-off [charges](https://stripe.com/docs/api#create_charge) or [payment intents](https://stripe.com/docs/api/payment_intents)."
+  @moduledoc "A coupon defines a fixed or custom discount. Fixed discounts take a percentage or amount off, while\n[custom coupons](https://docs.stripe.com/billing/subscriptions/script-coupons) use scripts to calculate discounts dynamically for subscriptions and invoices.\nYou can apply coupons to customers' [subscriptions](https://docs.stripe.com/api#subscriptions), [invoices](https://docs.stripe.com/api#invoices),\n[Checkout Sessions](https://docs.stripe.com/api/checkout/sessions), [quotes](https://docs.stripe.com/api#quotes), and other supported billing objects.\nThe optional [applies_to.products](/api/coupons/object#coupon_object-applies_to-products) property limits which product line items are eligible for the discount, independently of where you apply the coupon.\nCoupons don't work with conventional one-off [charges](/api/charges/create) or [payment intents](https://docs.stripe.com/api/payment_intents)."
   (
     defstruct [
       :amount_off,
@@ -23,7 +23,7 @@ defmodule Stripe.Coupon do
       :valid
     ]
 
-    @typedoc "The `coupon` type.\n\n  * `amount_off` Amount (in the `currency` specified) that will be taken off the subtotal of any invoices for this customer.\n  * `applies_to` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` If `amount_off` has been set, the three-letter [ISO code for the currency](https://stripe.com/docs/currencies) of the amount to take off.\n  * `currency_options` Coupons defined in each available currency option. Each key must be a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html) and a [supported currency](https://stripe.com/docs/currencies).\n  * `duration` One of `forever`, `once`, or `repeating`. Describes how long a customer who applies this coupon will get the discount.\n  * `duration_in_months` If `duration` is `repeating`, the number of months the coupon applies. Null if coupon `duration` is `forever` or `once`.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `max_redemptions` Maximum number of times this coupon can be redeemed, in total, across all customers, before it is no longer valid.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` Name of the coupon displayed to customers on for instance invoices or receipts.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `percent_off` Percent that will be taken off the subtotal of any invoices for this customer for the duration of the coupon. For example, a coupon with percent_off of 50 will make a $ (or local equivalent)100 invoice $ (or local equivalent)50 instead.\n  * `redeem_by` Date after which the coupon can no longer be redeemed.\n  * `times_redeemed` Number of times this coupon has been applied to a customer.\n  * `valid` Taking account of the above properties, whether this coupon can still be applied to a customer.\n"
+    @typedoc "The `coupon` type.\n\n  * `amount_off` Amount (in the `currency` specified) that will be taken off the subtotal of any invoices for this customer.\n  * `applies_to` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` If `amount_off` has been set, the three-letter [ISO code for the currency](https://stripe.com/docs/currencies) of the amount to take off.\n  * `currency_options` Coupons defined in each available currency option. Each key must be a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html) and a [supported currency](https://stripe.com/docs/currencies).\n  * `duration` One of `forever`, `once`, or `repeating`. Describes how long a customer who applies this coupon will get the discount.\n  * `duration_in_months` If `duration` is `repeating`, the number of months the coupon applies. Null if coupon `duration` is `forever` or `once`.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `max_redemptions` Maximum number of times this coupon can be redeemed, in total, across all customers, before it is no longer valid.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` Name of the coupon displayed to customers on for instance invoices or receipts.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `percent_off` Percent that will be taken off the subtotal of any invoices for this customer for the duration of the coupon. For example, a coupon with percent_off of 50 will make a $ (or local equivalent)100 invoice $ (or local equivalent)50 instead.\n  * `redeem_by` Date after which the coupon can no longer be redeemed.\n  * `times_redeemed` Number of times this coupon has been applied to a customer.\n  * `valid` Taking account of the above properties, whether this coupon can still be applied to a customer.\n"
     @type t :: %__MODULE__{
             amount_off: integer | nil,
             applies_to: term,
@@ -91,7 +91,8 @@ defmodule Stripe.Coupon do
             [coupon]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -120,7 +121,8 @@ defmodule Stripe.Coupon do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/coupons", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -163,7 +165,8 @@ defmodule Stripe.Coupon do
             [coupon]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -198,7 +201,8 @@ defmodule Stripe.Coupon do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/coupons", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -246,7 +250,8 @@ defmodule Stripe.Coupon do
             [coupon]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

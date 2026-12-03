@@ -1,7 +1,7 @@
 defmodule Stripe.Account do
   use Stripe.Entity
 
-  @moduledoc "This is an object representing a Stripe account. You can retrieve it to see\nproperties on the account like its current requirements or if the account is\nenabled to make live charges or receive payouts.\n\nFor accounts where [controller.requirement_collection](/api/accounts/object#account_object-controller-requirement_collection)\nis `application`, which includes Custom accounts, the properties below are always\nreturned.\n\nFor accounts where [controller.requirement_collection](/api/accounts/object#account_object-controller-requirement_collection)\nis `stripe`, which includes Standard and Express accounts, some properties are only returned\nuntil you create an [Account Link](/api/account_links) or [Account Session](/api/account_sessions)\nto start Connect Onboarding. Learn about the [differences between accounts](/connect/accounts)."
+  @moduledoc "For new integrations, we recommend using the [Accounts v2 API](/api/v2/core/accounts), in place of /v1/accounts and /v1/customers to represent a user.\n\nThis is an object representing a Stripe account. You can retrieve it to see\nproperties on the account like its current requirements or if the account is\nenabled to make live charges or receive payouts.\n\nFor accounts where [controller.requirement_collection](/api/accounts/object#account_object-controller-requirement_collection)\nis `application`, which includes Custom accounts, the properties below are always\nreturned.\n\nFor accounts where [controller.requirement_collection](/api/accounts/object#account_object-controller-requirement_collection)\nis `stripe`, which includes Standard and Express accounts, some properties are only returned\nuntil you create an [Account Link](/api/account_links) or [Account Session](/api/account_sessions)\nto start Connect Onboarding. Learn about the [differences between accounts](/connect/accounts)."
   (
     defstruct [
       :business_profile,
@@ -29,7 +29,7 @@ defmodule Stripe.Account do
       :type
     ]
 
-    @typedoc "The `account` type.\n\n  * `business_profile` Business information about the account.\n  * `business_type` The business type.\n  * `capabilities` \n  * `charges_enabled` Whether the account can process charges.\n  * `company` \n  * `controller` \n  * `country` The account's country.\n  * `created` Time at which the account was connected. Measured in seconds since the Unix epoch.\n  * `default_currency` Three-letter ISO currency code representing the default currency for the account. This must be a currency that [Stripe supports in the account's country](https://stripe.com/docs/payouts).\n  * `details_submitted` Whether account details have been submitted. Accounts with Stripe Dashboard access, which includes Standard accounts, cannot receive payouts before this is true. Accounts where this is false should be directed to [an onboarding flow](/connect/onboarding) to finish submitting account details.\n  * `email` An email address associated with the account. It's not used for authentication and Stripe doesn't market to this field without explicit approval from the platform.\n  * `external_accounts` External accounts (bank accounts and debit cards) currently attached to this account. External accounts are only returned for requests where `controller[is_controller]` is true.\n  * `future_requirements` \n  * `groups` The groups associated with the account.\n  * `id` Unique identifier for the object.\n  * `individual` \n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payouts_enabled` Whether the funds in this account can be paid out.\n  * `requirements` \n  * `settings` Options for customizing how the account functions within Stripe.\n  * `tos_acceptance` \n  * `type` The Stripe account type. Can be `standard`, `express`, `custom`, or `none`.\n"
+    @typedoc "The `account` type.\n\n  * `business_profile` Business information about the account.\n  * `business_type` The business type.\n  * `capabilities` \n  * `charges_enabled` Whether the account can process charges.\n  * `company` \n  * `controller` \n  * `country` The account's country.\n  * `created` Time at which the account was connected. Measured in seconds since the Unix epoch.\n  * `default_currency` Three-letter ISO currency code representing the default currency for the account. This must be a currency that [Stripe supports in the account's country](https://stripe.com/docs/payouts).\n  * `details_submitted` Whether account details have been submitted. Accounts with Stripe Dashboard access, which includes Standard accounts, cannot receive payouts before this is true. Accounts where this is false should be directed to [an onboarding flow](/connect/onboarding) to finish submitting account details.\n  * `email` An email address associated with the account. It's not used for authentication and Stripe doesn't market to this field without explicit approval from the platform.\n  * `external_accounts` External accounts (bank accounts and debit cards) currently attached to this account. External accounts are only returned for requests where `controller[is_controller]` is true.\n  * `future_requirements` \n  * `groups` The groups associated with the account.\n  * `id` Unique identifier for the object.\n  * `individual` \n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payouts_enabled` Whether the funds in this account can be paid out.\n  * `requirements` \n  * `settings` Options for customizing how the account functions within Stripe.\n  * `tos_acceptance` \n  * `type` The Stripe account type. Can be `standard`, `express`, `custom`, or `none`.\n"
     @type t :: %__MODULE__{
             business_profile: term | nil,
             business_type: binary | nil,
@@ -68,7 +68,7 @@ defmodule Stripe.Account do
   )
 
   (
-    @typedoc "The company's primary address."
+    @typedoc "The individual's primary address."
     @type address :: %{
             optional(:city) => binary,
             optional(:country) => binary,
@@ -93,7 +93,7 @@ defmodule Stripe.Account do
   )
 
   (
-    @typedoc "The Kanji variation of the individual's primary address (Japan only)."
+    @typedoc "The Kanji variation of the company's primary address (Japan only)."
     @type address_kanji :: %{
             optional(:city) => binary,
             optional(:country) => binary,
@@ -102,6 +102,18 @@ defmodule Stripe.Account do
             optional(:postal_code) => binary,
             optional(:state) => binary,
             optional(:town) => binary
+          }
+  )
+
+  (
+    @typedoc "The location where the business is administered."
+    @type administrative_address :: %{
+            optional(:city) => binary,
+            optional(:country) => binary,
+            optional(:line1) => binary,
+            optional(:line2) => binary,
+            optional(:postal_code) => binary,
+            optional(:state) => binary
           }
   )
 
@@ -135,6 +147,11 @@ defmodule Stripe.Account do
   )
 
   (
+    @typedoc "The app_distribution capability."
+    @type app_distribution :: %{optional(:requested) => boolean}
+  )
+
+  (
     @typedoc "The au_becs_debit_payments capability."
     @type au_becs_debit_payments :: %{optional(:requested) => boolean}
   )
@@ -165,8 +182,18 @@ defmodule Stripe.Account do
   )
 
   (
+    @typedoc "The bizum_payments capability."
+    @type bizum_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
     @typedoc "The blik_payments capability."
     @type blik_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
+    @typedoc "The blik_recurring_payments capability."
+    @type blik_recurring_payments :: %{optional(:requested) => boolean}
   )
 
   (
@@ -201,6 +228,7 @@ defmodule Stripe.Account do
             optional(:monthly_estimated_revenue) => monthly_estimated_revenue,
             optional(:name) => binary,
             optional(:product_description) => binary,
+            optional(:specified_commercial_transactions_act_url) => binary | binary,
             optional(:support_address) => support_address,
             optional(:support_email) => binary,
             optional(:support_phone) => binary,
@@ -216,10 +244,13 @@ defmodule Stripe.Account do
             optional(:gb_bank_transfer_payments) => gb_bank_transfer_payments,
             optional(:satispay_payments) => satispay_payments,
             optional(:mobilepay_payments) => mobilepay_payments,
+            optional(:sunbit_payments) => sunbit_payments,
             optional(:revolut_pay_payments) => revolut_pay_payments,
             optional(:samsung_pay_payments) => samsung_pay_payments,
             optional(:bank_transfer_payments) => bank_transfer_payments,
             optional(:acss_debit_payments) => acss_debit_payments,
+            optional(:blik_recurring_payments) => blik_recurring_payments,
+            optional(:paypay_payments) => paypay_payments,
             optional(:tax_reporting_us_1099_k) => tax_reporting_us_1099_k,
             optional(:us_bank_transfer_payments) => us_bank_transfer_payments,
             optional(:swish_payments) => swish_payments,
@@ -227,10 +258,12 @@ defmodule Stripe.Account do
             optional(:ideal_payments) => ideal_payments,
             optional(:bacs_debit_payments) => bacs_debit_payments,
             optional(:paynow_payments) => paynow_payments,
+            optional(:payto_payments) => payto_payments,
             optional(:giropay_payments) => giropay_payments,
             optional(:amazon_pay_payments) => amazon_pay_payments,
             optional(:grabpay_payments) => grabpay_payments,
             optional(:multibanco_payments) => multibanco_payments,
+            optional(:bizum_payments) => bizum_payments,
             optional(:fpx_payments) => fpx_payments,
             optional(:sepa_debit_payments) => sepa_debit_payments,
             optional(:legacy_payments) => legacy_payments,
@@ -251,17 +284,22 @@ defmodule Stripe.Account do
             optional(:kakao_pay_payments) => kakao_pay_payments,
             optional(:oxxo_payments) => oxxo_payments,
             optional(:india_international_payments) => india_international_payments,
+            optional(:app_distribution) => app_distribution,
             optional(:mx_bank_transfer_payments) => mx_bank_transfer_payments,
             optional(:cashapp_payments) => cashapp_payments,
             optional(:bancontact_payments) => bancontact_payments,
             optional(:sepa_bank_transfer_payments) => sepa_bank_transfer_payments,
             optional(:payco_payments) => payco_payments,
+            optional(:wero_payments) => wero_payments,
+            optional(:upi_payments) => upi_payments,
+            optional(:scalapay_payments) => scalapay_payments,
             optional(:klarna_payments) => klarna_payments,
             optional(:blik_payments) => blik_payments,
             optional(:promptpay_payments) => promptpay_payments,
             optional(:konbini_payments) => konbini_payments,
             optional(:zip_payments) => zip_payments,
             optional(:billie_payments) => billie_payments,
+            optional(:sequra_payments) => sequra_payments,
             optional(:afterpay_clearpay_payments) => afterpay_clearpay_payments,
             optional(:naver_pay_payments) => naver_pay_payments,
             optional(:card_payments) => card_payments,
@@ -276,18 +314,13 @@ defmodule Stripe.Account do
   )
 
   (
-    @typedoc "The card_issuing capability."
-    @type card_issuing :: %{optional(:requested) => boolean}
+    @typedoc "Settings specific to the account's use of the Card Issuing product."
+    @type card_issuing :: %{optional(:tos_acceptance) => tos_acceptance}
   )
 
   (
-    @typedoc "Settings specific to card charging on the account."
-    @type card_payments :: %{
-            optional(:decline_on) => decline_on,
-            optional(:statement_descriptor_prefix) => binary,
-            optional(:statement_descriptor_prefix_kana) => binary | binary,
-            optional(:statement_descriptor_prefix_kanji) => binary | binary
-          }
+    @typedoc "The card_payments capability."
+    @type card_payments :: %{optional(:requested) => boolean}
   )
 
   (
@@ -306,6 +339,7 @@ defmodule Stripe.Account do
             optional(:address) => address,
             optional(:address_kana) => address_kana,
             optional(:address_kanji) => address_kanji,
+            optional(:administrative_address) => administrative_address,
             optional(:directors_provided) => boolean,
             optional(:directorship_declaration) => directorship_declaration,
             optional(:executives_provided) => boolean,
@@ -319,6 +353,8 @@ defmodule Stripe.Account do
             optional(:ownership_exemption_reason) =>
               :qualified_entity_exceeds_ownership_threshold | :qualifies_as_financial_institution,
             optional(:phone) => binary,
+            optional(:physical_address) => physical_address,
+            optional(:principal_place_of_business) => principal_place_of_business,
             optional(:registration_date) => registration_date | binary,
             optional(:registration_number) => binary,
             optional(:representative_declaration) => representative_declaration,
@@ -359,7 +395,7 @@ defmodule Stripe.Account do
   )
 
   (
-    @typedoc "One or more documents showing the company's Memorandum of Association."
+    @typedoc "One or more documents showing the company's governing document (for example, a memorandum of association, constitution, or articles of association)."
     @type company_memorandum_of_association :: %{optional(:files) => list(binary)}
   )
 
@@ -379,7 +415,7 @@ defmodule Stripe.Account do
   )
 
   (
-    @typedoc "A hash of configuration describing the account controller's attributes."
+    @typedoc "Configures the account's Dashboard access, loss liability, requirements collection, and Stripe fee responsibility."
     @type controller :: %{
             optional(:fees) => fees,
             optional(:losses) => losses,
@@ -441,7 +477,7 @@ defmodule Stripe.Account do
             optional(:company_registration_verification) => company_registration_verification,
             optional(:company_tax_id_verification) => company_tax_id_verification,
             optional(:proof_of_address) => proof_of_address,
-            optional(:proof_of_registration) => proof_of_registration,
+            optional(:proof_of_business_presence) => proof_of_business_presence,
             optional(:proof_of_ultimate_beneficial_ownership) =>
               proof_of_ultimate_beneficial_ownership
           }
@@ -485,6 +521,11 @@ defmodule Stripe.Account do
   (
     @typedoc "The ideal_payments capability."
     @type ideal_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
+    @typedoc "Additional information about your business's website."
+    @type in_development :: %{optional(:password) => binary, optional(:username) => binary}
   )
 
   (
@@ -662,8 +703,42 @@ defmodule Stripe.Account do
   )
 
   (
+    @typedoc "The paypay_payments capability."
+    @type paypay_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
+    @typedoc "The payto_payments capability."
+    @type payto_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
+    @typedoc "A location where the business has a meaningful physical operating presence."
+    @type physical_address :: %{
+            optional(:city) => binary,
+            optional(:country) => binary,
+            optional(:line1) => binary,
+            optional(:line2) => binary,
+            optional(:postal_code) => binary,
+            optional(:state) => binary
+          }
+  )
+
+  (
     @typedoc "The pix_payments capability."
     @type pix_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
+    @typedoc "The primary location where the business conducts operations."
+    @type principal_place_of_business :: %{
+            optional(:city) => binary,
+            optional(:country) => binary,
+            optional(:line1) => binary,
+            optional(:line2) => binary,
+            optional(:postal_code) => binary,
+            optional(:state) => binary
+          }
   )
 
   (
@@ -677,13 +752,24 @@ defmodule Stripe.Account do
   )
 
   (
+    @typedoc "One or more documents that demonstrate proof of business presence."
+    @type proof_of_business_presence :: %{optional(:files) => list(binary)}
+  )
+
+  (
     @typedoc "One or more documents showing the company’s proof of registration with the national business registry."
-    @type proof_of_registration :: %{optional(:files) => list(binary)}
+    @type proof_of_registration :: %{
+            optional(:files) => list(binary),
+            optional(:signer) => signer
+          }
   )
 
   (
     @typedoc "One or more documents that demonstrate proof of ultimate beneficial ownership."
-    @type proof_of_ultimate_beneficial_ownership :: %{optional(:files) => list(binary)}
+    @type proof_of_ultimate_beneficial_ownership :: %{
+            optional(:files) => list(binary),
+            optional(:signer) => signer
+          }
   )
 
   (
@@ -729,6 +815,11 @@ defmodule Stripe.Account do
   )
 
   (
+    @typedoc "Additional information about your business's website."
+    @type restricted :: %{optional(:payment_flow_file) => binary}
+  )
+
+  (
     @typedoc "The revolut_pay_payments capability."
     @type revolut_pay_payments :: %{optional(:requested) => boolean}
   )
@@ -741,6 +832,11 @@ defmodule Stripe.Account do
   (
     @typedoc "The satispay_payments capability."
     @type satispay_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
+    @typedoc "The scalapay_payments capability."
+    @type scalapay_payments :: %{optional(:requested) => boolean}
   )
 
   (
@@ -768,6 +864,11 @@ defmodule Stripe.Account do
   )
 
   (
+    @typedoc "The sequra_payments capability."
+    @type sequra_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
     @typedoc "Options for customizing how the account functions within Stripe."
     @type settings :: %{
             optional(:bacs_debit_payments) => bacs_debit_payments,
@@ -777,7 +878,24 @@ defmodule Stripe.Account do
             optional(:invoices) => invoices,
             optional(:payments) => payments,
             optional(:payouts) => payouts,
+            optional(:paypay_payments) => paypay_payments,
+            optional(:sepa_debit_payments) => sepa_debit_payments,
             optional(:treasury) => treasury
+          }
+  )
+
+  (
+    @typedoc "Information regarding the person signing the document if applicable."
+    @type signer :: %{optional(:person) => binary}
+  )
+
+  (
+    @typedoc "Details regarding your business's website."
+    @type site :: %{
+            optional(:accessible) => map(),
+            optional(:in_development) => in_development,
+            optional(:restricted) => restricted,
+            optional(:type) => :accessible | :in_development | :restricted
           }
   )
 
@@ -789,6 +907,11 @@ defmodule Stripe.Account do
   (
     @typedoc "A hash of configuration for Stripe-hosted dashboards."
     @type stripe_dashboard :: %{optional(:type) => :express | :full | :none}
+  )
+
+  (
+    @typedoc "The sunbit_payments capability."
+    @type sunbit_payments :: %{optional(:requested) => boolean}
   )
 
   (
@@ -843,6 +966,11 @@ defmodule Stripe.Account do
   )
 
   (
+    @typedoc "The upi_payments capability."
+    @type upi_payments :: %{optional(:requested) => boolean}
+  )
+
+  (
     @typedoc "The us_bank_account_ach_payments capability."
     @type us_bank_account_ach_payments :: %{optional(:requested) => boolean}
   )
@@ -855,6 +983,11 @@ defmodule Stripe.Account do
   (
     @typedoc "Information on the verification state of the company."
     @type verification :: %{optional(:document) => document}
+  )
+
+  (
+    @typedoc "The wero_payments capability."
+    @type wero_payments :: %{optional(:requested) => boolean}
   )
 
   (
@@ -893,7 +1026,8 @@ defmodule Stripe.Account do
             [account]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -911,7 +1045,8 @@ defmodule Stripe.Account do
       def retrieve(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/account", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -941,7 +1076,8 @@ defmodule Stripe.Account do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/accounts", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -987,7 +1123,8 @@ defmodule Stripe.Account do
             [account]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1039,7 +1176,8 @@ defmodule Stripe.Account do
             [account]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1051,7 +1189,7 @@ defmodule Stripe.Account do
   (
     nil
 
-    @doc "<p>With <a href=\"/docs/connect\">Connect</a>, you can create Stripe accounts for your users.\nTo do this, you’ll first need to <a href=\"https://dashboard.stripe.com/account/applications/settings\">register your platform</a>.</p>\n\n<p>If you’ve already collected information for your connected accounts, you <a href=\"/docs/connect/best-practices#onboarding\">can prefill that information</a> when\ncreating the account. Connect Onboarding won’t ask for the prefilled information during account onboarding.\nYou can prefill any information on the account.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/accounts`\n"
+    @doc "<p>With <a href=\"/docs/connect\">Connect</a>, you can create Stripe accounts for your users.\nTo do this, you’ll first need to <a href=\"https://dashboard.stripe.com/account/applications/settings\">register your platform</a>.</p>\n\n<p>If you’ve already collected information for your connected accounts, you <a href=\"/connect/marketplace/tasks/create#prefill-account-information\">can prefill that information</a> when\ncreating the account. Connect Onboarding won’t ask for the prefilled information during account onboarding.\nYou can prefill any information on the account.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/accounts`\n"
     (
       @spec create(
               params :: %{
@@ -1080,7 +1218,8 @@ defmodule Stripe.Account do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/accounts", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1140,7 +1279,8 @@ defmodule Stripe.Account do
             [account]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1152,11 +1292,22 @@ defmodule Stripe.Account do
   (
     nil
 
-    @doc "<p>With <a href=\"/connect\">Connect</a>, you can reject accounts that you have flagged as suspicious.</p>\n\n<p>Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected. Test-mode accounts can be rejected at any time. Live-mode accounts can only be rejected after all balances are zero.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/accounts/{account}/reject`\n"
+    @doc "<p>With <a href=\"/connect\">Connect</a>, you can reject accounts that you have flagged as suspicious.</p>\n\n<p>Only accounts where your platform is liable for negative account balances, which includes Custom and Express accounts, can be rejected.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/accounts/{account}/reject`\n"
     (
       @spec reject(
               account :: binary(),
-              params :: %{optional(:expand) => list(binary), optional(:reason) => binary},
+              params :: %{
+                optional(:expand) => list(binary),
+                optional(:payouts_action) => :none | :pause,
+                optional(:reason) =>
+                  :credit
+                  | :fraud_no_intent_to_fulfill
+                  | :fraud_other
+                  | :fraud_payment_method_casher
+                  | :fraud_payment_method_tester
+                  | :other
+                  | :terms_of_service
+              },
               opts :: Keyword.t()
             ) :: {:ok, Stripe.Account.t()} | {:error, Stripe.ApiErrors.t()} | {:error, term()}
       def reject(account, params \\ %{}, opts \\ []) do
@@ -1183,7 +1334,52 @@ defmodule Stripe.Account do
             [account]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
+        |> Stripe.Request.put_endpoint(path)
+        |> Stripe.Request.put_params(params)
+        |> Stripe.Request.put_method(:post)
+        |> Stripe.Request.make_request()
+      end
+    )
+  )
+
+  (
+    nil
+
+    @doc "<p>With Connect, you can unreject accounts that you have previously rejected.</p>\n\n<p>Only accounts that were rejected by your platform can be unrejected. This API cannot be used to unreject accounts that were rejected by Stripe.</p>\n\n<p>Unreject will only enable charges and/or payouts if there are no other restrictions other than those placed by a previous rejection. If you have separately paused charges and/or payouts outside of rejection, those pauses will remain in place after unrejection.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/accounts/{account}/unreject`\n"
+    (
+      @spec unreject(
+              account :: binary(),
+              params :: %{optional(:expand) => list(binary)},
+              opts :: Keyword.t()
+            ) :: {:ok, Stripe.Account.t()} | {:error, Stripe.ApiErrors.t()} | {:error, term()}
+      def unreject(account, params \\ %{}, opts \\ []) do
+        path =
+          Stripe.OpenApi.Path.replace_path_params(
+            "/v1/accounts/{account}/unreject",
+            [
+              %{
+                __struct__: OpenApiGen.Blueprint.Parameter,
+                in: "path",
+                name: "account",
+                required: true,
+                schema: %{
+                  __struct__: OpenApiGen.Blueprint.Parameter.Schema,
+                  any_of: [],
+                  items: [],
+                  name: "account",
+                  properties: [],
+                  title: nil,
+                  type: "string"
+                }
+              }
+            ],
+            [account]
+          )
+
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

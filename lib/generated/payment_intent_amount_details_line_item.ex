@@ -15,7 +15,7 @@ defmodule Stripe.PaymentIntentAmountDetailsLineItem do
       :unit_of_measure
     ]
 
-    @typedoc "The `payment_intent_amount_details_line_item` type.\n\n  * `discount_amount` The discount applied on this line item represented in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). An integer greater than 0.\n\nThis field is mutually exclusive with the `amount_details[discount_amount]` field.\n  * `id` Unique identifier for the object.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payment_method_options` Payment method-specific information for line items.\n  * `product_code` The product code of the line item, such as an SKU. Required for L3 rates. At most 12 characters long.\n  * `product_name` The product name of the line item. Required for L3 rates. At most 1024 characters long.\n\nFor Cards, this field is truncated to 26 alphanumeric characters before being sent to the card networks. For Paypal, this field is truncated to 127 characters.\n  * `quantity` The quantity of items. Required for L3 rates. An integer greater than 0.\n  * `tax` Contains information about the tax on the item.\n  * `unit_cost` The unit cost of the line item represented in the [smallest currency unit](https://stripe.com/docs/currencies#zero-decimal). Required for L3 rates. An integer greater than or equal to 0.\n  * `unit_of_measure` A unit of measure for the line item, such as gallons, feet, meters, etc. Required for L3 rates. At most 12 alphanumeric characters long.\n"
+    @typedoc "The `payment_intent_amount_details_line_item` type.\n\n  * `discount_amount` The discount applied on this line item represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). An integer greater than 0.\n\nThis field is mutually exclusive with the `amount_details[discount_amount]` field.\n  * `id` Unique identifier for the object.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payment_method_options` Payment method-specific information for line items.\n  * `product_code` The product code of the line item, such as an SKU. Required for L3 rates. At most 12 characters long.\n  * `product_name` The product name of the line item. Required for L3 rates. At most 1024 characters long.\n\nFor Cards, this field is truncated to 26 alphanumeric characters before being sent to the card networks. For PayPal, this field is truncated to 127 characters.\n  * `quantity` The quantity of items. Required for L3 rates. An integer greater than 0.\n  * `tax` Contains information about the tax on the item.\n  * `unit_cost` The unit cost of the line item represented in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). Required for L3 rates. An integer greater than or equal to 0.\n  * `unit_of_measure` A unit of measure for the line item, such as gallons, feet, meters, etc. Required for L3 rates. At most 12 alphanumeric characters long.\n"
     @type t :: %__MODULE__{
             discount_amount: integer | nil,
             id: binary,
@@ -72,7 +72,8 @@ defmodule Stripe.PaymentIntentAmountDetailsLineItem do
             [intent]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

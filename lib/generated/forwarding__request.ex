@@ -17,7 +17,7 @@ defmodule Stripe.Forwarding.Request do
       :url
     ]
 
-    @typedoc "The `forwarding.request` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payment_method` The PaymentMethod to insert into the forwarded request. Forwarding previously consumed PaymentMethods is allowed.\n  * `replacements` The field kinds to be replaced in the forwarded request.\n  * `request_context` Context about the request from Stripe's servers to the destination endpoint.\n  * `request_details` The request that was sent to the destination endpoint. We redact any sensitive fields.\n  * `response_details` The response that the destination endpoint returned to us. We redact any sensitive fields.\n  * `url` The destination URL for the forwarded request. Must be supported by the config.\n"
+    @typedoc "The `forwarding.request` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payment_method` The PaymentMethod to insert into the forwarded request. Forwarding previously consumed PaymentMethods is allowed.\n  * `replacements` The field kinds to be replaced in the forwarded request.\n  * `request_context` Context about the request from Stripe's servers to the destination endpoint.\n  * `request_details` The request that was sent to the destination endpoint. We redact any sensitive fields.\n  * `response_details` The response that the destination endpoint returned to us. We redact any sensitive fields.\n  * `url` The destination URL for the forwarded request. Must be supported by the config.\n"
     @type t :: %__MODULE__{
             created: integer,
             id: binary,
@@ -74,7 +74,8 @@ defmodule Stripe.Forwarding.Request do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/forwarding/requests", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -120,7 +121,8 @@ defmodule Stripe.Forwarding.Request do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -158,7 +160,8 @@ defmodule Stripe.Forwarding.Request do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/forwarding/requests", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

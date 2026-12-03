@@ -4,10 +4,12 @@ defmodule Stripe.SubscriptionItem do
   @moduledoc "Subscription items allow you to create customer subscriptions with more than\none plan, making it easy to represent complex billing relationships."
   (
     defstruct [
+      :billed_until,
       :billing_thresholds,
       :created,
       :current_period_end,
       :current_period_start,
+      :current_trial,
       :discounts,
       :id,
       :metadata,
@@ -19,12 +21,14 @@ defmodule Stripe.SubscriptionItem do
       :tax_rates
     ]
 
-    @typedoc "The `subscription_item` type.\n\n  * `billing_thresholds` Define thresholds at which an invoice will be sent, and the related subscription advanced to a new billing period\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `current_period_end` The end time of this subscription item's current billing period.\n  * `current_period_start` The start time of this subscription item's current billing period.\n  * `discounts` The discounts applied to the subscription item. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount.\n  * `id` Unique identifier for the object.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `plan` \n  * `price` \n  * `quantity` The [quantity](https://stripe.com/docs/subscriptions/quantities) of the plan to which the customer should be subscribed.\n  * `subscription` The `subscription` this `subscription_item` belongs to.\n  * `tax_rates` The tax rates which apply to this `subscription_item`. When set, the `default_tax_rates` on the subscription do not apply to this `subscription_item`.\n"
+    @typedoc "The `subscription_item` type.\n\n  * `billed_until` The time period the subscription item has been billed for.\n  * `billing_thresholds` Define thresholds at which an invoice will be sent, and the related subscription advanced to a new billing period\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `current_period_end` The end time of this subscription item's current billing period.\n  * `current_period_start` The start time of this subscription item's current billing period.\n  * `current_trial` The current trial that is applied to this subscription item.\n  * `discounts` The discounts applied to the subscription item. Subscription item discounts are applied before subscription discounts. Use `expand[]=discounts` to expand each discount.\n  * `id` Unique identifier for the object.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `plan` \n  * `price` \n  * `quantity` The [quantity](https://docs.stripe.com/subscriptions/quantities) of the plan to which the customer should be subscribed.\n  * `subscription` The `subscription` this `subscription_item` belongs to.\n  * `tax_rates` The tax rates which apply to this `subscription_item`. When set, the `default_tax_rates` on the subscription do not apply to this `subscription_item`.\n"
     @type t :: %__MODULE__{
+            billed_until: integer,
             billing_thresholds: term | nil,
             created: integer,
             current_period_end: integer,
             current_period_start: integer,
+            current_trial: term | nil,
             discounts: term,
             id: binary,
             metadata: term,
@@ -43,6 +47,11 @@ defmodule Stripe.SubscriptionItem do
   )
 
   (
+    @typedoc "The trial offer to apply to this subscription item."
+    @type current_trial :: %{optional(:trial_offer) => binary}
+  )
+
+  (
     @typedoc nil
     @type discounts :: %{
             optional(:coupon) => binary,
@@ -52,7 +61,7 @@ defmodule Stripe.SubscriptionItem do
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object inline."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object inline."
     @type price_data :: %{
             optional(:currency) => binary,
             optional(:product) => binary,
@@ -80,6 +89,11 @@ defmodule Stripe.SubscriptionItem do
               item :: binary(),
               params :: %{
                 optional(:clear_usage) => boolean,
+                optional(:payment_behavior) =>
+                  :allow_incomplete
+                  | :default_incomplete
+                  | :error_if_incomplete
+                  | :pending_if_incomplete,
                 optional(:proration_behavior) => :always_invoice | :create_prorations | :none,
                 optional(:proration_date) => integer
               },
@@ -112,7 +126,8 @@ defmodule Stripe.SubscriptionItem do
             [item]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:delete)
@@ -142,7 +157,8 @@ defmodule Stripe.SubscriptionItem do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/subscription_items", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -188,7 +204,8 @@ defmodule Stripe.SubscriptionItem do
             [item]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -205,6 +222,7 @@ defmodule Stripe.SubscriptionItem do
       @spec create(
               params :: %{
                 optional(:billing_thresholds) => billing_thresholds | binary,
+                optional(:current_trial) => current_trial,
                 optional(:discounts) => list(discounts) | binary,
                 optional(:expand) => list(binary),
                 optional(:metadata) => %{optional(binary) => binary},
@@ -230,7 +248,8 @@ defmodule Stripe.SubscriptionItem do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/subscription_items", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -248,6 +267,7 @@ defmodule Stripe.SubscriptionItem do
               item :: binary(),
               params :: %{
                 optional(:billing_thresholds) => billing_thresholds | binary,
+                optional(:current_trial) => current_trial,
                 optional(:discounts) => list(discounts) | binary,
                 optional(:expand) => list(binary),
                 optional(:metadata) => %{optional(binary) => binary} | binary,
@@ -294,7 +314,8 @@ defmodule Stripe.SubscriptionItem do
             [item]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

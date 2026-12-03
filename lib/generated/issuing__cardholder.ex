@@ -1,7 +1,7 @@
 defmodule Stripe.Issuing.Cardholder do
   use Stripe.Entity
 
-  @moduledoc "An Issuing `Cardholder` object represents an individual or business entity who is [issued](https://stripe.com/docs/issuing) cards.\n\nRelated guide: [How to create a cardholder](https://stripe.com/docs/issuing/cards/virtual/issue-cards#create-cardholder)"
+  @moduledoc "An Issuing `Cardholder` object represents an individual or business entity who is [issued](https://docs.stripe.com/issuing) cards.\n\nRelated guide: [How to create a cardholder](https://docs.stripe.com/issuing/cards/virtual/issue-cards#create-cardholder)"
   (
     defstruct [
       :billing,
@@ -22,7 +22,7 @@ defmodule Stripe.Issuing.Cardholder do
       :type
     ]
 
-    @typedoc "The `issuing.cardholder` type.\n\n  * `billing` \n  * `company` Additional information about a `company` cardholder.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `email` The cardholder's email address.\n  * `id` Unique identifier for the object.\n  * `individual` Additional information about an `individual` cardholder.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` The cardholder's name. This will be printed on cards issued to them.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `phone_number` The cardholder's phone number. This is required for all cardholders who will be creating EU cards. See the [3D Secure documentation](https://stripe.com/docs/issuing/3d-secure#when-is-3d-secure-applied) for more details.\n  * `preferred_locales` The cardholder’s preferred locales (languages), ordered by preference. Locales can be `de`, `en`, `es`, `fr`, or `it`.\n This changes the language of the [3D Secure flow](https://stripe.com/docs/issuing/3d-secure) and one-time password messages sent to the cardholder.\n  * `requirements` \n  * `spending_controls` Rules that control spending across this cardholder's cards. Refer to our [documentation](https://stripe.com/docs/issuing/controls/spending-controls) for more details.\n  * `status` Specifies whether to permit authorizations on this cardholder's cards.\n  * `type` One of `individual` or `company`. See [Choose a cardholder type](https://stripe.com/docs/issuing/other/choose-cardholder) for more details.\n"
+    @typedoc "The `issuing.cardholder` type.\n\n  * `billing` \n  * `company` Additional information about a `company` cardholder.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `email` The cardholder's email address.\n  * `id` Unique identifier for the object.\n  * `individual` Additional information about an `individual` cardholder.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` The cardholder's name. This will be printed on cards issued to them.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `phone_number` The cardholder's phone number. This is required for all cardholders who will be creating EU cards. See the [3D Secure documentation](https://docs.stripe.com/issuing/3d-secure#when-is-3d-secure-applied) for more details.\n  * `preferred_locales` The cardholder’s preferred locales (languages), ordered by preference. Locales can be `de`, `en`, `es`, `fr`, or `it`.\n This changes the language of the [3D Secure flow](https://docs.stripe.com/issuing/3d-secure) and one-time password messages sent to the cardholder.\n  * `requirements` \n  * `spending_controls` Rules that control spending across this cardholder's cards. Refer to our [documentation](https://docs.stripe.com/issuing/controls/spending-controls) for more details.\n  * `status` Specifies whether to permit authorizations on this cardholder's cards.\n  * `type` One of `individual` or `company`. See [Choose a cardholder type](https://docs.stripe.com/issuing/other/choose-cardholder) for more details.\n"
     @type t :: %__MODULE__{
             billing: term,
             company: term | nil,
@@ -106,8 +106,9 @@ defmodule Stripe.Issuing.Cardholder do
   )
 
   (
-    @typedoc "Rules that control spending across this cardholder's cards. Refer to our [documentation](https://stripe.com/docs/issuing/controls/spending-controls) for more details."
+    @typedoc "Rules that control spending across this cardholder's cards. Refer to our [documentation](https://docs.stripe.com/issuing/controls/spending-controls) for more details."
     @type spending_controls :: %{
+            optional(:allowed_card_presences) => list(:not_present | :present),
             optional(:allowed_categories) =>
               list(
                 :ac_refrigeration_repair
@@ -407,6 +408,7 @@ defmodule Stripe.Issuing.Cardholder do
                 | :wrecking_and_salvage_yards
               ),
             optional(:allowed_merchant_countries) => list(binary),
+            optional(:blocked_card_presences) => list(:not_present | :present),
             optional(:blocked_categories) =>
               list(
                 :ac_refrigeration_repair
@@ -1019,7 +1021,7 @@ defmodule Stripe.Issuing.Cardholder do
   )
 
   (
-    @typedoc "Information about cardholder acceptance of Celtic [Authorized User Terms](https://stripe.com/docs/issuing/cards#accept-authorized-user-terms). Required for cards backed by a Celtic program."
+    @typedoc "Information about cardholder acceptance of Celtic [Authorized User Terms](https://docs.stripe.com/issuing/compliance-us#issuing-terms). Required for cards backed by a Celtic program."
     @type user_terms_acceptance :: %{
             optional(:date) => integer,
             optional(:ip) => binary,
@@ -1057,7 +1059,8 @@ defmodule Stripe.Issuing.Cardholder do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/issuing/cardholders", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1103,7 +1106,8 @@ defmodule Stripe.Issuing.Cardholder do
             [cardholder]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1140,7 +1144,8 @@ defmodule Stripe.Issuing.Cardholder do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/issuing/cardholders", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1197,7 +1202,8 @@ defmodule Stripe.Issuing.Cardholder do
             [cardholder]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

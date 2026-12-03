@@ -5,7 +5,7 @@ defmodule Stripe.Billing.MeterEventSummary do
   (
     defstruct [:aggregated_value, :end_time, :id, :livemode, :meter, :object, :start_time]
 
-    @typedoc "The `billing.meter_event_summary` type.\n\n  * `aggregated_value` Aggregated value of all the events within `start_time` (inclusive) and `end_time` (inclusive). The aggregation strategy is defined on meter via `default_aggregation`.\n  * `end_time` End timestamp for this event summary (exclusive). Must be aligned with minute boundaries.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `meter` The meter associated with this event summary.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `start_time` Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries.\n"
+    @typedoc "The `billing.meter_event_summary` type.\n\n  * `aggregated_value` Aggregated value of all the events within `start_time` (inclusive) and `end_time` (inclusive). The aggregation strategy is defined on meter via `default_aggregation`.\n  * `end_time` End timestamp for this event summary (exclusive). Must be aligned with minute boundaries.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `meter` The meter associated with this event summary.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `start_time` Start timestamp for this event summary (inclusive). Must be aligned with minute boundaries.\n"
     @type t :: %__MODULE__{
             aggregated_value: term,
             end_time: integer,
@@ -63,7 +63,8 @@ defmodule Stripe.Billing.MeterEventSummary do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

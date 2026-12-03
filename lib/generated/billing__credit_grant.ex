@@ -9,6 +9,7 @@ defmodule Stripe.Billing.CreditGrant do
       :category,
       :created,
       :customer,
+      :customer_account,
       :effective_at,
       :expires_at,
       :id,
@@ -22,13 +23,14 @@ defmodule Stripe.Billing.CreditGrant do
       :voided_at
     ]
 
-    @typedoc "The `billing.credit_grant` type.\n\n  * `amount` \n  * `applicability_config` \n  * `category` The category of this credit grant. This is for tracking purposes and isn't displayed to the customer.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer` ID of the customer receiving the billing credits.\n  * `effective_at` The time when the billing credits become effective-when they're eligible for use.\n  * `expires_at` The time when the billing credits expire. If not present, the billing credits don't expire.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` A descriptive name shown in dashboard.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `priority` The priority for applying this credit grant. The highest priority is 0 and the lowest is 100.\n  * `test_clock` ID of the test clock this credit grant belongs to.\n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n  * `voided_at` The time when this credit grant was voided. If not present, the credit grant hasn't been voided.\n"
+    @typedoc "The `billing.credit_grant` type.\n\n  * `amount` \n  * `applicability_config` \n  * `category` The category of this credit grant. This is for tracking purposes and isn't displayed to the customer.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer` ID of the customer receiving the billing credits.\n  * `customer_account` ID of the account representing the customer receiving the billing credits\n  * `effective_at` The time when the billing credits become effective-when they're eligible for use.\n  * `expires_at` The time when the billing credits expire. If not present, the billing credits don't expire.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` A descriptive name shown in dashboard.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `priority` The priority for applying this credit grant. The highest priority is 0 and the lowest is 100.\n  * `test_clock` ID of the test clock this credit grant belongs to.\n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n  * `voided_at` The time when this credit grant was voided. If not present, the credit grant hasn't been voided.\n"
     @type t :: %__MODULE__{
             amount: term,
             applicability_config: term,
             category: binary,
             created: integer,
             customer: binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t(),
+            customer_account: binary | nil,
             effective_at: integer | nil,
             expires_at: integer | nil,
             id: binary,
@@ -76,6 +78,7 @@ defmodule Stripe.Billing.CreditGrant do
       @spec list(
               params :: %{
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
@@ -89,7 +92,8 @@ defmodule Stripe.Billing.CreditGrant do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/billing/credit_grants", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -135,7 +139,8 @@ defmodule Stripe.Billing.CreditGrant do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -155,6 +160,7 @@ defmodule Stripe.Billing.CreditGrant do
                 optional(:applicability_config) => applicability_config,
                 optional(:category) => :paid | :promotional,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:effective_at) => integer,
                 optional(:expand) => list(binary),
                 optional(:expires_at) => integer,
@@ -170,7 +176,8 @@ defmodule Stripe.Billing.CreditGrant do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/billing/credit_grants", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -220,7 +227,8 @@ defmodule Stripe.Billing.CreditGrant do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -266,7 +274,8 @@ defmodule Stripe.Billing.CreditGrant do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -312,7 +321,8 @@ defmodule Stripe.Billing.CreditGrant do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
