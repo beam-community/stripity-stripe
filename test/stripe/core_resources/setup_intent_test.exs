@@ -7,7 +7,7 @@ defmodule Stripe.SetupIntentTest do
   end
 
   test "is creatable" do
-    params = %{payment_method_types: ["card"]}
+    params = %{allowed_payment_method_types: ["card"]}
     assert {:ok, %Stripe.SetupIntent{}} = Stripe.SetupIntent.create(params)
     assert_stripe_requested(:post, "/v1/setup_intents")
   end
