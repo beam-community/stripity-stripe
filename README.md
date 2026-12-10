@@ -99,63 +99,40 @@ Stripe supports a token based, and intent based approach for processing payments
 
 ### Intents
 
-Create a new `SetupIntent` object in [Stripe](https://stripe.com/docs/api/setup_intents). The created intent ID will be passed to the frontend to use with Stripe elements so the end user can enter their payment details. SetupIntents are ephemeral. It is best to create a new one each time the user reaches your payment page.
+To save a card for a later off-session payment, create a [SetupIntent](https://docs.stripe.com/api/setup_intents/create) on your server using the signed-in customer's Stripe ID. Return the client secret to that customer's frontend.
 
 ```elixir
-{:ok, setup_intent} = Stripe.SetupIntent.create(%{})
+{:ok, setup_intent} =
+  Stripe.SetupIntent.create(%{
+    customer: stripe_customer_id,
+    payment_method_types: ["card"],
+    usage: "off_session"
+  })
 
-# Return the ID to your frontend, and pass it to the confirmCardSetup method from Stripe elements
-{:ok, setup_intent.id}
+{:ok, setup_intent.client_secret}
 ```
 
-On the frontend, use the setup intent ID you created in conjunction with Stripe elements `confirmCardSetup` method.
+When the customer submits the form, pass the client secret and the mounted Stripe Card Element to [`confirmCardSetup`](https://docs.stripe.com/js/setup_intents/confirm_card_setup).
 
 ```javascript
-stripe.confirmCardSetup(setupIntentId, {
-  payment_method: {
-    ...
-  }
+const { error, setupIntent } = await stripe.confirmCardSetup(clientSecret, {
+  payment_method: { card: cardElement }
 })
-.then(result => {
-  const setupIntentId = result.setupIntent.id
-  const paymentMethodId = result.setupIntent.payment_method
 
-  // send the paymentMethodId and optionally (if needed) the setupIntentId
-})
-```
-
-With the new payment method ID, you can associate the payment method with a Stripe customer.
-
-
-Get an existing customer.
-
-```elixir
-{:ok, stripe_customer} = Stripe.Customer.retrieve(stripe_customer_id)
-```
-
-Or create a new one.
-
-```elixir
-new_customer = %{
-  email: email,
+if (error) {
+  // Show error.message to the customer.
+} else if (setupIntent.status === "succeeded") {
+  // Send setupIntent.payment_method to your server to save for this customer.
 }
-
-{:ok, stripe_customer} = Stripe.Customer.create(new_customer)
 ```
 
-Attach the payment method to the customer.
+On successful setup, Stripe attaches the payment method to the customer. To charge that customer later, use the saved payment method ID and the same customer ID when creating a [PaymentIntent](https://docs.stripe.com/api/payment_intents/create).
 
 ```elixir
-{:ok, _result} = Stripe.PaymentMethod.attach(%{customer: stripe_customer.id, payment_method: payment_method_id})
-```
-
-Now you can charge the customer using a `PaymentIntent` from [Stripe](https://stripe.com/docs/api/payment_intents). Since we used a setup intent initially, the payment intent will be authorized to make payments off session, for example to charge for a recurring subscription.
-
-```elixir
-{:ok, charge} = Stripe.PaymentIntent.create(%{
+{:ok, payment_intent} = Stripe.PaymentIntent.create(%{
   amount: cents_int,
-  currency: "USD",
-  customer: stripe_customer.id,
+  currency: "usd",
+  customer: stripe_customer_id,
   payment_method: payment_method_id,
   off_session: true,
   confirm: true
