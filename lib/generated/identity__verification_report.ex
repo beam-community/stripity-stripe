@@ -1,7 +1,7 @@
 defmodule Stripe.Identity.VerificationReport do
   use Stripe.Entity
 
-  @moduledoc "A VerificationReport is the result of an attempt to collect and verify data from a user.\nThe collection of verification checks performed is determined from the `type` and `options`\nparameters used. You can find the result of each verification check performed in the\nappropriate sub-resource: `document`, `id_number`, `selfie`.\n\nEach VerificationReport contains a copy of any data collected by the user as well as\nreference IDs which can be used to access collected images through the [FileUpload](https://stripe.com/docs/api/files)\nAPI. To configure and create VerificationReports, use the\n[VerificationSession](https://stripe.com/docs/api/identity/verification_sessions) API.\n\nRelated guide: [Accessing verification results](https://stripe.com/docs/identity/verification-sessions#results)."
+  @moduledoc "A VerificationReport is the result of an attempt to collect and verify data from a user.\nThe collection of verification checks performed is determined from the `type` and `options`\nparameters used. You can find the result of each verification check performed in the\nappropriate sub-resource: `document`, `id_number`, `selfie`.\n\nEach VerificationReport contains a copy of any data collected by the user as well as\nreference IDs which can be used to access collected images through the [FileUpload](https://docs.stripe.com/api/files)\nAPI. To configure and create VerificationReports, use the\n[VerificationSession](https://docs.stripe.com/api/identity/verification_sessions) API.\n\nRelated guide: [Accessing verification results](https://docs.stripe.com/identity/verification-sessions#results)."
   (
     defstruct [
       :client_reference_id,
@@ -20,7 +20,7 @@ defmodule Stripe.Identity.VerificationReport do
       :verification_session
     ]
 
-    @typedoc "The `identity.verification_report` type.\n\n  * `client_reference_id` A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `document` \n  * `email` \n  * `id` Unique identifier for the object.\n  * `id_number` \n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `options` \n  * `phone` \n  * `selfie` \n  * `type` Type of report.\n  * `verification_flow` The configuration token of a verification flow from the dashboard.\n  * `verification_session` ID of the VerificationSession that created this report.\n"
+    @typedoc "The `identity.verification_report` type.\n\n  * `client_reference_id` A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `document` \n  * `email` \n  * `id` Unique identifier for the object.\n  * `id_number` \n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `options` \n  * `phone` \n  * `selfie` \n  * `type` Type of report.\n  * `verification_flow` The configuration token of a verification flow from the dashboard.\n  * `verification_session` ID of the VerificationSession that created this report.\n"
     @type t :: %__MODULE__{
             client_reference_id: binary | nil,
             created: integer,
@@ -74,7 +74,8 @@ defmodule Stripe.Identity.VerificationReport do
         path =
           Stripe.OpenApi.Path.replace_path_params("/v1/identity/verification_reports", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -120,7 +121,8 @@ defmodule Stripe.Identity.VerificationReport do
             [report]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

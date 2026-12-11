@@ -1,10 +1,11 @@
 defmodule Stripe.Invoice do
   use Stripe.Entity
 
-  @moduledoc "Invoices are statements of amounts owed by a customer, and are either\ngenerated one-off, or generated periodically from a subscription.\n\nThey contain [invoice items](https://stripe.com/docs/api#invoiceitems), and proration adjustments\nthat may be caused by subscription upgrades/downgrades (if necessary).\n\nIf your invoice is configured to be billed through automatic charges,\nStripe automatically finalizes your invoice and attempts payment. Note\nthat finalizing the invoice,\n[when automatic](https://stripe.com/docs/invoicing/integration/automatic-advancement-collection), does\nnot happen immediately as the invoice is created. Stripe waits\nuntil one hour after the last webhook was successfully sent (or the last\nwebhook timed out after failing). If you (and the platforms you may have\nconnected to) have no webhooks configured, Stripe waits one hour after\ncreation to finalize the invoice.\n\nIf your invoice is configured to be billed by sending an email, then based on your\n[email settings](https://dashboard.stripe.com/account/billing/automatic),\nStripe will email the invoice to your customer and await payment. These\nemails can contain a link to a hosted page to pay the invoice.\n\nStripe applies any customer credit on the account before determining the\namount due for the invoice (i.e., the amount that will be actually\ncharged). If the amount due for the invoice is less than Stripe's [minimum allowed charge\nper currency](/docs/currencies#minimum-and-maximum-charge-amounts), the\ninvoice is automatically marked paid, and we add the amount due to the\ncustomer's credit balance which is applied to the next invoice.\n\nMore details on the customer's credit balance are\n[here](https://stripe.com/docs/billing/customer/balance).\n\nRelated guide: [Send invoices to customers](https://stripe.com/docs/billing/invoices/sending)"
+  @moduledoc "Invoices are statements of amounts owed by a customer, and are either\ngenerated one-off, or generated periodically from a subscription.\n\nThey contain [invoice items](https://docs.stripe.com/api#invoiceitems), and proration adjustments\nthat may be caused by subscription upgrades/downgrades (if necessary).\n\nIf your invoice is configured to be billed through automatic charges,\nStripe automatically finalizes your invoice and attempts payment. Note\nthat finalizing the invoice,\n[when automatic](https://docs.stripe.com/invoicing/integration/automatic-advancement-collection), does\nnot happen immediately as the invoice is created. Stripe waits\nuntil one hour after the last webhook was successfully sent (or the last\nwebhook timed out after failing). If you (and the platforms you may have\nconnected to) have no webhooks configured, Stripe waits one hour after\ncreation to finalize the invoice.\n\nIf your invoice is configured to be billed by sending an email, then based on your\n[email settings](https://dashboard.stripe.com/account/billing/automatic),\nStripe will email the invoice to your customer and await payment. These\nemails can contain a link to a hosted page to pay the invoice.\n\nStripe applies any customer credit on the account before determining the\namount due for the invoice (i.e., the amount that will be actually\ncharged). If the amount due for the invoice is less than Stripe's [minimum allowed charge\nper currency](/docs/currencies#minimum-and-maximum-charge-amounts), the\ninvoice is automatically marked paid, and we add the amount due to the\ncustomer's credit balance which is applied to the next invoice.\n\nMore details on the customer's credit balance are\n[here](https://docs.stripe.com/billing/customer/balance).\n\nRelated guide: [Send invoices to customers](https://docs.stripe.com/billing/invoices/sending)"
   (
     defstruct [
       :customer_address,
+      :amount_paid_off_stripe,
       :customer_tax_exempt,
       :last_finalization_error,
       :webhooks_delivered_at,
@@ -29,9 +30,11 @@ defmodule Stripe.Invoice do
       :account_name,
       :pre_payment_credit_notes_amount,
       :status,
+      :status_details,
       :customer_phone,
       :description,
       :id,
+      :customer_account,
       :period_end,
       :footer,
       :due_date,
@@ -83,7 +86,7 @@ defmodule Stripe.Invoice do
       :total_taxes
     ]
 
-    @typedoc "The `invoice` type.\n\n  * `account_country` The country of the business associated with this invoice, most often the business creating the invoice.\n  * `account_name` The public name of the business associated with this invoice, most often the business creating the invoice.\n  * `account_tax_ids` The account tax IDs associated with the invoice. Only editable when the invoice is a draft.\n  * `amount_due` Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, for example, or if there is account credit that can be applied to the invoice, the `amount_due` may be 0. If there is a positive `starting_balance` for the invoice (the customer owes money), the `amount_due` will also take that into account. The charge that gets generated for the invoice will be for the amount specified in `amount_due`.\n  * `amount_overpaid` Amount that was overpaid on the invoice. The amount overpaid is credited to the customer's credit balance.\n  * `amount_paid` The amount, in cents (or local equivalent), that was paid.\n  * `amount_remaining` The difference between amount_due and amount_paid, in cents (or local equivalent).\n  * `amount_shipping` This is the sum of all the shipping amounts.\n  * `application` ID of the Connect Application that created the invoice.\n  * `attempt_count` Number of payment attempts made for this invoice, from the perspective of the payment retry schedule. Any payment attempt counts as the first attempt, and subsequently only automatic retries increment the attempt count. In other words, manual payment attempts after the first attempt do not affect the retry schedule. If a failure is returned with a non-retryable return code, the invoice can no longer be retried unless a new payment method is obtained. Retries will continue to be scheduled, and attempt_count will continue to increment, but retries will only be executed if a new payment method is obtained.\n  * `attempted` Whether an attempt has been made to pay the invoice. An invoice is not attempted until 1 hour after the `invoice.created` webhook, for example, so you might not want to display that invoice as unpaid to your users.\n  * `auto_advance` Controls whether Stripe performs [automatic collection](https://stripe.com/docs/invoicing/integration/automatic-advancement-collection) of the invoice. If `false`, the invoice's state doesn't automatically advance without an explicit action.\n  * `automatic_tax` \n  * `automatically_finalizes_at` The time when this invoice is currently scheduled to be automatically finalized. The field will be `null` if the invoice is not scheduled to finalize in the future. If the invoice is not in the draft state, this field will always be `null` - see `finalized_at` for the time when an already-finalized invoice was finalized.\n  * `billing_reason` Indicates the reason why the invoice was created.\n\n* `manual`: Unrelated to a subscription, for example, created via the invoice editor.\n* `subscription`: No longer in use. Applies to subscriptions from before May 2018 where no distinction was made between updates, cycles, and thresholds.\n* `subscription_create`: A new subscription was created.\n* `subscription_cycle`: A subscription advanced into a new period.\n* `subscription_threshold`: A subscription reached a billing threshold.\n* `subscription_update`: A subscription was updated.\n* `upcoming`: Reserved for upcoming invoices created through the Create Preview Invoice API or when an `invoice.upcoming` event is generated for an upcoming invoice on a subscription.\n  * `collection_method` Either `charge_automatically`, or `send_invoice`. When charging automatically, Stripe will attempt to pay this invoice using the default source attached to the customer. When sending an invoice, Stripe will email this invoice to the customer with payment instructions.\n  * `confirmation_secret` The confirmation secret associated with this invoice. Currently, this contains the client_secret of the PaymentIntent that Stripe creates during invoice finalization.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `custom_fields` Custom fields displayed on the invoice.\n  * `customer` The ID of the customer who will be billed.\n  * `customer_address` The customer's address. Until the invoice is finalized, this field will equal `customer.address`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_email` The customer's email. Until the invoice is finalized, this field will equal `customer.email`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_name` The customer's name. Until the invoice is finalized, this field will equal `customer.name`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_phone` The customer's phone number. Until the invoice is finalized, this field will equal `customer.phone`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_shipping` The customer's shipping information. Until the invoice is finalized, this field will equal `customer.shipping`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_tax_exempt` The customer's tax exempt status. Until the invoice is finalized, this field will equal `customer.tax_exempt`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_tax_ids` The customer's tax IDs. Until the invoice is finalized, this field will contain the same tax IDs as `customer.tax_ids`. Once the invoice is finalized, this field will no longer be updated.\n  * `default_payment_method` ID of the default payment method for the invoice. It must belong to the customer associated with the invoice. If not set, defaults to the subscription's default payment method, if any, or to the default payment method in the customer's invoice settings.\n  * `default_source` ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state. If not set, defaults to the subscription's default source, if any, or to the customer's default source.\n  * `default_tax_rates` The tax rates applied to this invoice, if any.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users. Referenced as 'memo' in the Dashboard.\n  * `discounts` The discounts applied to the invoice. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.\n  * `due_date` The date on which payment for this invoice is due. This value will be `null` for invoices where `collection_method=charge_automatically`.\n  * `effective_at` The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated 'Date of issue' printed on the invoice PDF and receipt.\n  * `ending_balance` Ending customer balance after the invoice is finalized. Invoices are finalized approximately an hour after successful webhook delivery or when payment collection is attempted for the invoice. If the invoice has not been finalized yet, this will be null.\n  * `footer` Footer displayed on the invoice.\n  * `from_invoice` Details of the invoice that was cloned. See the [revision documentation](https://stripe.com/docs/invoicing/invoice-revisions) for more details.\n  * `hosted_invoice_url` The URL for the hosted invoice page, which allows customers to view and pay an invoice. If the invoice has not been finalized yet, this will be null.\n  * `id` Unique identifier for the object. For preview invoices created using the [create preview](https://stripe.com/docs/api/invoices/create_preview) endpoint, this id will be prefixed with `upcoming_in`.\n  * `invoice_pdf` The link to download the PDF for the invoice. If the invoice has not been finalized yet, this will be null.\n  * `issuer` \n  * `last_finalization_error` The error encountered during the previous attempt to finalize the invoice. This field is cleared when the invoice is successfully finalized.\n  * `latest_revision` The ID of the most recent non-draft revision of this invoice\n  * `lines` The individual line items that make up the invoice. `lines` is sorted as follows: (1) pending invoice items (including prorations) in reverse chronological order, (2) subscription items in reverse chronological order, and (3) invoice items added after invoice creation in chronological order.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `next_payment_attempt` The time at which payment will next be attempted. This value will be `null` for invoices where `collection_method=send_invoice`.\n  * `number` A unique, identifying string that appears on emails sent to the customer for this invoice. This starts with the customer's unique invoice_prefix if it is specified.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account (if any) for which the funds of the invoice payment are intended. If set, the invoice will be presented with the branding and support information of the specified account. See the [Invoices with Connect](https://stripe.com/docs/billing/invoices/connect) documentation for details.\n  * `parent` The parent that generated this invoice\n  * `payment_settings` \n  * `payments` Payments for this invoice\n  * `period_end` End of the usage period during which invoice items were added to this invoice. This looks back one period for a subscription invoice. Use the [line item period](/api/invoices/line_item#invoice_line_item_object-period) to get the service period for each price.\n  * `period_start` Start of the usage period during which invoice items were added to this invoice. This looks back one period for a subscription invoice. Use the [line item period](/api/invoices/line_item#invoice_line_item_object-period) to get the service period for each price.\n  * `post_payment_credit_notes_amount` Total amount of all post-payment credit notes issued for this invoice.\n  * `pre_payment_credit_notes_amount` Total amount of all pre-payment credit notes issued for this invoice.\n  * `receipt_number` This is the transaction number that appears on email receipts sent for this invoice.\n  * `rendering` The rendering-related settings that control how the invoice is displayed on customer-facing surfaces such as PDF and Hosted Invoice Page.\n  * `shipping_cost` The details of the cost of shipping, including the ShippingRate applied on the invoice.\n  * `shipping_details` Shipping details for the invoice. The Invoice PDF will use the `shipping_details` value if it is set, otherwise the PDF will render the shipping address from the customer.\n  * `starting_balance` Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this will be the current customer balance. For revision invoices, this also includes any customer balance that was applied to the original invoice.\n  * `statement_descriptor` Extra information about an invoice for the customer's credit card statement.\n  * `status` The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://stripe.com/docs/billing/invoices/workflow#workflow-overview)\n  * `status_transitions` \n  * `subscription` \n  * `subtotal` Total of all subscriptions, invoice items, and prorations on the invoice before any invoice level discount or exclusive tax is applied. Item discounts are already incorporated\n  * `subtotal_excluding_tax` The integer amount in cents (or local equivalent) representing the subtotal of the invoice before any invoice level discount or tax is applied. Item discounts are already incorporated\n  * `test_clock` ID of the test clock this invoice belongs to.\n  * `threshold_reason` \n  * `total` Total after discounts and taxes.\n  * `total_discount_amounts` The aggregate amounts calculated per discount across all line items.\n  * `total_excluding_tax` The integer amount in cents (or local equivalent) representing the total amount of the invoice including all discounts but excluding all tax.\n  * `total_pretax_credit_amounts` Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this invoice. This is a combined list of total_pretax_credit_amounts across all invoice line items.\n  * `total_taxes` The aggregate tax information of all line items.\n  * `webhooks_delivered_at` Invoices are automatically paid or sent 1 hour after webhooks are delivered, or until all webhook delivery attempts have [been exhausted](https://stripe.com/docs/billing/webhooks#understand). This field tracks the time when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this will be set while the invoice is being created.\n"
+    @typedoc "The `invoice` type.\n\n  * `account_country` The country of the business associated with this invoice, most often the business creating the invoice.\n  * `account_name` The public name of the business associated with this invoice, most often the business creating the invoice.\n  * `account_tax_ids` The account tax IDs associated with the invoice. Only editable when the invoice is a draft.\n  * `amount_due` Final amount due at this time for this invoice. If the invoice's total is smaller than the minimum charge amount, for example, or if there is account credit that can be applied to the invoice, the `amount_due` may be 0. If there is a positive `starting_balance` for the invoice (the customer owes money), the `amount_due` will also take that into account. The charge that gets generated for the invoice will be for the amount specified in `amount_due`.\n  * `amount_overpaid` Amount that was overpaid on the invoice. The amount overpaid is credited to the customer's credit balance.\n  * `amount_paid` The amount, in cents (or local equivalent), that was paid.\n  * `amount_paid_off_stripe` Amount, in cents (or local equivalent), that was paid on the invoice outside of Stripe.\n  * `amount_remaining` The difference between amount_due and amount_paid, in cents (or local equivalent).\n  * `amount_shipping` This is the sum of all the shipping amounts.\n  * `application` ID of the Connect Application that created the invoice.\n  * `attempt_count` Number of payment attempts made for this invoice, from the perspective of the payment retry schedule. Any payment attempt counts as the first attempt, and subsequently only automatic retries increment the attempt count. In other words, manual payment attempts after the first attempt do not affect the retry schedule. If a failure is returned with a non-retryable return code, the invoice can no longer be retried unless a new payment method is obtained. Retries will continue to be scheduled, and attempt_count will continue to increment, but retries will only be executed if a new payment method is obtained.\n  * `attempted` Whether an attempt has been made to pay the invoice. An invoice is not attempted until 1 hour after the `invoice.created` webhook, for example, so you might not want to display that invoice as unpaid to your users.\n  * `auto_advance` Controls whether Stripe performs [automatic collection](https://docs.stripe.com/invoicing/integration/automatic-advancement-collection) of the invoice. If `false`, the invoice's state doesn't automatically advance without an explicit action.\n  * `automatic_tax` \n  * `automatically_finalizes_at` The time when this invoice is currently scheduled to be automatically finalized. The field will be `null` if the invoice is not scheduled to finalize in the future. If the invoice is not in the draft state, this field will always be `null` - see `finalized_at` for the time when an already-finalized invoice was finalized.\n  * `billing_reason` Indicates the reason why the invoice was created.\n\n* `manual`: Unrelated to a subscription, for example, created via the invoice editor.\n* `subscription`: No longer in use. Applies to subscriptions from before May 2018 where no distinction was made between updates, cycles, and thresholds.\n* `subscription_create`: A new subscription was created.\n* `subscription_cycle`: A subscription advanced into a new period.\n* `subscription_threshold`: A subscription reached a billing threshold.\n* `subscription_update`: A subscription was updated.\n* `upcoming`: Reserved for upcoming invoices created through the Create Preview Invoice API or when an `invoice.upcoming` event is generated for an upcoming invoice on a subscription.\n  * `collection_method` Either `charge_automatically`, or `send_invoice`. When charging automatically, Stripe will attempt to pay this invoice using the default source attached to the customer. When sending an invoice, Stripe will email this invoice to the customer with payment instructions.\n  * `confirmation_secret` The confirmation secret associated with this invoice. Currently, this contains the client_secret of the PaymentIntent that Stripe creates during invoice finalization.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `custom_fields` Custom fields displayed on the invoice.\n  * `customer` The ID of the customer to bill.\n  * `customer_account` The ID of the account representing the customer to bill.\n  * `customer_address` The customer's address. Until the invoice is finalized, this field will equal `customer.address`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_email` The customer's email. Until the invoice is finalized, this field will equal `customer.email`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_name` The customer's name. Until the invoice is finalized, this field will equal `customer.name`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_phone` The customer's phone number. Until the invoice is finalized, this field will equal `customer.phone`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_shipping` The customer's shipping information. Until the invoice is finalized, this field will equal `customer.shipping`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_tax_exempt` The customer's tax exempt status. Until the invoice is finalized, this field will equal `customer.tax_exempt`. Once the invoice is finalized, this field will no longer be updated.\n  * `customer_tax_ids` The customer's tax IDs. Until the invoice is finalized, this field will contain the same tax IDs as `customer.tax_ids`. Once the invoice is finalized, this field will no longer be updated.\n  * `default_payment_method` ID of the default payment method for the invoice. It must belong to the customer associated with the invoice. If not set, defaults to the subscription's default payment method, if any, or to the default payment method in the customer's invoice settings.\n  * `default_source` ID of the default payment source for the invoice. It must belong to the customer associated with the invoice and be in a chargeable state. If not set, defaults to the subscription's default source, if any, or to the customer's default source.\n  * `default_tax_rates` The tax rates applied to this invoice, if any.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users. Referenced as 'memo' in the Dashboard.\n  * `discounts` The discounts applied to the invoice. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.\n  * `due_date` The date on which payment for this invoice is due. This value will be `null` for invoices where `collection_method=charge_automatically`.\n  * `effective_at` The date when this invoice is in effect. Same as `finalized_at` unless overwritten. When defined, this value replaces the system-generated 'Date of issue' printed on the invoice PDF and receipt.\n  * `ending_balance` Ending customer balance after the invoice is finalized. Invoices are finalized approximately an hour after successful webhook delivery or when payment collection is attempted for the invoice. If the invoice has not been finalized yet, this will be null.\n  * `footer` Footer displayed on the invoice.\n  * `from_invoice` Details of the invoice that was cloned. See the [revision documentation](https://docs.stripe.com/invoicing/invoice-revisions) for more details.\n  * `hosted_invoice_url` The URL for the hosted invoice page, which allows customers to view and pay an invoice. If the invoice has not been finalized yet, this will be null.\n  * `id` Unique identifier for the object. For preview invoices created using the [create preview](https://stripe.com/docs/api/invoices/create_preview) endpoint, this id will be prefixed with `upcoming_in`.\n  * `invoice_pdf` The link to download the PDF for the invoice. If the invoice has not been finalized yet, this will be null.\n  * `issuer` \n  * `last_finalization_error` The error encountered during the previous attempt to finalize the invoice. This field is cleared when the invoice is successfully finalized.\n  * `latest_revision` The ID of the most recent non-draft revision of this invoice\n  * `lines` The individual line items that make up the invoice. `lines` is sorted as follows: (1) pending invoice items (including prorations) in reverse chronological order, (2) subscription items in reverse chronological order, and (3) invoice items added after invoice creation in chronological order.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `next_payment_attempt` The time at which payment will next be attempted. This value will be `null` for invoices where `collection_method=send_invoice`.\n  * `number` A unique, identifying string that appears on emails sent to the customer for this invoice. This starts with the customer's unique invoice_prefix if it is specified.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account (if any) for which the funds of the invoice payment are intended. If set, the invoice will be presented with the branding and support information of the specified account. See the [Invoices with Connect](https://docs.stripe.com/billing/invoices/connect) documentation for details.\n  * `parent` The parent that generated this invoice\n  * `payment_settings` \n  * `payments` Payments for this invoice. Use [invoice payment](/api/invoice-payment) to get more details.\n  * `period_end` The latest timestamp at which invoice items can be associated with this invoice. Use the [line item period](/api/invoices/line_item#invoice_line_item_object-period) to get the service period for each price.\n  * `period_start` The earliest timestamp at which invoice items can be associated with this invoice. Use the [line item period](/api/invoices/line_item#invoice_line_item_object-period) to get the service period for each price.\n  * `post_payment_credit_notes_amount` Total amount of all post-payment credit notes issued for this invoice.\n  * `pre_payment_credit_notes_amount` Total amount of all pre-payment credit notes issued for this invoice.\n  * `receipt_number` This is the transaction number that appears on email receipts sent for this invoice.\n  * `rendering` The rendering-related settings that control how invoices render in customer-facing interfaces such as the PDF or hosted invoice page.\n  * `shipping_cost` The details of the cost of shipping, including the ShippingRate applied on the invoice.\n  * `shipping_details` Shipping details for the invoice. The Invoice PDF will use the `shipping_details` value if it is set, otherwise the PDF will render the shipping address from the customer.\n  * `starting_balance` Starting customer balance before the invoice is finalized. If the invoice has not been finalized yet, this will be the current customer balance. For revision invoices, this also includes any customer balance that was applied to the original invoice.\n  * `statement_descriptor` Extra information about an invoice for the customer's credit card statement.\n  * `status` The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`. [Learn more](https://docs.stripe.com/billing/invoices/workflow#workflow-overview)\n  * `status_details` \n  * `status_transitions` \n  * `subscription` \n  * `subtotal` Total of all subscriptions, invoice items, and prorations on the invoice before any invoice level discount or exclusive tax is applied. Item discounts are already incorporated\n  * `subtotal_excluding_tax` The integer amount in cents (or local equivalent) representing the subtotal of the invoice before any invoice level discount or tax is applied. Item discounts are already incorporated\n  * `test_clock` ID of the test clock this invoice belongs to.\n  * `threshold_reason` \n  * `total` Total after discounts and taxes.\n  * `total_discount_amounts` The aggregate amounts calculated per discount across all line items.\n  * `total_excluding_tax` The integer amount in cents (or local equivalent) representing the total amount of the invoice including all discounts but excluding all tax.\n  * `total_pretax_credit_amounts` Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this invoice. This is a combined list of total_pretax_credit_amounts across all invoice line items.\n  * `total_taxes` The aggregate tax information of all line items.\n  * `webhooks_delivered_at` Invoices are automatically paid or sent 1 hour after webhooks are delivered, or until all webhook delivery attempts have [been exhausted](https://docs.stripe.com/billing/webhooks#understand). This field tracks the time when webhooks for this invoice were successfully delivered. If the invoice had no webhooks to deliver, this will be set while the invoice is being created.\n"
     @type t :: %__MODULE__{
             account_country: binary | nil,
             account_name: binary | nil,
@@ -91,9 +94,10 @@ defmodule Stripe.Invoice do
             amount_due: integer,
             amount_overpaid: integer,
             amount_paid: integer,
+            amount_paid_off_stripe: integer,
             amount_remaining: integer,
             amount_shipping: integer,
-            application: (binary | term | term) | nil,
+            application: (binary | Stripe.Application.t() | Stripe.DeletedApplication.t()) | nil,
             attempt_count: integer,
             attempted: boolean,
             auto_advance: boolean,
@@ -106,11 +110,12 @@ defmodule Stripe.Invoice do
             currency: binary,
             custom_fields: term | nil,
             customer: (binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t()) | nil,
-            customer_address: term | nil,
+            customer_account: binary | nil,
+            customer_address: Stripe.Address.t() | nil,
             customer_email: binary | nil,
             customer_name: binary | nil,
             customer_phone: binary | nil,
-            customer_shipping: term | nil,
+            customer_shipping: Stripe.Shipping.t() | nil,
             customer_tax_exempt: binary | nil,
             customer_tax_ids: term | nil,
             default_payment_method: (binary | Stripe.PaymentMethod.t()) | nil,
@@ -146,10 +151,11 @@ defmodule Stripe.Invoice do
             receipt_number: binary | nil,
             rendering: term | nil,
             shipping_cost: term | nil,
-            shipping_details: term | nil,
+            shipping_details: Stripe.Shipping.t() | nil,
             starting_balance: integer,
             statement_descriptor: binary | nil,
             status: binary | nil,
+            status_details: term,
             status_transitions: term,
             subscription: (binary | Stripe.Subscription.t()) | nil,
             subtotal: integer,
@@ -176,6 +182,7 @@ defmodule Stripe.Invoice do
   (
     @typedoc nil
     @type add_invoice_items :: %{
+            optional(:discountable) => boolean,
             optional(:discounts) => list(discounts),
             optional(:metadata) => %{optional(binary) => binary},
             optional(:period) => period,
@@ -199,6 +206,11 @@ defmodule Stripe.Invoice do
   )
 
   (
+    @typedoc nil
+    @type applies_to :: %{optional(:price) => binary, optional(:type) => :price}
+  )
+
+  (
     @typedoc "Settings for automatic tax lookup for this invoice."
     @type automatic_tax :: %{optional(:enabled) => boolean, optional(:liability) => liability}
   )
@@ -217,6 +229,39 @@ defmodule Stripe.Invoice do
   )
 
   (
+    @typedoc "Controls what to bill for when pausing the subscription."
+    @type bill_for :: %{
+            optional(:outstanding_usage_through) => outstanding_usage_through,
+            optional(:unused_time_from) => unused_time_from
+          }
+  )
+
+  (
+    @typedoc "The end date for the billing schedule. You must not set this earlier than current period end for every applicable subscription item."
+    @type bill_until :: %{
+            optional(:duration) => duration,
+            optional(:timestamp) => integer,
+            optional(:type) => :duration | :timestamp
+          }
+  )
+
+  (
+    @typedoc nil
+    @type billie :: %{
+            optional(:company_details) => company_details | binary,
+            optional(:reference) => binary
+          }
+  )
+
+  (
+    @typedoc "For new subscriptions, a future timestamp to anchor the subscription's [billing cycle](https://docs.stripe.com/subscriptions/billing-cycle). This is used to determine the date of the first full invoice, and, for plans with `month` or `year` intervals, the day of the month for subsequent invoices. For existing subscriptions, the value can only be set to `now` or `unchanged`."
+    @type billing_cycle_anchor :: %{
+            optional(:timestamp) => integer,
+            optional(:type) => :now | :timestamp | :unchanged
+          }
+  )
+
+  (
     @typedoc "Controls how prorations and invoices for subscriptions are calculated and orchestrated."
     @type billing_mode :: %{
             optional(:flexible) => flexible,
@@ -226,7 +271,19 @@ defmodule Stripe.Invoice do
 
   (
     @typedoc nil
-    @type billing_thresholds :: %{optional(:usage_gte) => integer}
+    @type billing_schedules :: %{
+            optional(:applies_to) => list(applies_to),
+            optional(:bill_until) => bill_until,
+            optional(:key) => binary
+          }
+  )
+
+  (
+    @typedoc nil
+    @type billing_thresholds :: %{
+            optional(:amount_gte) => integer,
+            optional(:reset_billing_cycle_anchor) => boolean
+          }
   )
 
   (
@@ -239,12 +296,42 @@ defmodule Stripe.Invoice do
 
   (
     @typedoc nil
+    @type company_details :: %{
+            optional(:registered_address) => registered_address | binary,
+            optional(:registered_name) => binary,
+            optional(:registration_number) => binary,
+            optional(:registration_type) =>
+              :ch_ein
+              | :de_hrb
+              | :dk_cvr
+              | :es_cif
+              | :fi_tunnus
+              | :fr_siren
+              | :fr_siret
+              | :it_rea
+              | :nl_kvk
+              | :no_org_number
+              | :no_pno
+              | :se_org_number
+              | :se_pno
+              | :uk_crn,
+            optional(:vat) => binary
+          }
+  )
+
+  (
+    @typedoc nil
     @type created :: %{
             optional(:gt) => integer,
             optional(:gte) => integer,
             optional(:lt) => integer,
             optional(:lte) => integer
           }
+  )
+
+  (
+    @typedoc "The trial offer to apply to this subscription item."
+    @type current_trial :: %{optional(:trial_offer) => binary}
   )
 
   (
@@ -296,7 +383,7 @@ defmodule Stripe.Invoice do
   )
 
   (
-    @typedoc "The number of intervals the phase should last. If set, `end_date` must not be set."
+    @typedoc "The duration after which to resume the subscription. Required when `type` is `duration`."
     @type duration :: %{
             optional(:interval) => :day | :month | :week | :year,
             optional(:interval_count) => integer
@@ -346,12 +433,12 @@ defmodule Stripe.Invoice do
   )
 
   (
-    @typedoc "Revise an existing invoice. The new invoice will be created in `status=draft`. See the [revision documentation](https://stripe.com/docs/invoicing/invoice-revisions) for more details."
+    @typedoc "Revise an existing invoice. The new invoice will be created in `status=draft`. See the [revision documentation](https://docs.stripe.com/invoicing/invoice-revisions) for more details."
     @type from_invoice :: %{optional(:action) => :revision, optional(:invoice) => binary}
   )
 
   (
-    @typedoc "Installment configuration for payments attempted on this invoice.\n\nFor more information, see the [installments integration guide](https://stripe.com/docs/payments/installments)."
+    @typedoc "Installment configuration for payments attempted on this invoice.\n\nFor more information, see the [installments integration guide](https://docs.stripe.com/payments/installments)."
     @type installments :: %{optional(:enabled) => boolean, optional(:plan) => plan | binary}
   )
 
@@ -369,6 +456,7 @@ defmodule Stripe.Invoice do
             optional(:price) => binary,
             optional(:price_data) => price_data,
             optional(:quantity) => integer,
+            optional(:quantity_decimal) => binary,
             optional(:tax_behavior) => :exclusive | :inclusive | :unspecified,
             optional(:tax_code) => binary | binary,
             optional(:tax_rates) => list(binary) | binary,
@@ -395,11 +483,8 @@ defmodule Stripe.Invoice do
     @typedoc nil
     @type items :: %{
             optional(:billing_thresholds) => billing_thresholds | binary,
-            optional(:clear_usage) => boolean,
-            optional(:deleted) => boolean,
             optional(:discounts) => list(discounts) | binary,
-            optional(:id) => binary,
-            optional(:metadata) => %{optional(binary) => binary} | binary,
+            optional(:metadata) => %{optional(binary) => binary},
             optional(:plan) => binary,
             optional(:price) => binary,
             optional(:price_data) => price_data,
@@ -426,14 +511,29 @@ defmodule Stripe.Invoice do
             optional(:price_data) => price_data,
             optional(:pricing) => pricing,
             optional(:quantity) => integer,
+            optional(:quantity_decimal) => binary,
             optional(:tax_amounts) => list(tax_amounts) | binary,
             optional(:tax_rates) => list(binary) | binary
           }
   )
 
   (
-    @typedoc "Additional fields for Mandate creation"
-    @type mandate_options :: %{optional(:transaction_type) => :business | :personal}
+    @typedoc "Additional fields for Mandate creation."
+    @type mandate_options :: %{
+            optional(:amount) => integer,
+            optional(:purpose) =>
+              :dependant_support
+              | :government
+              | :loan
+              | :mortgage
+              | :other
+              | :pension
+              | :personal
+              | :retail
+              | :salary
+              | :tax
+              | :utility
+          }
   )
 
   (
@@ -453,14 +553,43 @@ defmodule Stripe.Invoice do
   )
 
   (
+    @typedoc "Controls when to bill for metered usage in the current period. Defaults to `{ type: \"now\" }`."
+    @type outstanding_usage_through :: %{optional(:type) => :none | :now}
+  )
+
+  (
+    @typedoc "Configuration for when and how the subscription pauses."
+    @type pause :: %{optional(:pause_at) => pause_at, optional(:settings) => settings}
+  )
+
+  (
+    @typedoc "When to pause the subscription."
+    @type pause_at :: %{optional(:timestamp) => integer, optional(:type) => :now | :timestamp}
+  )
+
+  (
+    @typedoc nil
+    @type pause_schedules :: %{
+            optional(:key) => binary,
+            optional(:pause) => pause,
+            optional(:resume) => resume | binary
+          }
+  )
+
+  (
     @typedoc "Payment-method-specific configuration to provide to the invoice’s PaymentIntent."
     @type payment_method_options :: %{
             optional(:acss_debit) => acss_debit | binary,
             optional(:bancontact) => bancontact | binary,
+            optional(:billie) => billie | binary,
+            optional(:blik) => map() | binary,
             optional(:card) => card | binary,
             optional(:customer_balance) => customer_balance | binary,
             optional(:konbini) => map() | binary,
+            optional(:payto) => payto | binary,
+            optional(:pix) => pix | binary,
             optional(:sepa_debit) => map() | binary,
+            optional(:upi) => upi | binary,
             optional(:us_bank_account) => us_bank_account | binary
           }
   )
@@ -476,10 +605,13 @@ defmodule Stripe.Invoice do
                 | :ach_debit
                 | :acss_debit
                 | :affirm
+                | :alipay
                 | :amazon_pay
                 | :au_becs_debit
                 | :bacs_debit
                 | :bancontact
+                | :billie
+                | :blik
                 | :boleto
                 | :card
                 | :cashapp
@@ -497,19 +629,27 @@ defmodule Stripe.Invoice do
                 | :konbini
                 | :kr_card
                 | :link
+                | :mb_way
                 | :multibanco
                 | :naver_pay
                 | :nz_bank_account
                 | :p24
+                | :pay_by_bank
                 | :payco
                 | :paynow
                 | :paypal
+                | :payto
+                | :pix
                 | :promptpay
                 | :revolut_pay
+                | :satispay
                 | :sepa_credit_transfer
                 | :sepa_debit
+                | :sequra
                 | :sofort
                 | :swish
+                | :twint
+                | :upi
                 | :us_bank_account
                 | :wechat_pay
               )
@@ -518,12 +658,17 @@ defmodule Stripe.Invoice do
   )
 
   (
+    @typedoc nil
+    @type payto :: %{optional(:mandate_options) => mandate_options}
+  )
+
+  (
     @typedoc "Invoice pdf rendering options"
     @type pdf :: %{optional(:page_size) => :a4 | :auto | :letter}
   )
 
   (
-    @typedoc "The period associated with this invoice item. When set to different values, the period will be rendered on the invoice. If you have [Stripe Revenue Recognition](https://stripe.com/docs/revenue-recognition) enabled, the period will be used to recognize and defer revenue. See the [Revenue Recognition documentation](https://stripe.com/docs/revenue-recognition/methodology/subscriptions-and-invoicing) for details."
+    @typedoc "The period associated with this invoice item. When set to different values, the period will be rendered on the invoice. If you have [Stripe Revenue Recognition](https://docs.stripe.com/revenue-recognition) enabled, the period will be used to recognize and defer revenue. See the [Revenue Recognition documentation](https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing) for details."
     @type period :: %{optional(:end) => integer, optional(:start) => integer}
   )
 
@@ -557,6 +702,14 @@ defmodule Stripe.Invoice do
 
   (
     @typedoc nil
+    @type pix :: %{
+            optional(:amount_includes_iof) => :always | :never,
+            optional(:expires_after_seconds) => integer
+          }
+  )
+
+  (
+    @typedoc nil
     @type plan :: %{
             optional(:count) => integer,
             optional(:interval) => :month,
@@ -565,7 +718,7 @@ defmodule Stripe.Invoice do
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object inline."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object inline."
     @type price_data :: %{
             optional(:currency) => binary,
             optional(:product) => binary,
@@ -589,6 +742,7 @@ defmodule Stripe.Invoice do
             optional(:metadata) => %{optional(binary) => binary},
             optional(:name) => binary,
             optional(:tax_code) => binary,
+            optional(:tax_details) => tax_details,
             optional(:unit_label) => binary
           }
   )
@@ -602,7 +756,19 @@ defmodule Stripe.Invoice do
   )
 
   (
-    @typedoc "The rendering-related settings that control how the invoice is displayed on customer-facing surfaces such as PDF and Hosted Invoice Page."
+    @typedoc nil
+    @type registered_address :: %{
+            optional(:city) => binary,
+            optional(:country) => binary,
+            optional(:line1) => binary,
+            optional(:line2) => binary,
+            optional(:postal_code) => binary,
+            optional(:state) => binary
+          }
+  )
+
+  (
+    @typedoc "The rendering-related settings that control how invoices render in customer-facing interfaces such as the PDF or hosted invoice page."
     @type rendering :: %{
             optional(:amount_tax_display) => :exclude_tax | :include_inclusive_tax,
             optional(:pdf) => pdf,
@@ -612,12 +778,36 @@ defmodule Stripe.Invoice do
   )
 
   (
+    @typedoc nil
+    @type resume :: %{optional(:resume_at) => resume_at, optional(:settings) => settings}
+  )
+
+  (
+    @typedoc "When to resume the subscription."
+    @type resume_at :: %{
+            optional(:duration) => duration,
+            optional(:timestamp) => integer,
+            optional(:type) => :duration | :now | :timestamp
+          }
+  )
+
+  (
     @typedoc "The schedule creation or modification params to apply as a preview. Cannot be used with `subscription` or `subscription_` prefixed fields."
     @type schedule_details :: %{
             optional(:billing_mode) => billing_mode,
             optional(:end_behavior) => :cancel | :release,
+            optional(:pause_schedules) => list(pause_schedules) | binary,
             optional(:phases) => list(phases),
             optional(:proration_behavior) => :always_invoice | :create_prorations | :none
+          }
+  )
+
+  (
+    @typedoc "Settings controlling billing behavior during the pause."
+    @type settings :: %{
+            optional(:bill_for) => bill_for,
+            optional(:invoicing_behavior) => :invoice | :pending_invoice_item,
+            optional(:type) => :subscription
           }
   )
 
@@ -671,13 +861,17 @@ defmodule Stripe.Invoice do
   (
     @typedoc "The subscription creation or modification params to apply as a preview. Cannot be used with `schedule` or `schedule_details` fields."
     @type subscription_details :: %{
-            optional(:billing_cycle_anchor) => (:now | :unchanged) | integer,
+            optional(:billing_cycle_anchor) => billing_cycle_anchor,
             optional(:billing_mode) => billing_mode,
-            optional(:cancel_at) => integer | binary | :max_period_end | :min_period_end,
+            optional(:billing_schedules) => list(billing_schedules) | binary,
+            optional(:cancel_at) =>
+              integer | binary | :max_billed_until | :max_period_end | :min_period_end,
             optional(:cancel_at_period_end) => boolean,
             optional(:cancel_now) => boolean,
             optional(:default_tax_rates) => list(binary) | binary,
             optional(:items) => list(items),
+            optional(:metadata) => %{optional(binary) => binary} | binary,
+            optional(:pause) => pause,
             optional(:proration_behavior) => :always_invoice | :create_prorations | :none,
             optional(:proration_date) => integer,
             optional(:resume_at) => :now,
@@ -717,6 +911,14 @@ defmodule Stripe.Invoice do
   )
 
   (
+    @typedoc "Tax details for this product, including the [tax code](/tax/tax-codes) and an optional performance location."
+    @type tax_details :: %{
+            optional(:performance_location) => binary,
+            optional(:tax_code) => binary | binary
+          }
+  )
+
+  (
     @typedoc nil
     @type tax_ids :: %{
             optional(:type) =>
@@ -727,7 +929,9 @@ defmodule Stripe.Invoice do
               | :ao_tin
               | :ar_cuit
               | :au_abn
+              | :au_acn
               | :au_arn
+              | :au_wpn
               | :aw_tin
               | :az_tin
               | :ba_tin
@@ -741,6 +945,7 @@ defmodule Stripe.Invoice do
               | :br_cnpj
               | :br_cpf
               | :bs_tin
+              | :bw_vat
               | :by_tin
               | :ca_bn
               | :ca_gst_hst
@@ -751,12 +956,14 @@ defmodule Stripe.Invoice do
               | :cd_nif
               | :ch_uid
               | :ch_vat
+              | :ci_vat
               | :cl_tin
               | :cm_niu
               | :cn_tin
               | :co_nit
               | :cr_tin
               | :cv_nif
+              | :cz_dic
               | :de_stn
               | :do_rcn
               | :ec_ruc
@@ -765,16 +972,25 @@ defmodule Stripe.Invoice do
               | :et_tin
               | :eu_oss_vat
               | :eu_vat
+              | :fo_vat
+              | :fr_siren
+              | :fr_siret
+              | :fr_spi
               | :gb_vat
               | :ge_vat
+              | :gh_tin
+              | :gi_tin
               | :gn_nif
               | :hk_br
               | :hr_oib
               | :hu_tin
+              | :ic_nif
               | :id_npwp
               | :il_vat
               | :in_gst
+              | :is_kt
               | :is_vat
+              | :it_cf
               | :jp_cn
               | :jp_rn
               | :jp_trn
@@ -786,23 +1002,31 @@ defmodule Stripe.Invoice do
               | :la_tin
               | :li_uid
               | :li_vat
+              | :lk_vat
               | :ma_vat
+              | :md_cf
               | :md_vat
               | :me_pib
               | :mk_vat
               | :mr_nif
+              | :mu_vat
               | :mx_rfc
               | :my_frp
               | :my_itn
               | :my_sst
+              | :mz_nuit
               | :ng_tin
               | :no_vat
               | :no_voec
               | :np_pan
+              | :nz_bn
               | :nz_gst
               | :om_vat
               | :pe_ruc
               | :ph_tin
+              | :pl_nip
+              | :pt_nif
+              | :py_ruc
               | :ro_tin
               | :rs_pib
               | :ru_inn
@@ -811,12 +1035,15 @@ defmodule Stripe.Invoice do
               | :sg_gst
               | :sg_uen
               | :si_tin
+              | :sm_coe
               | :sn_ninea
               | :sr_fin
               | :sv_nit
               | :th_vat
               | :tj_tin
               | :tr_tin
+              | :tt_bir
+              | :tt_vat
               | :tw_vat
               | :tz_vat
               | :ua_vat
@@ -847,19 +1074,33 @@ defmodule Stripe.Invoice do
             optional(:percentage) => number,
             optional(:state) => binary,
             optional(:tax_type) =>
-              :amusement_tax
+              :admissions_tax
+              | :amusement_tax
+              | :attendance_tax
               | :communications_tax
+              | :digital_excise_tax
+              | :entertainment_tax
+              | :get_fund
+              | :gross_receipts_tax
               | :gst
+              | :hospitality_tax
               | :hst
               | :igst
               | :jct
               | :lease_tax
+              | :luxury_tax
+              | :mass_transit_parking_tax
+              | :nhil
+              | :parking_tax
               | :pst
               | :qst
+              | :resort_tax
               | :retail_delivery_fee
               | :rst
               | :sales_tax
               | :service_tax
+              | :tourism_tax
+              | :utility_users_tax
               | :vat
           }
   )
@@ -867,6 +1108,16 @@ defmodule Stripe.Invoice do
   (
     @typedoc "If specified, the funds from the invoice will be transferred to the destination and the ID of the resulting transfer will be found on the invoice's charge."
     @type transfer_data :: %{optional(:amount) => integer, optional(:destination) => binary}
+  )
+
+  (
+    @typedoc "Controls how unused time on subscription items is credited when pausing."
+    @type unused_time_from :: %{optional(:type) => :item_current_period_start | :none | :pause_at}
+  )
+
+  (
+    @typedoc nil
+    @type upi :: %{optional(:mandate_options) => mandate_options}
   )
 
   (
@@ -880,7 +1131,7 @@ defmodule Stripe.Invoice do
   (
     nil
 
-    @doc "<p>Permanently deletes a one-off invoice draft. This cannot be undone. Attempts to delete invoices that are no longer in a draft state will fail; once an invoice has been finalized or if an invoice is for a subscription, it must be <a href=\"#void_invoice\">voided</a>.</p>\n\n#### Details\n\n * Method: `delete`\n * Path: `/v1/invoices/{invoice}`\n"
+    @doc "<p>Permanently deletes a one-off invoice draft. This cannot be undone. Attempts to delete invoices that are no longer in a draft state will fail; once an invoice has been finalized or if an invoice is for a subscription, it must be <a href=\"/api/invoices/void\">voided</a>.</p>\n\n#### Details\n\n * Method: `delete`\n * Path: `/v1/invoices/{invoice}`\n"
     (
       @spec delete(invoice :: binary(), opts :: Keyword.t()) ::
               {:ok, Stripe.DeletedInvoice.t()} | {:error, Stripe.ApiErrors.t()} | {:error, term()}
@@ -908,7 +1159,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -926,6 +1178,7 @@ defmodule Stripe.Invoice do
                 optional(:collection_method) => :charge_automatically | :send_invoice,
                 optional(:created) => created | integer,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:due_date) => due_date | integer,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
@@ -942,7 +1195,8 @@ defmodule Stripe.Invoice do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/invoices", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -985,7 +1239,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1014,7 +1269,8 @@ defmodule Stripe.Invoice do
       def search(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/invoices/search", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1026,49 +1282,51 @@ defmodule Stripe.Invoice do
   (
     nil
 
-    @doc "<p>This endpoint creates a draft invoice for a given customer. The invoice remains a draft until you <a href=\"#finalize_invoice\">finalize</a> the invoice, which allows you to <a href=\"#pay_invoice\">pay</a> or <a href=\"#send_invoice\">send</a> the invoice to your customers.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/invoices`\n"
+    @doc "<p>This endpoint creates a draft invoice for a given customer. The invoice remains a draft until you <a href=\"/api/invoices/finalize\">finalize</a> the invoice, which allows you to <a href=\"/api/invoices/pay\">pay</a> or <a href=\"/api/invoices/send\">send</a> the invoice to your customers.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/invoices`\n"
     (
       @spec create(
               params :: %{
-                optional(:account_tax_ids) => list(binary) | binary,
-                optional(:application_fee_amount) => integer,
-                optional(:auto_advance) => boolean,
-                optional(:automatic_tax) => automatic_tax,
-                optional(:automatically_finalizes_at) => integer,
-                optional(:collection_method) => :charge_automatically | :send_invoice,
-                optional(:currency) => binary,
+                optional(:metadata) => %{optional(binary) => binary} | binary,
                 optional(:custom_fields) => list(custom_fields) | binary,
-                optional(:customer) => binary,
+                optional(:automatically_finalizes_at) => integer,
+                optional(:payment_settings) => payment_settings,
                 optional(:days_until_due) => integer,
                 optional(:default_payment_method) => binary,
-                optional(:default_source) => binary,
-                optional(:default_tax_rates) => list(binary),
-                optional(:description) => binary,
-                optional(:discounts) => list(discounts) | binary,
-                optional(:due_date) => integer,
-                optional(:effective_at) => integer,
-                optional(:expand) => list(binary),
-                optional(:footer) => binary,
-                optional(:from_invoice) => from_invoice,
-                optional(:issuer) => issuer,
-                optional(:metadata) => %{optional(binary) => binary} | binary,
-                optional(:number) => binary,
-                optional(:on_behalf_of) => binary,
-                optional(:payment_settings) => payment_settings,
-                optional(:pending_invoice_items_behavior) => :exclude | :include,
-                optional(:rendering) => rendering,
-                optional(:shipping_cost) => shipping_cost,
-                optional(:shipping_details) => shipping_details,
-                optional(:statement_descriptor) => binary,
                 optional(:subscription) => binary,
-                optional(:transfer_data) => transfer_data
+                optional(:from_invoice) => from_invoice,
+                optional(:shipping_details) => shipping_details,
+                optional(:discounts) => list(discounts) | binary,
+                optional(:on_behalf_of) => binary,
+                optional(:default_source) => binary,
+                optional(:currency) => binary,
+                optional(:application_fee_amount) => integer,
+                optional(:issuer) => issuer,
+                optional(:automatic_tax) => automatic_tax,
+                optional(:default_tax_rates) => list(binary),
+                optional(:number) => binary,
+                optional(:due_date) => integer,
+                optional(:footer) => binary,
+                optional(:customer_account) => binary,
+                optional(:description) => binary,
+                optional(:rendering) => rendering,
+                optional(:effective_at) => integer,
+                optional(:transfer_data) => transfer_data,
+                optional(:account_tax_ids) => list(binary) | binary,
+                optional(:auto_advance) => boolean,
+                optional(:collection_method) => :charge_automatically | :send_invoice,
+                optional(:statement_descriptor) => binary,
+                optional(:customer) => binary,
+                optional(:expand) => list(binary),
+                optional(:shipping_cost) => shipping_cost,
+                optional(:pending_invoice_items_behavior) => :exclude | :include
               },
               opts :: Keyword.t()
             ) :: {:ok, Stripe.Invoice.t()} | {:error, Stripe.ApiErrors.t()} | {:error, term()}
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/invoices", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1080,7 +1338,7 @@ defmodule Stripe.Invoice do
   (
     nil
 
-    @doc "<p>Draft invoices are fully editable. Once an invoice is <a href=\"/docs/billing/invoices/workflow#finalized\">finalized</a>,\nmonetary values, as well as <code>collection_method</code>, become uneditable.</p>\n\n<p>If you would like to stop the Stripe Billing engine from automatically finalizing, reattempting payments on,\nsending reminders for, or <a href=\"/docs/billing/invoices/reconciliation\">automatically reconciling</a> invoices, pass\n<code>auto_advance=false</code>.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/invoices/{invoice}`\n"
+    @doc "<p>Draft invoices are fully editable. Once an invoice is <a href=\"/docs/billing/invoices/workflow#finalized\">finalized</a>,\nyou can no longer change most of its details, including monetary values and <code>collection_method</code>. For most invoices,\nthis also includes <code>description</code>.</p>\n\n<p>If you would like to stop the Stripe Billing engine from automatically finalizing, reattempting payments on,\nsending reminders for, or <a href=\"/docs/billing/invoices/reconciliation\">automatically reconciling</a> invoices, pass\n<code>auto_advance=false</code>.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/invoices/{invoice}`\n"
     (
       @spec update(
               invoice :: binary(),
@@ -1139,7 +1397,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1186,7 +1445,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1233,7 +1493,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1276,7 +1537,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1319,7 +1581,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1370,7 +1633,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1417,7 +1681,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1460,7 +1725,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1507,7 +1773,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1519,7 +1786,7 @@ defmodule Stripe.Invoice do
   (
     nil
 
-    @doc "<p>Mark a finalized invoice as void. This cannot be undone. Voiding an invoice is similar to <a href=\"#delete_invoice\">deletion</a>, however it only applies to finalized invoices and maintains a papertrail where the invoice can still be found.</p>\n\n<p>Consult with local regulations to determine whether and how an invoice might be amended, canceled, or voided in the jurisdiction you’re doing business in. You might need to <a href=\"#create_invoice\">issue another invoice</a> or <a href=\"#create_credit_note\">credit note</a> instead. Stripe recommends that you consult with your legal counsel for advice specific to your business.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/invoices/{invoice}/void`\n"
+    @doc "<p>Mark a finalized invoice as void. This cannot be undone. Voiding an invoice is similar to <a href=\"/api/invoices/delete\">deletion</a>, however it only applies to finalized invoices and maintains a papertrail where the invoice can still be found.</p>\n\n<p>Consult with local regulations to determine whether and how an invoice might be amended, canceled, or voided in the jurisdiction you’re doing business in. You might need to <a href=\"/api/invoices/create\">issue another invoice</a> or <a href=\"/api/credit_notes/create\">credit note</a> instead. Stripe recommends that you consult with your legal counsel for advice specific to your business.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/invoices/{invoice}/void`\n"
     (
       @spec void_invoice(
               invoice :: binary(),
@@ -1550,7 +1817,8 @@ defmodule Stripe.Invoice do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1569,6 +1837,7 @@ defmodule Stripe.Invoice do
                 optional(:automatic_tax) => automatic_tax,
                 optional(:currency) => binary,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:customer_details) => customer_details,
                 optional(:discounts) => list(discounts) | binary,
                 optional(:expand) => list(binary),
@@ -1586,7 +1855,8 @@ defmodule Stripe.Invoice do
       def create_preview(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/invoices/create_preview", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

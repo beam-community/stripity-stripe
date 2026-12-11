@@ -20,10 +20,10 @@ defmodule Stripe.BillingPortal.Configuration do
       :updated
     ]
 
-    @typedoc "The `billing_portal.configuration` type.\n\n  * `active` Whether the configuration is active and can be used to create portal sessions.\n  * `application` ID of the Connect Application that created the configuration.\n  * `business_profile` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `default_return_url` The default URL to redirect customers to when they click on the portal's link to return to your website. This can be [overriden](https://stripe.com/docs/api/customer_portal/sessions/create#create_portal_session-return_url) when creating the session.\n  * `features` \n  * `id` Unique identifier for the object.\n  * `is_default` Whether the configuration is the default. If `true`, this configuration can be managed in the Dashboard and portal sessions will use this configuration unless it is overriden when creating the session.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `login_page` \n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` The name of the configuration.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n"
+    @typedoc "The `billing_portal.configuration` type.\n\n  * `active` Whether the configuration is active and can be used to create portal sessions.\n  * `application` ID of the Connect Application that created the configuration.\n  * `business_profile` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `default_return_url` The default URL to redirect customers to when they click on the portal's link to return to your website. This can be [overridden](https://docs.stripe.com/api/customer_portal/sessions/create#create_portal_session-return_url) when creating the session.\n  * `features` \n  * `id` Unique identifier for the object.\n  * `is_default` Whether the configuration is the default. If `true`, this configuration can be managed in the Dashboard and portal sessions will use this configuration unless it is overriden when creating the session.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `login_page` \n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` The name of the configuration.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n"
     @type t :: %__MODULE__{
             active: boolean,
-            application: (binary | term | term) | nil,
+            application: (binary | Stripe.Application.t() | Stripe.DeletedApplication.t()) | nil,
             business_profile: term,
             created: integer,
             default_return_url: binary | nil,
@@ -61,6 +61,7 @@ defmodule Stripe.BillingPortal.Configuration do
     @typedoc "Whether the cancellation reasons will be collected in the portal and which options are exposed to the customer"
     @type cancellation_reason :: %{
             optional(:enabled) => boolean,
+            optional(:feedback_options) => list(binary) | binary,
             optional(:options) =>
               list(
                 :customer_service
@@ -91,13 +92,30 @@ defmodule Stripe.BillingPortal.Configuration do
   )
 
   (
+    @typedoc "Controls how long a subscription can be paused. Defaults to `interval_options` with a single one-month option."
+    @type duration :: %{
+            optional(:interval_options) => list(interval_options) | binary,
+            optional(:type) => :indefinite | :interval_options
+          }
+  )
+
+  (
     @typedoc "Information about the features available in the portal."
     @type features :: %{
             optional(:customer_update) => customer_update,
             optional(:invoice_history) => invoice_history,
             optional(:payment_method_update) => payment_method_update,
             optional(:subscription_cancel) => subscription_cancel,
+            optional(:subscription_pause) => subscription_pause,
             optional(:subscription_update) => subscription_update
+          }
+  )
+
+  (
+    @typedoc nil
+    @type interval_options :: %{
+            optional(:interval) => :day | :month | :week | :year,
+            optional(:interval_count) => integer
           }
   )
 
@@ -144,8 +162,14 @@ defmodule Stripe.BillingPortal.Configuration do
   )
 
   (
+    @typedoc "Information about pausing subscriptions in the portal."
+    @type subscription_pause :: %{optional(:duration) => duration, optional(:enabled) => boolean}
+  )
+
+  (
     @typedoc "Information about updating subscriptions in the portal."
     @type subscription_update :: %{
+            optional(:billing_cycle_anchor) => :now | :unchanged,
             optional(:default_allowed_updates) =>
               list(:price | :promotion_code | :quantity) | binary,
             optional(:enabled) => boolean,
@@ -179,7 +203,8 @@ defmodule Stripe.BillingPortal.Configuration do
         path =
           Stripe.OpenApi.Path.replace_path_params("/v1/billing_portal/configurations", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -225,7 +250,8 @@ defmodule Stripe.BillingPortal.Configuration do
             [configuration]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -258,7 +284,8 @@ defmodule Stripe.BillingPortal.Configuration do
         path =
           Stripe.OpenApi.Path.replace_path_params("/v1/billing_portal/configurations", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -313,7 +340,8 @@ defmodule Stripe.BillingPortal.Configuration do
             [configuration]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

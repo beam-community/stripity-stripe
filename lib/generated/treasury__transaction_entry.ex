@@ -1,7 +1,7 @@
 defmodule Stripe.Treasury.TransactionEntry do
   use Stripe.Entity
 
-  @moduledoc "TransactionEntries represent individual units of money movements within a single [Transaction](https://stripe.com/docs/api#transactions)."
+  @moduledoc "Legacy TransactionEntries are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect). Use [Transaction Entries](https://docs.stripe.com/api/v2/money-management/transaction-entries) instead of building a new v1 integration.\n\nTransactionEntries represent individual units of money movements within a single [Transaction](https://docs.stripe.com/api#transactions)."
   (
     defstruct [
       :balance_impact,
@@ -19,7 +19,7 @@ defmodule Stripe.Treasury.TransactionEntry do
       :type
     ]
 
-    @typedoc "The `treasury.transaction_entry` type.\n\n  * `balance_impact` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `effective_at` When the TransactionEntry will impact the FinancialAccount's balance.\n  * `financial_account` The FinancialAccount associated with this object.\n  * `flow` Token of the flow associated with the TransactionEntry.\n  * `flow_details` Details of the flow associated with the TransactionEntry.\n  * `flow_type` Type of the flow associated with the TransactionEntry.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `transaction` The Transaction associated with this object.\n  * `type` The specific money movement that generated the TransactionEntry.\n"
+    @typedoc "The `treasury.transaction_entry` type.\n\n  * `balance_impact` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `effective_at` When the TransactionEntry will impact the FinancialAccount's balance.\n  * `financial_account` The FinancialAccount associated with this object.\n  * `flow` Token of the flow associated with the TransactionEntry.\n  * `flow_details` Details of the flow associated with the TransactionEntry.\n  * `flow_type` Type of the flow associated with the TransactionEntry.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `transaction` The Transaction associated with this object.\n  * `type` The specific money movement that generated the TransactionEntry.\n"
     @type t :: %__MODULE__{
             balance_impact: term,
             created: integer,
@@ -82,7 +82,8 @@ defmodule Stripe.Treasury.TransactionEntry do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/treasury/transaction_entries", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -128,7 +129,8 @@ defmodule Stripe.Treasury.TransactionEntry do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

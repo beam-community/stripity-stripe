@@ -1,7 +1,7 @@
 defmodule Stripe.PaymentMethodDomain do
   use Stripe.Entity
 
-  @moduledoc "A payment method domain represents a web domain that you have registered with Stripe.\nStripe Elements use registered payment method domains to control where certain payment methods are shown.\n\nRelated guide: [Payment method domains](https://stripe.com/docs/payments/payment-methods/pmd-registration)."
+  @moduledoc "A payment method domain represents a web domain that you have registered with Stripe.\nStripe Elements use registered payment method domains to control where certain payment methods are shown.\n\nRelated guide: [Payment method domains](https://docs.stripe.com/payments/payment-methods/pmd-registration)."
   (
     defstruct [
       :amazon_pay,
@@ -18,7 +18,7 @@ defmodule Stripe.PaymentMethodDomain do
       :paypal
     ]
 
-    @typedoc "The `payment_method_domain` type.\n\n  * `amazon_pay` \n  * `apple_pay` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `domain_name` The domain name that this payment method domain object represents.\n  * `enabled` Whether this payment method domain is enabled. If the domain is not enabled, payment methods that require a payment method domain will not appear in Elements.\n  * `google_pay` \n  * `id` Unique identifier for the object.\n  * `klarna` \n  * `link` \n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `paypal` \n"
+    @typedoc "The `payment_method_domain` type.\n\n  * `amazon_pay` \n  * `apple_pay` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `domain_name` The domain name that this payment method domain object represents.\n  * `enabled` Whether this payment method domain is enabled. If the domain is not enabled, payment methods that require a payment method domain will not appear in Elements.\n  * `google_pay` \n  * `id` Unique identifier for the object.\n  * `klarna` \n  * `link` \n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `paypal` \n"
     @type t :: %__MODULE__{
             amazon_pay: term,
             apple_pay: term,
@@ -57,7 +57,8 @@ defmodule Stripe.PaymentMethodDomain do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/payment_method_domains", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -103,7 +104,8 @@ defmodule Stripe.PaymentMethodDomain do
             [payment_method_domain]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -131,7 +133,8 @@ defmodule Stripe.PaymentMethodDomain do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/payment_method_domains", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -177,7 +180,8 @@ defmodule Stripe.PaymentMethodDomain do
             [payment_method_domain]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -223,7 +227,8 @@ defmodule Stripe.PaymentMethodDomain do
             [payment_method_domain]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

@@ -15,7 +15,7 @@ defmodule Stripe.TestHelpers.TestClock do
       :status_details
     ]
 
-    @typedoc "The `test_helpers.test_clock` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `deletes_after` Time at which this clock is scheduled to auto delete.\n  * `frozen_time` Time at which all objects belonging to this clock are frozen.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `name` The custom name supplied at creation.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The status of the Test Clock.\n  * `status_details` \n"
+    @typedoc "The `test_helpers.test_clock` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `deletes_after` Time at which this clock is scheduled to auto delete.\n  * `frozen_time` Time at which all objects belonging to this clock are frozen.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `name` The custom name supplied at creation.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The status of the Test Clock.\n  * `status_details` \n"
     @type t :: %__MODULE__{
             created: integer,
             deletes_after: integer,
@@ -62,7 +62,8 @@ defmodule Stripe.TestHelpers.TestClock do
             [test_clock]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -90,7 +91,8 @@ defmodule Stripe.TestHelpers.TestClock do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/test_helpers/test_clocks", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -136,7 +138,8 @@ defmodule Stripe.TestHelpers.TestClock do
             [test_clock]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -152,6 +155,7 @@ defmodule Stripe.TestHelpers.TestClock do
     (
       @spec create(
               params :: %{
+                optional(:customer) => binary,
                 optional(:expand) => list(binary),
                 optional(:frozen_time) => integer,
                 optional(:name) => binary
@@ -164,7 +168,8 @@ defmodule Stripe.TestHelpers.TestClock do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/test_helpers/test_clocks", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -210,7 +215,8 @@ defmodule Stripe.TestHelpers.TestClock do
             [test_clock]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
