@@ -96,7 +96,8 @@ defmodule Stripe.RequestTest do
     end
 
     defp customers_request(opts \\ []) do
-      Request.new_request(opts)
+      opts
+      |> Request.new_request()
       |> Request.put_endpoint("/v1/customers/cus_1")
       |> Request.put_method(:get)
     end
@@ -109,12 +110,15 @@ defmodule Stripe.RequestTest do
     end
 
     test "returns the decoded map with response_as: :map" do
-      assert {:ok, %{"object" => "customer", "id" => "cus_1"}} =
-               Request.make_request(customers_request(response_as: :map))
+      request = customers_request(response_as: :map)
+
+      assert {:ok, %{"object" => "customer", "id" => "cus_1"}} = Request.make_request(request)
     end
 
     test "returns the encoded JSON with response_as: :raw" do
-      assert {:ok, raw} = Request.make_request(customers_request(response_as: :raw))
+      request = customers_request(response_as: :raw)
+
+      assert {:ok, raw} = Request.make_request(request)
 
       assert is_binary(raw)
       assert Jason.decode!(raw) == %{"object" => "customer", "id" => "cus_1"}
@@ -154,7 +158,8 @@ defmodule Stripe.RequestTest do
 
     test "casts structs in cast_to_id params to their ids before sending" do
       request =
-        Request.new_request(response_as: :map)
+        [response_as: :map]
+        |> Request.new_request()
         |> Request.put_endpoint("/v1/charges")
         |> Request.put_method(:post)
         |> Request.put_param(:customer, %Stripe.Customer{id: "cus_42"})
@@ -168,7 +173,10 @@ defmodule Stripe.RequestTest do
     end
 
     test "sends params in the query string for GET requests" do
-      request = customers_request(response_as: :map) |> Request.put_param(:limit, 3)
+      request =
+        [response_as: :map]
+        |> customers_request()
+        |> Request.put_param(:limit, 3)
 
       assert {:ok, _} = Request.make_request(request)
       assert_received {:http_request, :get, url, _, "", _}
@@ -190,7 +198,11 @@ defmodule Stripe.RequestTest do
       Stripe.StubbedHTTP.install({:ok, 200, [], "{}"})
     end
 
-    defp failing_request, do: Request.put_method(Request.put_endpoint(Request.new_request(), "/v1/customers"), :get)
+    defp failing_request do
+      Request.new_request()
+      |> Request.put_endpoint("/v1/customers")
+      |> Request.put_method(:get)
+    end
 
     test "decodes Stripe's error payload and request id" do
       body =

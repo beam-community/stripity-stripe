@@ -185,6 +185,40 @@ defmodule Stripe.ConverterTest do
     assert result == expected_result
   end
 
+  test "converts an empty list when the total count is omitted" do
+    assert Converter.convert_result(%{
+             "object" => "list",
+             "data" => [],
+             "has_more" => false,
+             "url" => "/v1/customers"
+           }) == %Stripe.List{
+             object: "list",
+             data: [],
+             has_more: false,
+             total_count: nil,
+             url: "/v1/customers"
+           }
+  end
+
+  test "preserves the cursor and total count for a paginated search result" do
+    assert %Stripe.SearchResult{
+             object: "search_result",
+             data: [%Stripe.Customer{id: "cus_123"}],
+             has_more: true,
+             next_page: "next_page_token",
+             total_count: 42,
+             url: "/v1/customers/search"
+           } =
+             Converter.convert_result(%{
+               "object" => "search_result",
+               "data" => [%{"object" => "customer", "id" => "cus_123"}],
+               "has_more" => true,
+               "next_page" => "next_page_token",
+               "total_count" => 42,
+               "url" => "/v1/customers/search"
+             })
+  end
+
   test "converts a search result response properly" do
     expected_result = %Stripe.SearchResult{
       data: [

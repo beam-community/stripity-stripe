@@ -62,7 +62,7 @@ defmodule Stripe.Connect.OAuthTest do
     end
 
     test "express accounts use /express/oauth/authorize" do
-      uri = OAuth.authorize_url(%{}, :express) |> URI.parse()
+      uri = %{} |> OAuth.authorize_url(:express) |> URI.parse()
 
       assert uri.host == "connect.stripe.com"
       assert uri.path == "/express/oauth/authorize"

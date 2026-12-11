@@ -124,7 +124,7 @@ defmodule Stripe.ErrorTest do
     test "only includes optional extras that are present" do
       error = Error.from_stripe_error(400, %{"type" => "card_error"}, "id")
 
-      assert Map.keys(error.extra) |> Enum.sort() == [:http_status, :raw_error]
+      assert error.extra |> Map.keys() |> Enum.sort() == [:http_status, :raw_error]
       assert error.message == "The card could not be charged for some reason."
     end
 
