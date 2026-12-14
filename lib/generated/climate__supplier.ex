@@ -36,7 +36,8 @@ defmodule Stripe.Climate.Supplier do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/climate/suppliers", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -82,7 +83,8 @@ defmodule Stripe.Climate.Supplier do
             [supplier]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

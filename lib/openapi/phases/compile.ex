@@ -1194,7 +1194,37 @@ defmodule Stripe.OpenApi.Phases.Compile do
     {"GetPaymentAttemptRecordsId", "/v1/payment_attempt_records/{id}", "retrieve"} => "retrieve",
     {"GetBalanceSettings", "/v1/balance_settings", "retrieve"} => "retrieve",
     {"PostBalanceSettings", "/v1/balance_settings", "update"} => "update",
-    {"PostTerminalOnboardingLinks", "/v1/terminal/onboarding_links", "create"} => "create"
+    {"PostTerminalOnboardingLinks", "/v1/terminal/onboarding_links", "create"} => "create",
+    {"PostAccountsAccountUnreject", "/v1/accounts/{account}/unreject", "unreject"} => "unreject",
+    {"GetAppsInstalls", "/v1/apps/installs", "list"} => "list",
+    {"GetAppsInstallsId", "/v1/apps/installs/{id}", "retrieve"} => "retrieve",
+    {"PostAppsInstalls", "/v1/apps/installs", "create"} => "create",
+    {"PostAppsInstallsId", "/v1/apps/installs/{id}", "update"} => "update",
+    {"PostAppsInstallsIdUninstall", "/v1/apps/installs/{id}/uninstall", "uninstall"} => "uninstall",
+    {"GetBillingFeedbackOptions", "/v1/billing/feedback_options", "list"} => "list",
+    {"GetBillingFeedbackOptionsId", "/v1/billing/feedback_options/{id}", "retrieve"} => "retrieve",
+    {"PostBillingFeedbackOptions", "/v1/billing/feedback_options", "create"} => "create",
+    {"PostBillingFeedbackOptionsId", "/v1/billing/feedback_options/{id}", "update"} => "update",
+    {"PostBillingFeedbackOptionsIdDeactivate", "/v1/billing/feedback_options/{id}/deactivate", "deactivate"} =>
+      "deactivate",
+    {"GetPaymentRecords", "/v1/payment_records", "list"} => "list",
+    {"GetProductCatalogTrialOffers", "/v1/product_catalog/trial_offers", "list"} => "list",
+    {"GetProductCatalogTrialOffersId", "/v1/product_catalog/trial_offers/{id}", "retrieve"} => "retrieve",
+    {"PostProductCatalogTrialOffers", "/v1/product_catalog/trial_offers", "create"} => "create",
+    {"PostProductCatalogTrialOffersId", "/v1/product_catalog/trial_offers/{id}", "update"} => "update",
+    {"PostRadarPaymentEvaluations", "/v1/radar/payment_evaluations", "create"} => "create",
+    {"PostSubscriptionsSubscriptionPause", "/v1/subscriptions/{subscription}/pause", "pause"} => "pause",
+    {"GetTaxLocations", "/v1/tax/locations", "list"} => "list",
+    {"GetTaxLocationsLocation", "/v1/tax/locations/{location}", "retrieve"} => "retrieve",
+    {"PostTaxLocations", "/v1/tax/locations", "create"} => "create",
+    {"GetThreeDSecureAuthentications", "/v1/three_d_secure/authentications", "list"} => "list",
+    {"GetThreeDSecureAuthenticationsAuthentication", "/v1/three_d_secure/authentications/{authentication}", "retrieve"} =>
+      "retrieve",
+    {"PostThreeDSecureAuthentications", "/v1/three_d_secure/authentications", "create"} => "create",
+    {"PostThreeDSecureAuthenticationsAuthenticationCancel",
+     "/v1/three_d_secure/authentications/{authentication}/cancel", "cancel"} => "cancel",
+    {"PostThreeDSecureAuthenticationsAuthenticationSubmit",
+     "/v1/three_d_secure/authentications/{authentication}/submit", "submit"} => "submit"
   }
 
   defp to_func_name(operation, stripe_extension) do

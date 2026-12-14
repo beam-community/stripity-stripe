@@ -1,9 +1,10 @@
 defmodule Stripe.Checkout.Session do
   use Stripe.Entity
 
-  @moduledoc "A Checkout Session represents your customer's session as they pay for\none-time purchases or subscriptions through [Checkout](https://stripe.com/docs/payments/checkout)\nor [Payment Links](https://stripe.com/docs/payments/payment-links). We recommend creating a\nnew Session each time your customer attempts to pay.\n\nOnce payment is successful, the Checkout Session will contain a reference\nto the [Customer](https://stripe.com/docs/api/customers), and either the successful\n[PaymentIntent](https://stripe.com/docs/api/payment_intents) or an active\n[Subscription](https://stripe.com/docs/api/subscriptions).\n\nYou can create a Checkout Session on your server and redirect to its URL\nto begin Checkout.\n\nRelated guide: [Checkout quickstart](https://stripe.com/docs/checkout/quickstart)"
+  @moduledoc "A Checkout Session represents your customer's session as they pay for\none-time purchases or subscriptions through [Checkout](https://docs.stripe.com/payments/checkout)\nor [Payment Links](https://docs.stripe.com/payments/payment-links). We recommend creating a\nnew Session each time your customer attempts to pay.\n\nOnce payment is successful, the Checkout Session will contain a reference\nto the [Customer](https://docs.stripe.com/api/customers), and either the successful\n[PaymentIntent](https://docs.stripe.com/api/payment_intents) or an active\n[Subscription](https://docs.stripe.com/api/subscriptions).\n\nYou can create a Checkout Session on your server and redirect to its URL\nto begin Checkout.\n\nRelated guide: [Checkout quickstart](https://docs.stripe.com/checkout/quickstart)"
   (
     defstruct [
+      :managed_payments,
       :line_items,
       :success_url,
       :allow_promotion_codes,
@@ -18,6 +19,7 @@ defmodule Stripe.Checkout.Session do
       :billing_address_collection,
       :setup_intent,
       :after_expiration,
+      :integration_identifier,
       :return_url,
       :created,
       :consent,
@@ -26,11 +28,13 @@ defmodule Stripe.Checkout.Session do
       :customer_creation,
       :customer_details,
       :invoice,
+      :allowed_payment_method_types,
       :wallet_options,
       :status,
       :payment_link,
       :amount_total,
       :id,
+      :customer_account,
       :cancel_url,
       :automatic_tax,
       :adaptive_pricing,
@@ -71,11 +75,12 @@ defmodule Stripe.Checkout.Session do
       :payment_method_configuration_details
     ]
 
-    @typedoc "The `checkout.session` type.\n\n  * `adaptive_pricing` Settings for price localization with [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing).\n  * `after_expiration` When set, provides configuration for actions to take if this Checkout Session expires.\n  * `allow_promotion_codes` Enables user redeemable promotion codes.\n  * `amount_subtotal` Total of all items before discounts or taxes are applied.\n  * `amount_total` Total of all items after discounts and taxes are applied.\n  * `automatic_tax` \n  * `billing_address_collection` Describes whether Checkout should collect the customer's billing address. Defaults to `auto`.\n  * `branding_settings` \n  * `cancel_url` If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment and return to your website.\n  * `client_reference_id` A unique string to reference the Checkout Session. This can be a\ncustomer ID, a cart ID, or similar, and can be used to reconcile the\nSession with your internal systems.\n  * `client_secret` The client secret of your Checkout Session. Applies to Checkout Sessions with `ui_mode: embedded` or `ui_mode: custom`. For `ui_mode: embedded`, the client secret is to be used when initializing Stripe.js embedded checkout.\n For `ui_mode: custom`, use the client secret with [initCheckout](https://stripe.com/docs/js/custom_checkout/init) on your front end.\n  * `collected_information` Information about the customer collected within the Checkout Session.\n  * `consent` Results of `consent_collection` for this session.\n  * `consent_collection` When set, provides configuration for the Checkout Session to gather active consent from customers.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `currency_conversion` Currency conversion details for [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing) sessions created before 2025-03-31.\n  * `custom_fields` Collect additional information from your customer using custom fields. Up to 3 fields are supported.\n  * `custom_text` \n  * `customer` The ID of the customer for this Session.\nFor Checkout Sessions in `subscription` mode or Checkout Sessions with `customer_creation` set as `always` in `payment` mode, Checkout\nwill create a new customer object based on information provided\nduring the payment flow unless an existing customer was provided when\nthe Session was created.\n  * `customer_creation` Configure whether a Checkout Session creates a Customer when the Checkout Session completes.\n  * `customer_details` The customer details including the customer's tax exempt status and the customer's tax IDs. Customer's address details are not present on Sessions in `setup` mode.\n  * `customer_email` If provided, this value will be used when the Customer object is created.\nIf not provided, customers will be asked to enter their email address.\nUse this parameter to prefill customer data if you already have an email\non file. To access information about the customer once the payment flow is\ncomplete, use the `customer` attribute.\n  * `discounts` List of coupons and promotion codes attached to the Checkout Session.\n  * `excluded_payment_method_types` A list of the types of payment methods (e.g., `card`) that should be excluded from this Checkout Session. This should only be used when payment methods for this Checkout Session are managed through the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods).\n  * `expires_at` The timestamp at which the Checkout Session will expire.\n  * `id` Unique identifier for the object.\n  * `invoice` ID of the invoice created by the Checkout Session, if it exists.\n  * `invoice_creation` Details on the state of invoice creation for the Checkout Session.\n  * `line_items` The line items purchased by the customer.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `locale` The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `mode` The mode of the Checkout Session.\n  * `name_collection` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `optional_items` The optional items presented to the customer at checkout.\n  * `origin_context` Where the user is coming from. This informs the optimizations that are applied to the session.\n  * `payment_intent` The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://stripe.com/docs/api/checkout/sessions/expire) instead.\n  * `payment_link` The ID of the Payment Link that created this Session.\n  * `payment_method_collection` Configure whether a Checkout Session should collect a payment method. Defaults to `always`.\n  * `payment_method_configuration_details` Information about the payment method configuration used for this Checkout session if using dynamic payment methods.\n  * `payment_method_options` Payment-method-specific configuration for the PaymentIntent or SetupIntent of this CheckoutSession.\n  * `payment_method_types` A list of the types of payment methods (e.g. card) this Checkout\nSession is allowed to accept.\n  * `payment_status` The payment status of the Checkout Session, one of `paid`, `unpaid`, or `no_payment_required`.\nYou can use this value to decide when to fulfill your customer's order.\n  * `permissions` This property is used to set up permissions for various actions (e.g., update) on the CheckoutSession object.\n\nFor specific permissions, please refer to their dedicated subsections, such as `permissions.update_shipping_details`.\n  * `phone_number_collection` \n  * `presentment_details` \n  * `recovered_from` The ID of the original expired Checkout Session that triggered the recovery flow.\n  * `redirect_on_completion` This parameter applies to `ui_mode: embedded`. Learn more about the [redirect behavior](https://stripe.com/docs/payments/checkout/custom-success-page?payment-ui=embedded-form) of embedded sessions. Defaults to `always`.\n  * `return_url` Applies to Checkout Sessions with `ui_mode: embedded` or `ui_mode: custom`. The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site.\n  * `saved_payment_method_options` Controls saved payment method settings for the session. Only available in `payment` and `subscription` mode.\n  * `setup_intent` The ID of the SetupIntent for Checkout Sessions in `setup` mode. You can't confirm or cancel the SetupIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://stripe.com/docs/api/checkout/sessions/expire) instead.\n  * `shipping_address_collection` When set, provides configuration for Checkout to collect a shipping address from a customer.\n  * `shipping_cost` The details of the customer cost of shipping, including the customer chosen ShippingRate.\n  * `shipping_options` The shipping rate options applied to this Session.\n  * `status` The status of the Checkout Session, one of `open`, `complete`, or `expired`.\n  * `submit_type` Describes the type of transaction being performed by Checkout in order to customize\nrelevant text on the page, such as the submit button. `submit_type` can only be\nspecified on Checkout Sessions in `payment` mode. If blank or `auto`, `pay` is used.\n  * `subscription` The ID of the [Subscription](https://stripe.com/docs/api/subscriptions) for Checkout Sessions in `subscription` mode.\n  * `success_url` The URL the customer will be directed to after the payment or\nsubscription creation is successful.\n  * `tax_id_collection` \n  * `total_details` Tax and discount details for the computed total amount.\n  * `ui_mode` The UI mode of the Session. Defaults to `hosted`.\n  * `url` The URL to the Checkout Session. Applies to Checkout Sessions with `ui_mode: hosted`. Redirect customers to this URL to take them to Checkout. If you’re using [Custom Domains](https://stripe.com/docs/payments/checkout/custom-domains), the URL will use your subdomain. Otherwise, it’ll use `checkout.stripe.com.`\nThis value is only present when the session is active.\n  * `wallet_options` Wallet-specific configuration for this Checkout Session.\n"
+    @typedoc "The `checkout.session` type.\n\n  * `adaptive_pricing` Settings for price localization with [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing).\n  * `after_expiration` When set, provides configuration for actions to take if this Checkout Session expires.\n  * `allow_promotion_codes` Enables user redeemable promotion codes.\n  * `allowed_payment_method_types` A list of the types of payment methods (e.g., `card`) this Checkout Session can accept.\n  * `amount_subtotal` Total of all items before discounts or taxes are applied.\n  * `amount_total` Total of all items after discounts and taxes are applied.\n  * `automatic_tax` \n  * `billing_address_collection` Describes whether Checkout should collect the customer's billing address. Defaults to `auto`.\n  * `branding_settings` \n  * `cancel_url` If set, Checkout displays a back button and customers will be directed to this URL if they decide to cancel payment and return to your website.\n  * `client_reference_id` A unique string to reference the Checkout Session. This can be a\ncustomer ID, a cart ID, or similar, and can be used to reconcile the\nSession with your internal systems.\n  * `client_secret` The client secret of your Checkout Session. Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. For `ui_mode: embedded_page`, the client secret is to be used when initializing Stripe.js embedded checkout.\n For `ui_mode: elements`, use the client secret with [initCheckout](https://docs.stripe.com/js/custom_checkout/init) on your front end.\n  * `collected_information` Information about the customer collected within the Checkout Session.\n  * `consent` Results of `consent_collection` for this session.\n  * `consent_collection` When set, provides configuration for the Checkout Session to gather active consent from customers.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `currency_conversion` Currency conversion details for [Adaptive Pricing](https://docs.stripe.com/payments/checkout/adaptive-pricing) sessions created before 2025-03-31.\n  * `custom_fields` Collect additional information from your customer using custom fields. Up to 3 fields are supported. You can't set this parameter if `ui_mode` is `elements`.\n  * `custom_text` \n  * `customer` The ID of the customer for this Session.\nFor Checkout Sessions in `subscription` mode or Checkout Sessions with `customer_creation` set as `always` in `payment` mode, Checkout\nwill create a new customer object based on information provided\nduring the payment flow unless an existing customer was provided when\nthe Session was created.\n  * `customer_account` The ID of the account for this Session.\n  * `customer_creation` Configure whether a Checkout Session creates a Customer when the Checkout Session completes.\n  * `customer_details` The customer details including the customer's tax exempt status and the customer's tax IDs. Customer's address details are not present on Sessions in `setup` mode.\n  * `customer_email` If provided, this value will be used when the Customer object is created.\nIf not provided, customers will be asked to enter their email address.\nUse this parameter to prefill customer data if you already have an email\non file. To access information about the customer once the payment flow is\ncomplete, use the `customer` attribute.\n  * `discounts` List of coupons and promotion codes attached to the Checkout Session.\n  * `excluded_payment_method_types` A list of the types of payment methods (e.g., `card`) that should be excluded from this Checkout Session. This should only be used when payment methods for this Checkout Session are managed through the [Stripe Dashboard](https://dashboard.stripe.com/settings/payment_methods).\n  * `expires_at` The timestamp at which the Checkout Session will expire.\n  * `id` Unique identifier for the object.\n  * `integration_identifier` The integration identifier for this Checkout Session. Multiple Checkout Sessions can have the same integration identifier.\n  * `invoice` ID of the invoice created by the Checkout Session, if it exists.\n  * `invoice_creation` Details on the state of invoice creation for the Checkout Session.\n  * `line_items` The line items purchased by the customer.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `locale` The IETF language tag of the locale Checkout is displayed in. If blank or `auto`, the browser's locale is used.\n  * `managed_payments` Settings for Managed Payments for this Checkout Session and resulting [PaymentIntents](/api/payment_intents/object), [Invoices](/api/invoices/object), and [Subscriptions](/api/subscriptions/object).\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `mode` The mode of the Checkout Session.\n  * `name_collection` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `optional_items` The optional items presented to the customer at checkout.\n  * `origin_context` Where the user is coming from. This informs the optimizations that are applied to the session.\n  * `payment_intent` The ID of the PaymentIntent for Checkout Sessions in `payment` mode. You can't confirm or cancel the PaymentIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire) instead.\n  * `payment_link` The ID of the Payment Link that created this Session.\n  * `payment_method_collection` Configure whether a Checkout Session should collect a payment method. Can only be set in `subscription` mode. Defaults to `always`.\n  * `payment_method_configuration_details` Information about the payment method configuration used for this Checkout session if using dynamic payment methods.\n  * `payment_method_options` Payment-method-specific configuration for the PaymentIntent or SetupIntent of this CheckoutSession.\n  * `payment_method_types` A list of the types of payment methods (e.g. card) this Checkout\nSession is allowed to accept.\n  * `payment_status` The payment status of the Checkout Session, one of `paid`, `unpaid`, or `no_payment_required`.\nYou can use this value to decide when to fulfill your customer's order.\n  * `permissions` This property is used to set up permissions for various actions (e.g., update) on the CheckoutSession object.\n\nFor specific permissions, please refer to their dedicated subsections, such as `permissions.update_shipping_details`.\n  * `phone_number_collection` \n  * `presentment_details` \n  * `recovered_from` The ID of the original expired Checkout Session that triggered the recovery flow.\n  * `redirect_on_completion` This parameter applies to `ui_mode: embedded_page`. Learn more about the [redirect behavior](https://docs.stripe.com/payments/checkout/custom-success-page?payment-ui=embedded-form) of embedded sessions. Defaults to `always`.\n  * `return_url` Applies to Checkout Sessions with `ui_mode: embedded_page` or `ui_mode: elements`. The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app or site.\n  * `saved_payment_method_options` Controls saved payment method settings for the session. Only available in `payment` and `subscription` mode.\n  * `setup_intent` The ID of the SetupIntent for Checkout Sessions in `setup` mode. You can't confirm or cancel the SetupIntent for a Checkout Session. To cancel, [expire the Checkout Session](https://docs.stripe.com/api/checkout/sessions/expire) instead.\n  * `shipping_address_collection` When set, provides configuration for Checkout to collect a shipping address from a customer.\n  * `shipping_cost` The details of the customer cost of shipping, including the customer chosen ShippingRate.\n  * `shipping_options` The shipping rate options applied to this Session.\n  * `status` The status of the Checkout Session, one of `open`, `complete`, or `expired`.\n  * `submit_type` Describes the type of transaction being performed by Checkout in order to customize\nrelevant text on the page, such as the submit button. `submit_type` can only be\nspecified on Checkout Sessions in `payment` mode. If blank or `auto`, `pay` is used.\n  * `subscription` The ID of the [Subscription](https://docs.stripe.com/api/subscriptions) for Checkout Sessions in `subscription` mode.\n  * `success_url` The URL the customer will be directed to after the payment or\nsubscription creation is successful.\n  * `tax_id_collection` \n  * `total_details` Tax and discount details for the computed total amount.\n  * `ui_mode` The UI mode of the Session. Defaults to `hosted_page`.\n  * `url` The URL to the Checkout Session. Applies to Checkout Sessions with `ui_mode: hosted_page`. Redirect customers to this URL to take them to Checkout. If you’re using [Custom Domains](https://docs.stripe.com/payments/checkout/custom-domains), the URL will use your subdomain. Otherwise, it’ll use `checkout.stripe.com.`\nThis value is only present when the session is active.\n  * `wallet_options` Wallet-specific configuration for this Checkout Session.\n"
     @type t :: %__MODULE__{
             adaptive_pricing: term | nil,
             after_expiration: term | nil,
             allow_promotion_codes: boolean | nil,
+            allowed_payment_method_types: term | nil,
             amount_subtotal: integer | nil,
             amount_total: integer | nil,
             automatic_tax: term,
@@ -93,6 +98,7 @@ defmodule Stripe.Checkout.Session do
             custom_fields: term,
             custom_text: term,
             customer: (binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t()) | nil,
+            customer_account: binary | nil,
             customer_creation: binary | nil,
             customer_details: term | nil,
             customer_email: binary | nil,
@@ -100,11 +106,13 @@ defmodule Stripe.Checkout.Session do
             excluded_payment_method_types: term,
             expires_at: integer,
             id: binary,
+            integration_identifier: binary | nil,
             invoice: (binary | Stripe.Invoice.t()) | nil,
             invoice_creation: term | nil,
             line_items: term,
             livemode: boolean,
             locale: binary | nil,
+            managed_payments: term | nil,
             metadata: term | nil,
             mode: binary,
             name_collection: term,
@@ -118,7 +126,7 @@ defmodule Stripe.Checkout.Session do
             payment_method_options: term | nil,
             payment_method_types: term,
             payment_status: binary,
-            permissions: term | nil,
+            permissions: Stripe.PaymentPagesCheckoutSessionPermissions.t() | nil,
             phone_number_collection: term,
             presentment_details: term,
             recovered_from: binary | nil,
@@ -126,7 +134,8 @@ defmodule Stripe.Checkout.Session do
             return_url: binary,
             saved_payment_method_options: term | nil,
             setup_intent: (binary | Stripe.SetupIntent.t()) | nil,
-            shipping_address_collection: term | nil,
+            shipping_address_collection:
+              Stripe.PaymentPagesCheckoutSessionShippingAddressCollection.t() | nil,
             shipping_cost: term | nil,
             shipping_options: term,
             status: binary | nil,
@@ -142,7 +151,7 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "contains details about the ACSS Debit payment method options."
+    @typedoc "contains details about the ACSS Debit payment method options. You can't set this parameter if `ui_mode` is `elements`."
     @type acss_debit :: %{
             optional(:currency) => :cad | :usd,
             optional(:mandate_options) => mandate_options,
@@ -170,7 +179,7 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "When set, provides configuration for the customer to adjust the quantity of the line item created when a customer chooses to add this optional item to their order."
+    @typedoc "When set, provides configuration for this item’s quantity to be adjusted by the customer during Checkout."
     @type adjustable_quantity :: %{
             optional(:enabled) => boolean,
             optional(:maximum) => integer,
@@ -187,7 +196,7 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "Configure actions after a Checkout Session has expired."
+    @typedoc "Configure actions after a Checkout Session has expired. You can't set this parameter if `ui_mode` is `elements`."
     @type after_expiration :: %{optional(:recovery) => recovery}
   )
 
@@ -232,7 +241,11 @@ defmodule Stripe.Checkout.Session do
 
   (
     @typedoc "Settings for automatic tax lookup for this session and resulting payments, invoices, and subscriptions."
-    @type automatic_tax :: %{optional(:enabled) => boolean, optional(:liability) => liability}
+    @type automatic_tax :: %{
+            optional(:address_collection_precision) => :full | :minimal,
+            optional(:enabled) => boolean,
+            optional(:liability) => liability
+          }
   )
 
   (
@@ -246,7 +259,7 @@ defmodule Stripe.Checkout.Session do
 
   (
     @typedoc "contains details about the Bancontact payment method options."
-    @type bancontact :: %{optional(:setup_future_usage) => :none}
+    @type bancontact :: %{optional(:setup_future_usage) => :none | :off_session}
   )
 
   (
@@ -270,10 +283,29 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
+    @typedoc "Configures when the subscription schedule's billing cycle anchors to a specific day of the week or month."
+    @type billing_cycle_anchor_config :: %{
+            optional(:day_of_month) => integer,
+            optional(:hour) => integer,
+            optional(:minute) => integer,
+            optional(:month) => integer,
+            optional(:second) => integer
+          }
+  )
+
+  (
     @typedoc "Controls how prorations and invoices for subscriptions are calculated and orchestrated."
     @type billing_mode :: %{
             optional(:flexible) => flexible,
             optional(:type) => :classic | :flexible
+          }
+  )
+
+  (
+    @typedoc "contains details about the BLIK payment method options."
+    @type blik :: %{
+            optional(:mandate_options) => mandate_options,
+            optional(:setup_future_usage) => :none | :off_session
           }
   )
 
@@ -286,7 +318,7 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "The branding settings for the Checkout Session. This parameter is not allowed if ui_mode is `custom`."
+    @typedoc "The branding settings for the Checkout Session. This parameter is not allowed if ui_mode is `elements`."
     @type branding_settings :: %{
             optional(:background_color) => binary | binary,
             optional(:border_style) => :pill | :rectangular | :rounded,
@@ -355,7 +387,7 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "Information about the customer collected within the Checkout Session. Can only be set when updating `embedded` or `custom` sessions."
+    @typedoc "Information about the customer collected within the Checkout Session. Can only be set when updating `embedded_page` or `elements` sessions."
     @type collected_information :: %{optional(:shipping_details) => shipping_details}
   )
 
@@ -379,20 +411,17 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc nil
-    @type custom_fields :: %{
-            optional(:dropdown) => dropdown,
-            optional(:key) => binary,
-            optional(:label) => label,
-            optional(:numeric) => numeric,
-            optional(:optional) => boolean,
-            optional(:text) => text,
-            optional(:type) => :dropdown | :numeric | :text
-          }
+    @typedoc "contains details about the Crypto payment method options."
+    @type crypto :: %{optional(:setup_future_usage) => :none}
   )
 
   (
-    @typedoc "Display additional text for your customers using custom text."
+    @typedoc nil
+    @type custom_fields :: %{optional(:name) => binary, optional(:value) => binary}
+  )
+
+  (
+    @typedoc "Display additional text for your customers using custom text. You can't set this parameter if `ui_mode` is `elements`."
     @type custom_text :: %{
             optional(:after_submit) => after_submit | binary,
             optional(:shipping_address) => shipping_address | binary,
@@ -546,7 +575,13 @@ defmodule Stripe.Checkout.Session do
 
   (
     @typedoc "All invoices will be billed using the specified settings."
-    @type invoice_settings :: %{optional(:issuer) => issuer}
+    @type invoice_settings :: %{
+            optional(:account_tax_ids) => list(binary) | binary,
+            optional(:custom_fields) => list(custom_fields) | binary,
+            optional(:description) => binary,
+            optional(:footer) => binary,
+            optional(:issuer) => issuer
+          }
   )
 
   (
@@ -601,7 +636,7 @@ defmodule Stripe.Checkout.Session do
     @typedoc nil
     @type line_items :: %{
             optional(:adjustable_quantity) => adjustable_quantity,
-            optional(:dynamic_tax_rates) => list(binary),
+            optional(:metadata) => %{optional(binary) => binary},
             optional(:price) => binary,
             optional(:price_data) => price_data,
             optional(:quantity) => integer,
@@ -610,11 +645,8 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "contains details about the Link payment method options."
-    @type link :: %{
-            optional(:capture_method) => :manual,
-            optional(:setup_future_usage) => :none | :off_session
-          }
+    @typedoc "contains details about the Link wallet options (Link is also known as Onelink in the UK)."
+    @type link :: %{optional(:display) => :auto | :never}
   )
 
   (
@@ -627,14 +659,13 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
+    @typedoc "Settings for Managed Payments for this Checkout Session and resulting [PaymentIntents](/api/payment_intents/object), [Invoices](/api/invoices/object), and [Subscriptions](/api/subscriptions/object)."
+    @type managed_payments :: %{optional(:enabled) => boolean}
+  )
+
+  (
     @typedoc "Additional fields for Mandate creation"
-    @type mandate_options :: %{
-            optional(:custom_mandate_url) => binary | binary,
-            optional(:default_for) => list(:invoice | :subscription),
-            optional(:interval_description) => binary,
-            optional(:payment_schedule) => :combined | :interval | :sporadic,
-            optional(:transaction_type) => :business | :personal
-          }
+    @type mandate_options :: %{optional(:reference_prefix) => binary | binary}
   )
 
   (
@@ -667,7 +698,7 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "Controls name collection settings for the session.\n\nYou can configure Checkout to collect your customers' business names, individual names, or both. Each name field can be either required or optional.\n\nIf a [Customer](https://stripe.com/docs/api/customers) is created or provided, the names can be saved to the Customer object as well."
+    @typedoc "Controls name collection settings for the session.\n\nYou can configure Checkout to collect your customers' business names, individual names, or both. Each name field can be either required or optional.\n\nIf a [Customer](https://docs.stripe.com/api/customers) is created or provided, the names can be saved to the Customer object as well."
     @type name_collection :: %{
             optional(:business) => business,
             optional(:individual) => individual
@@ -728,7 +759,7 @@ defmodule Stripe.Checkout.Session do
 
   (
     @typedoc "contains details about the PAYCO payment method options."
-    @type payco :: %{optional(:capture_method) => :manual}
+    @type payco :: %{optional(:capture_method) => :manual, optional(:setup_future_usage) => :none}
   )
 
   (
@@ -766,7 +797,10 @@ defmodule Stripe.Checkout.Session do
             optional(:alipay) => alipay,
             optional(:au_becs_debit) => au_becs_debit,
             optional(:amazon_pay) => amazon_pay,
+            optional(:scalapay) => scalapay,
+            optional(:sunbit) => sunbit,
             optional(:bancontact) => bancontact,
+            optional(:upi) => upi,
             optional(:bacs_debit) => bacs_debit,
             optional(:affirm) => affirm,
             optional(:mobilepay) => mobilepay,
@@ -780,13 +814,17 @@ defmodule Stripe.Checkout.Session do
             optional(:multibanco) => multibanco,
             optional(:revolut_pay) => revolut_pay,
             optional(:klarna) => klarna,
+            optional(:sequra) => sequra,
             optional(:card) => card,
             optional(:twint) => twint,
             optional(:naver_pay) => naver_pay,
+            optional(:crypto) => crypto,
             optional(:acss_debit) => acss_debit,
+            optional(:payto) => payto,
             optional(:link) => link,
             optional(:kr_card) => kr_card,
             optional(:konbini) => konbini,
+            optional(:blik) => blik,
             optional(:p24) => p24,
             optional(:paypal) => paypal,
             optional(:fpx) => fpx,
@@ -849,12 +887,28 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "This property is used to set up permissions for various actions (e.g., update) on the CheckoutSession object. Can only be set when creating `embedded` or `custom` sessions.\n\nFor specific permissions, please refer to their dedicated subsections, such as `permissions.update_shipping_details`."
+    @typedoc "contains details about the PayTo payment method options."
+    @type payto :: %{
+            optional(:mandate_options) => mandate_options,
+            optional(:setup_future_usage) => :none | :off_session
+          }
+  )
+
+  (
+    @typedoc "Specifies an interval for how often to bill for any pending invoice items. It is analogous to calling [Create an invoice](https://docs.stripe.com/api#create_invoice) for the given subscription at the specified interval."
+    @type pending_invoice_item_interval :: %{
+            optional(:interval) => :day | :month | :week | :year,
+            optional(:interval_count) => integer
+          }
+  )
+
+  (
+    @typedoc "This property is used to set up permissions for various actions (for example, update) on the CheckoutSession object. Can only be set when creating `embedded_page` or `elements` sessions.\n\nFor specific permissions, please refer to their dedicated subsections, such as `permissions.update_shipping_details`."
     @type permissions :: %{optional(:update_shipping_details) => :client_only | :server_only}
   )
 
   (
-    @typedoc "Controls phone number collection settings for the session.\n\nWe recommend that you review your privacy policy and check with your legal contacts\nbefore using this feature. Learn more about [collecting phone numbers with Checkout](https://stripe.com/docs/payments/checkout/phone-numbers)."
+    @typedoc "Controls phone number collection settings for the session.\n\nWe recommend that you review your privacy policy and check with your legal contacts\nbefore using this feature. Learn more about [collecting phone numbers with Checkout](https://docs.stripe.com/payments/checkout/phone-numbers)."
     @type phone_number_collection :: %{optional(:enabled) => boolean}
   )
 
@@ -863,12 +917,13 @@ defmodule Stripe.Checkout.Session do
     @type pix :: %{
             optional(:amount_includes_iof) => :always | :never,
             optional(:expires_after_seconds) => integer,
-            optional(:setup_future_usage) => :none
+            optional(:mandate_options) => mandate_options,
+            optional(:setup_future_usage) => :none | :off_session
           }
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object inline. One of `price` or `price_data` is required."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object inline, for [dynamic pricing](https://docs.stripe.com/products-prices/how-products-and-prices-work#inline-pricing) when the amount isn't known ahead of time. One of `price` or `price_data` is required when creating a new line item."
     @type price_data :: %{
             optional(:currency) => binary,
             optional(:product) => binary,
@@ -888,6 +943,7 @@ defmodule Stripe.Checkout.Session do
             optional(:metadata) => %{optional(binary) => binary},
             optional(:name) => binary,
             optional(:tax_code) => binary,
+            optional(:tax_details) => tax_details,
             optional(:unit_label) => binary
           }
   )
@@ -917,10 +973,11 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "Restrictions to apply to the card payment method. For example, you can block specific card brands."
+    @typedoc "Restrictions to apply to the card payment method. For example, you can block specific card brands. You can't set this parameter if `ui_mode` is `elements`."
     @type restrictions :: %{
             optional(:brands_blocked) =>
-              list(:american_express | :discover_global_network | :mastercard | :visa)
+              list(:american_express | :discover_global_network | :mastercard | :visa),
+            optional(:funding_types_blocked) => list(:credit | :debit | :prepaid)
           }
   )
 
@@ -934,7 +991,10 @@ defmodule Stripe.Checkout.Session do
 
   (
     @typedoc "contains details about the Samsung Pay payment method options."
-    @type samsung_pay :: %{optional(:capture_method) => :manual}
+    @type samsung_pay :: %{
+            optional(:capture_method) => :manual,
+            optional(:setup_future_usage) => :none
+          }
   )
 
   (
@@ -952,12 +1012,22 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
+    @typedoc "contains details about the Scalapay payment method options."
+    @type scalapay :: %{optional(:capture_method) => :manual}
+  )
+
+  (
     @typedoc "contains details about the Sepa Debit payment method options."
     @type sepa_debit :: %{
             optional(:mandate_options) => mandate_options,
             optional(:setup_future_usage) => :none | :off_session | :on_session,
             optional(:target_date) => binary
           }
+  )
+
+  (
+    @typedoc "contains details about the SeQura payment method options."
+    @type sequra :: %{optional(:capture_method) => :manual}
   )
 
   (
@@ -1273,12 +1343,14 @@ defmodule Stripe.Checkout.Session do
     @type subscription_data :: %{
             optional(:application_fee_percent) => number,
             optional(:billing_cycle_anchor) => integer,
+            optional(:billing_cycle_anchor_config) => billing_cycle_anchor_config,
             optional(:billing_mode) => billing_mode,
             optional(:default_tax_rates) => list(binary),
             optional(:description) => binary,
             optional(:invoice_settings) => invoice_settings,
             optional(:metadata) => %{optional(binary) => binary},
             optional(:on_behalf_of) => binary,
+            optional(:pending_invoice_item_interval) => pending_invoice_item_interval,
             optional(:proration_behavior) => :create_prorations | :none,
             optional(:transfer_data) => transfer_data,
             optional(:trial_end) => integer,
@@ -1299,8 +1371,24 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
+    @typedoc "contains details about the Sunbit payment method options."
+    @type sunbit :: %{
+            optional(:capture_method) => :manual,
+            optional(:setup_future_usage) => :none
+          }
+  )
+
+  (
     @typedoc "contains details about the Swish payment method options."
     @type swish :: %{optional(:reference) => binary}
+  )
+
+  (
+    @typedoc "Tax details for this product, including the [tax code](/tax/tax-codes) and an optional performance location."
+    @type tax_details :: %{
+            optional(:performance_location) => binary,
+            optional(:tax_code) => binary | binary
+          }
   )
 
   (
@@ -1326,11 +1414,8 @@ defmodule Stripe.Checkout.Session do
   )
 
   (
-    @typedoc "If specified, the funds from the subscription's invoices will be transferred to the destination and the ID of the resulting transfers will be found on the resulting charges."
-    @type transfer_data :: %{
-            optional(:amount_percent) => number,
-            optional(:destination) => binary
-          }
+    @typedoc "The parameters used to automatically create a Transfer when the payment succeeds.\nFor more information, see the PaymentIntents [use case for connected accounts](https://docs.stripe.com/payments/connected-accounts)."
+    @type transfer_data :: %{optional(:amount) => integer, optional(:destination) => binary}
   )
 
   (
@@ -1340,7 +1425,15 @@ defmodule Stripe.Checkout.Session do
 
   (
     @typedoc "contains details about the TWINT payment method options."
-    @type twint :: %{optional(:setup_future_usage) => :none}
+    @type twint :: %{optional(:setup_future_usage) => :none | :off_session}
+  )
+
+  (
+    @typedoc "contains details about the UPI payment method options."
+    @type upi :: %{
+            optional(:mandate_options) => mandate_options,
+            optional(:setup_future_usage) => :none | :off_session | :on_session
+          }
   )
 
   (
@@ -1376,6 +1469,7 @@ defmodule Stripe.Checkout.Session do
               params :: %{
                 optional(:created) => created | integer,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:customer_details) => customer_details,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
@@ -1394,7 +1488,8 @@ defmodule Stripe.Checkout.Session do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/checkout/sessions", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1440,7 +1535,8 @@ defmodule Stripe.Checkout.Session do
             [session]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1491,7 +1587,8 @@ defmodule Stripe.Checkout.Session do
             [session]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1503,7 +1600,7 @@ defmodule Stripe.Checkout.Session do
   (
     nil
 
-    @doc "<p>Creates a Checkout Session object.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/checkout/sessions`\n"
+    @doc "<p>Creates a Checkout Session object.</p>\n\n<p>Validate requests on your server and protect your application’s Session-creation endpoint with access controls and limits on repeated creation. See <a href=\"https://docs.stripe.com/payments/accept-a-payment?payment-ui=elements&api-integration=checkout#protect-session-creation\">Protect your Session-creation endpoint</a>.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/checkout/sessions`\n"
     (
       @spec create(
               params :: %{
@@ -1523,6 +1620,7 @@ defmodule Stripe.Checkout.Session do
                     | :bacs_debit
                     | :bancontact
                     | :billie
+                    | :bizum
                     | :blik
                     | :boleto
                     | :card
@@ -1549,15 +1647,21 @@ defmodule Stripe.Checkout.Session do
                     | :payco
                     | :paynow
                     | :paypal
+                    | :paypay
+                    | :payto
                     | :pix
                     | :promptpay
                     | :revolut_pay
                     | :samsung_pay
                     | :satispay
+                    | :scalapay
                     | :sepa_debit
+                    | :sequra
                     | :sofort
+                    | :sunbit
                     | :swish
                     | :twint
+                    | :upi
                     | :us_bank_account
                     | :wechat_pay
                     | :zip
@@ -1585,6 +1689,7 @@ defmodule Stripe.Checkout.Session do
                   | :fil
                   | :fr
                   | :"fr-CA"
+                  | :"hi-IN"
                   | :hr
                   | :hu
                   | :id
@@ -1617,7 +1722,19 @@ defmodule Stripe.Checkout.Session do
                 optional(:saved_payment_method_options) => saved_payment_method_options,
                 optional(:tax_id_collection) => tax_id_collection,
                 optional(:permissions) => permissions,
-                optional(:payment_method_types) =>
+                optional(:discounts) => list(discounts),
+                optional(:payment_method_collection) => :always | :if_required,
+                optional(:optional_items) => list(optional_items),
+                optional(:currency) => binary,
+                optional(:payment_method_options) => payment_method_options,
+                optional(:invoice_creation) => invoice_creation,
+                optional(:phone_number_collection) => phone_number_collection,
+                optional(:adaptive_pricing) => adaptive_pricing,
+                optional(:automatic_tax) => automatic_tax,
+                optional(:cancel_url) => binary,
+                optional(:customer_account) => binary,
+                optional(:wallet_options) => wallet_options,
+                optional(:allowed_payment_method_types) =>
                   list(
                     :acss_debit
                     | :affirm
@@ -1629,6 +1746,7 @@ defmodule Stripe.Checkout.Session do
                     | :bacs_debit
                     | :bancontact
                     | :billie
+                    | :bizum
                     | :blik
                     | :boleto
                     | :card
@@ -1656,46 +1774,43 @@ defmodule Stripe.Checkout.Session do
                     | :payco
                     | :paynow
                     | :paypal
+                    | :paypay
+                    | :payto
                     | :pix
                     | :promptpay
                     | :revolut_pay
                     | :samsung_pay
                     | :satispay
+                    | :scalapay
                     | :sepa_debit
+                    | :sequra
                     | :sofort
+                    | :sunbit
                     | :swish
                     | :twint
+                    | :upi
                     | :us_bank_account
                     | :wechat_pay
                     | :zip
                   ),
-                optional(:discounts) => list(discounts),
-                optional(:payment_method_collection) => :always | :if_required,
-                optional(:optional_items) => list(optional_items),
-                optional(:currency) => binary,
-                optional(:payment_method_options) => payment_method_options,
-                optional(:invoice_creation) => invoice_creation,
-                optional(:phone_number_collection) => phone_number_collection,
-                optional(:adaptive_pricing) => adaptive_pricing,
-                optional(:automatic_tax) => automatic_tax,
-                optional(:cancel_url) => binary,
-                optional(:wallet_options) => wallet_options,
                 optional(:customer_creation) => :always | :if_required,
                 optional(:expires_at) => integer,
                 optional(:subscription_data) => subscription_data,
                 optional(:return_url) => binary,
+                optional(:integration_identifier) => binary,
                 optional(:after_expiration) => after_expiration,
                 optional(:billing_address_collection) => :auto | :required,
                 optional(:customer) => binary,
                 optional(:expand) => list(binary),
                 optional(:payment_method_data) => payment_method_data,
                 optional(:origin_context) => :mobile_app | :web,
-                optional(:ui_mode) => :custom | :embedded | :hosted,
+                optional(:ui_mode) => :elements | :embedded_page | :form | :hosted_page,
                 optional(:mode) => :payment | :setup | :subscription,
                 optional(:consent_collection) => consent_collection,
                 optional(:allow_promotion_codes) => boolean,
                 optional(:success_url) => binary,
                 optional(:line_items) => list(line_items),
+                optional(:managed_payments) => managed_payments,
                 optional(:customer_update) => customer_update
               },
               opts :: Keyword.t()
@@ -1706,7 +1821,8 @@ defmodule Stripe.Checkout.Session do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/checkout/sessions", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1718,14 +1834,16 @@ defmodule Stripe.Checkout.Session do
   (
     nil
 
-    @doc "<p>Updates a Checkout Session object.</p>\n\n<p>Related guide: <a href=\"/payments/checkout/dynamic-updates\">Dynamically update Checkout</a></p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/checkout/sessions/{session}`\n"
+    @doc "<p>Updates a Checkout Session object.</p>\n\n<p>Related guide: <a href=\"/payments/advanced/dynamic-updates\">Dynamically update a Checkout Session</a></p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/checkout/sessions/{session}`\n"
     (
       @spec update(
               session :: binary(),
               params :: %{
                 optional(:collected_information) => collected_information,
                 optional(:expand) => list(binary),
+                optional(:line_items) => list(line_items),
                 optional(:metadata) => %{optional(binary) => binary} | binary,
+                optional(:payment_intent_data) => payment_intent_data,
                 optional(:shipping_options) => list(shipping_options) | binary
               },
               opts :: Keyword.t()
@@ -1757,7 +1875,8 @@ defmodule Stripe.Checkout.Session do
             [session]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1803,7 +1922,8 @@ defmodule Stripe.Checkout.Session do
             [session]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

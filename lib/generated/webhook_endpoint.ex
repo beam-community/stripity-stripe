@@ -18,7 +18,7 @@ defmodule Stripe.WebhookEndpoint do
       :url
     ]
 
-    @typedoc "The `webhook_endpoint` type.\n\n  * `api_version` The API version events are rendered as for this webhook endpoint.\n  * `application` The ID of the associated Connect application.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `description` An optional description of what the webhook is used for.\n  * `enabled_events` The list of events to enable for this endpoint. `['*']` indicates that all events are enabled, except those that require explicit selection.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `secret` The endpoint's secret, used to generate [webhook signatures](https://docs.stripe.com/webhooks/signatures). Only returned at creation.\n  * `status` The status of the webhook. It can be `enabled` or `disabled`.\n  * `url` The URL of the webhook endpoint.\n"
+    @typedoc "The `webhook_endpoint` type.\n\n  * `api_version` The API version that events are rendered as for this webhook endpoint. You can't change this value after you create the endpoint.\n  * `application` The ID of the associated Connect application.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `description` An optional description of what the webhook is used for.\n  * `enabled_events` The list of events to enable for this endpoint. `['*']` indicates that all events are enabled, except those that require explicit selection.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `secret` The endpoint's secret, used to generate [webhook signatures](https://docs.stripe.com/webhooks/signatures). Only returned at creation.\n  * `status` The status of the webhook. It can be `enabled` or `disabled`.\n  * `url` The URL of the webhook endpoint.\n"
     @type t :: %__MODULE__{
             api_version: binary | nil,
             application: binary | nil,
@@ -68,7 +68,8 @@ defmodule Stripe.WebhookEndpoint do
             [webhook_endpoint]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -96,7 +97,8 @@ defmodule Stripe.WebhookEndpoint do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/webhook_endpoints", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -142,7 +144,8 @@ defmodule Stripe.WebhookEndpoint do
             [webhook_endpoint]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -276,7 +279,19 @@ defmodule Stripe.WebhookEndpoint do
                   | :"2025-08-27.basil"
                   | :"2025-09-30.clover"
                   | :"2025-10-29.clover"
-                  | :"2025-11-17.clover",
+                  | :"2025-11-17.clover"
+                  | :"2025-12-15.clover"
+                  | :"2026-01-28.clover"
+                  | :"2026-02-25.clover"
+                  | :"2026-03-25.dahlia"
+                  | :"2026-04-22.dahlia"
+                  | :"2026-05-27.dahlia"
+                  | :"2026-06-24.dahlia"
+                  | :"2026-07-29.dahlia"
+                  | :"2026-08-26.dahlia"
+                  | :"2026-09-30.endive"
+                  | :"2026-10-28.endive"
+                  | :"2026-11-18.endive",
                 optional(:connect) => boolean,
                 optional(:description) => binary | binary,
                 optional(:enabled_events) =>
@@ -291,9 +306,19 @@ defmodule Stripe.WebhookEndpoint do
                     | :"application_fee.created"
                     | :"application_fee.refund.updated"
                     | :"application_fee.refunded"
+                    | :"apps.install.created"
+                    | :"apps.install.deleted"
+                    | :"apps.install.updated"
                     | :"balance.available"
                     | :"balance_settings.updated"
                     | :"billing.alert.triggered"
+                    | :"billing.credit_balance_transaction.created"
+                    | :"billing.credit_grant.created"
+                    | :"billing.credit_grant.updated"
+                    | :"billing.meter.created"
+                    | :"billing.meter.deactivated"
+                    | :"billing.meter.reactivated"
+                    | :"billing.meter.updated"
                     | :"billing_portal.configuration.created"
                     | :"billing_portal.configuration.updated"
                     | :"billing_portal.session.created"
@@ -357,11 +382,16 @@ defmodule Stripe.WebhookEndpoint do
                     | :"financial_connections.account.created"
                     | :"financial_connections.account.deactivated"
                     | :"financial_connections.account.disconnected"
+                    | :"financial_connections.account.expected_deactivation_date_updated"
                     | :"financial_connections.account.reactivated"
                     | :"financial_connections.account.refreshed_balance"
                     | :"financial_connections.account.refreshed_ownership"
                     | :"financial_connections.account.refreshed_transactions"
+                    | :"financial_connections.account.supported_payment_method_types_updated"
                     | :"financial_connections.account.upcoming_account_number_expiry"
+                    | :"financial_connections.account.upcoming_deactivation"
+                    | :"financial_connections.authorization.expected_deactivation_date_updated"
+                    | :"financial_connections.authorization.upcoming_deactivation"
                     | :"identity.verification_session.canceled"
                     | :"identity.verification_session.created"
                     | :"identity.verification_session.processing"
@@ -457,6 +487,13 @@ defmodule Stripe.WebhookEndpoint do
                     | :"reporting.report_run.failed"
                     | :"reporting.report_run.succeeded"
                     | :"reporting.report_type.updated"
+                    | :"reserve.hold.created"
+                    | :"reserve.hold.updated"
+                    | :"reserve.plan.created"
+                    | :"reserve.plan.disabled"
+                    | :"reserve.plan.expired"
+                    | :"reserve.plan.updated"
+                    | :"reserve.release.created"
                     | :"review.closed"
                     | :"review.opened"
                     | :"setup_intent.canceled"
@@ -490,6 +527,13 @@ defmodule Stripe.WebhookEndpoint do
                     | :"test_helpers.test_clock.deleted"
                     | :"test_helpers.test_clock.internal_failure"
                     | :"test_helpers.test_clock.ready"
+                    | :"three_d_secure.authentication.canceled"
+                    | :"three_d_secure.authentication.challenge_started"
+                    | :"three_d_secure.authentication.errored"
+                    | :"three_d_secure.authentication.failed"
+                    | :"three_d_secure.authentication.requires_challenge"
+                    | :"three_d_secure.authentication.requires_submission"
+                    | :"three_d_secure.authentication.succeeded"
                     | :"topup.canceled"
                     | :"topup.created"
                     | :"topup.failed"
@@ -541,7 +585,8 @@ defmodule Stripe.WebhookEndpoint do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/webhook_endpoints", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -572,9 +617,19 @@ defmodule Stripe.WebhookEndpoint do
                     | :"application_fee.created"
                     | :"application_fee.refund.updated"
                     | :"application_fee.refunded"
+                    | :"apps.install.created"
+                    | :"apps.install.deleted"
+                    | :"apps.install.updated"
                     | :"balance.available"
                     | :"balance_settings.updated"
                     | :"billing.alert.triggered"
+                    | :"billing.credit_balance_transaction.created"
+                    | :"billing.credit_grant.created"
+                    | :"billing.credit_grant.updated"
+                    | :"billing.meter.created"
+                    | :"billing.meter.deactivated"
+                    | :"billing.meter.reactivated"
+                    | :"billing.meter.updated"
                     | :"billing_portal.configuration.created"
                     | :"billing_portal.configuration.updated"
                     | :"billing_portal.session.created"
@@ -638,11 +693,16 @@ defmodule Stripe.WebhookEndpoint do
                     | :"financial_connections.account.created"
                     | :"financial_connections.account.deactivated"
                     | :"financial_connections.account.disconnected"
+                    | :"financial_connections.account.expected_deactivation_date_updated"
                     | :"financial_connections.account.reactivated"
                     | :"financial_connections.account.refreshed_balance"
                     | :"financial_connections.account.refreshed_ownership"
                     | :"financial_connections.account.refreshed_transactions"
+                    | :"financial_connections.account.supported_payment_method_types_updated"
                     | :"financial_connections.account.upcoming_account_number_expiry"
+                    | :"financial_connections.account.upcoming_deactivation"
+                    | :"financial_connections.authorization.expected_deactivation_date_updated"
+                    | :"financial_connections.authorization.upcoming_deactivation"
                     | :"identity.verification_session.canceled"
                     | :"identity.verification_session.created"
                     | :"identity.verification_session.processing"
@@ -738,6 +798,13 @@ defmodule Stripe.WebhookEndpoint do
                     | :"reporting.report_run.failed"
                     | :"reporting.report_run.succeeded"
                     | :"reporting.report_type.updated"
+                    | :"reserve.hold.created"
+                    | :"reserve.hold.updated"
+                    | :"reserve.plan.created"
+                    | :"reserve.plan.disabled"
+                    | :"reserve.plan.expired"
+                    | :"reserve.plan.updated"
+                    | :"reserve.release.created"
                     | :"review.closed"
                     | :"review.opened"
                     | :"setup_intent.canceled"
@@ -771,6 +838,13 @@ defmodule Stripe.WebhookEndpoint do
                     | :"test_helpers.test_clock.deleted"
                     | :"test_helpers.test_clock.internal_failure"
                     | :"test_helpers.test_clock.ready"
+                    | :"three_d_secure.authentication.canceled"
+                    | :"three_d_secure.authentication.challenge_started"
+                    | :"three_d_secure.authentication.errored"
+                    | :"three_d_secure.authentication.failed"
+                    | :"three_d_secure.authentication.requires_challenge"
+                    | :"three_d_secure.authentication.requires_submission"
+                    | :"three_d_secure.authentication.succeeded"
                     | :"topup.canceled"
                     | :"topup.created"
                     | :"topup.failed"
@@ -843,7 +917,8 @@ defmodule Stripe.WebhookEndpoint do
             [webhook_endpoint]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

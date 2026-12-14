@@ -1,7 +1,7 @@
 defmodule Stripe.ShippingRate do
   use Stripe.Entity
 
-  @moduledoc "Shipping rates describe the price of shipping presented to your customers and\napplied to a purchase. For more information, see [Charge for shipping](https://stripe.com/docs/payments/during-payment/charge-shipping)."
+  @moduledoc "Shipping rates describe the price of shipping presented to your customers and\napplied to a purchase. For more information, see [Charge for shipping](https://docs.stripe.com/payments/during-payment/charge-shipping)."
   (
     defstruct [
       :active,
@@ -18,7 +18,7 @@ defmodule Stripe.ShippingRate do
       :type
     ]
 
-    @typedoc "The `shipping_rate` type.\n\n  * `active` Whether the shipping rate can be used for new purchases. Defaults to `true`.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `delivery_estimate` The estimated range for how long shipping will take, meant to be displayable to the customer. This will appear on CheckoutSessions.\n  * `display_name` The name of the shipping rate, meant to be displayable to the customer. This will appear on CheckoutSessions.\n  * `fixed_amount` \n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `tax_behavior` Specifies whether the rate is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`.\n  * `tax_code` A [tax code](https://stripe.com/docs/tax/tax-categories) ID. The Shipping tax code is `txcd_92010001`.\n  * `type` The type of calculation to use on the shipping rate.\n"
+    @typedoc "The `shipping_rate` type.\n\n  * `active` Whether the shipping rate can be used for new purchases. Defaults to `true`.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `delivery_estimate` The estimated range for how long shipping will take, meant to be displayable to the customer. This will appear on CheckoutSessions.\n  * `display_name` The name of the shipping rate, meant to be displayable to the customer. This will appear on CheckoutSessions.\n  * `fixed_amount` \n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `tax_behavior` Specifies whether the rate is considered inclusive of taxes or exclusive of taxes. One of `inclusive`, `exclusive`, or `unspecified`.\n  * `tax_code` A [tax code](https://docs.stripe.com/tax/tax-categories) ID. The Shipping tax code is `txcd_92010001`.\n  * `type` The type of calculation to use on the shipping rate.\n"
     @type t :: %__MODULE__{
             active: boolean,
             created: integer,
@@ -98,7 +98,8 @@ defmodule Stripe.ShippingRate do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/shipping_rates", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -142,7 +143,8 @@ defmodule Stripe.ShippingRate do
             [shipping_rate_token]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -173,7 +175,8 @@ defmodule Stripe.ShippingRate do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/shipping_rates", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -223,7 +226,8 @@ defmodule Stripe.ShippingRate do
             [shipping_rate_token]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

@@ -1,11 +1,11 @@
 defmodule Stripe.Token do
   use Stripe.Entity
 
-  @moduledoc "Tokenization is the process Stripe uses to collect sensitive card or bank\naccount details, or personally identifiable information (PII), directly from\nyour customers in a secure manner. A token representing this information is\nreturned to your server to use. Use our\n[recommended payments integrations](https://stripe.com/docs/payments) to perform this process\non the client-side. This guarantees that no sensitive card data touches your server,\nand allows your integration to operate in a PCI-compliant way.\n\nIf you can't use client-side tokenization, you can also create tokens using\nthe API with either your publishable or secret API key. If\nyour integration uses this method, you're responsible for any PCI compliance\nthat it might require, and you must keep your secret API key safe. Unlike with\nclient-side tokenization, your customer's information isn't sent directly to\nStripe, so we can't determine how it's handled or stored.\n\nYou can't store or use tokens more than once. To store card or bank account\ninformation for later use, create [Customer](https://stripe.com/docs/api#customers)\nobjects or [External accounts](/api#external_accounts).\n[Radar](https://stripe.com/docs/radar), our integrated solution for automatic fraud protection,\nperforms best with integrations that use client-side tokenization."
+  @moduledoc "Tokenization is the process Stripe uses to collect sensitive card or bank\naccount details, or personally identifiable information (PII), directly from\nyour customers in a secure manner. A token representing this information is\nreturned to your server to use. Use our\n[recommended payments integrations](https://docs.stripe.com/payments) to perform this process\non the client-side. This guarantees that no sensitive card data touches your server,\nand allows your integration to operate in a PCI-compliant way.\n\nIf you can't use client-side tokenization, you can also create tokens using\nthe API with either your publishable or secret API key. If\nyour integration uses this method, you're responsible for any PCI compliance\nthat it might require, and you must keep your secret API key safe. Unlike with\nclient-side tokenization, your customer's information isn't sent directly to\nStripe, so we can't determine how it's handled or stored.\n\nYou can't store or use tokens more than once. To store card or bank account\ninformation for later use, create [Customer](https://docs.stripe.com/api#customers)\nobjects or [External accounts](/api#external_accounts).\n[Radar](https://docs.stripe.com/radar), our integrated solution for automatic fraud protection,\nperforms best with integrations that use client-side tokenization."
   (
     defstruct [:bank_account, :card, :client_ip, :created, :id, :livemode, :object, :type, :used]
 
-    @typedoc "The `token` type.\n\n  * `bank_account` \n  * `card` \n  * `client_ip` IP address of the client that generates the token.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `type` Type of the token: `account`, `bank_account`, `card`, or `pii`.\n  * `used` Determines if you have already used this token (you can only use tokens once).\n"
+    @typedoc "The `token` type.\n\n  * `bank_account` \n  * `card` \n  * `client_ip` IP address of the client that generates the token.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `type` Type of the token: `account`, `bank_account`, `card`, or `pii`.\n  * `used` Determines if you have already used this token (you can only use tokens once).\n"
     @type t :: %__MODULE__{
             bank_account: Stripe.BankAccount.t(),
             card: Stripe.Card.t(),
@@ -20,11 +20,12 @@ defmodule Stripe.Token do
   )
 
   (
-    @typedoc "Details on the legal guardian's acceptance of the main Stripe service agreement."
+    @typedoc "Information for the account this token represents."
     @type account :: %{
-            optional(:date) => integer,
-            optional(:ip) => binary,
-            optional(:user_agent) => binary | binary
+            optional(:business_type) => :company | :government_entity | :individual | :non_profit,
+            optional(:company) => company,
+            optional(:individual) => individual,
+            optional(:tos_shown_and_accepted) => boolean
           }
   )
 
@@ -39,7 +40,7 @@ defmodule Stripe.Token do
   )
 
   (
-    @typedoc "The person's address."
+    @typedoc "The individual's primary address."
     @type address :: %{
             optional(:city) => binary,
             optional(:country) => binary,
@@ -51,7 +52,7 @@ defmodule Stripe.Token do
   )
 
   (
-    @typedoc "The Kana variation of the company's primary address (Japan only)."
+    @typedoc "The Kana variation of the person's address (Japan only)."
     @type address_kana :: %{
             optional(:city) => binary,
             optional(:country) => binary,
@@ -64,7 +65,7 @@ defmodule Stripe.Token do
   )
 
   (
-    @typedoc "The Kanji variation of the individual's primary address (Japan only)."
+    @typedoc "The Kanji variation of the company's primary address (Japan only)."
     @type address_kanji :: %{
             optional(:city) => binary,
             optional(:country) => binary,
@@ -73,6 +74,18 @@ defmodule Stripe.Token do
             optional(:postal_code) => binary,
             optional(:state) => binary,
             optional(:town) => binary
+          }
+  )
+
+  (
+    @typedoc "The location where the business is administered."
+    @type administrative_address :: %{
+            optional(:city) => binary,
+            optional(:country) => binary,
+            optional(:line1) => binary,
+            optional(:line2) => binary,
+            optional(:postal_code) => binary,
+            optional(:state) => binary
           }
   )
 
@@ -115,6 +128,7 @@ defmodule Stripe.Token do
             optional(:address) => address,
             optional(:address_kana) => address_kana,
             optional(:address_kanji) => address_kanji,
+            optional(:administrative_address) => administrative_address,
             optional(:directors_provided) => boolean,
             optional(:directorship_declaration) => directorship_declaration,
             optional(:executives_provided) => boolean,
@@ -129,6 +143,8 @@ defmodule Stripe.Token do
             optional(:ownership_exemption_reason) =>
               :qualified_entity_exceeds_ownership_threshold | :qualifies_as_financial_institution,
             optional(:phone) => binary,
+            optional(:physical_address) => physical_address,
+            optional(:principal_place_of_business) => principal_place_of_business,
             optional(:registration_date) => registration_date | binary,
             optional(:registration_number) => binary,
             optional(:representative_declaration) => representative_declaration,
@@ -304,8 +320,32 @@ defmodule Stripe.Token do
   )
 
   (
+    @typedoc "A location where the business has a meaningful physical operating presence."
+    @type physical_address :: %{
+            optional(:city) => binary,
+            optional(:country) => binary,
+            optional(:line1) => binary,
+            optional(:line2) => binary,
+            optional(:postal_code) => binary,
+            optional(:state) => binary
+          }
+  )
+
+  (
     @typedoc "The PII this token represents."
     @type pii :: %{optional(:id_number) => binary}
+  )
+
+  (
+    @typedoc "The primary location where the business conducts operations."
+    @type principal_place_of_business :: %{
+            optional(:city) => binary,
+            optional(:country) => binary,
+            optional(:line1) => binary,
+            optional(:line2) => binary,
+            optional(:postal_code) => binary,
+            optional(:state) => binary
+          }
   )
 
   (
@@ -343,7 +383,7 @@ defmodule Stripe.Token do
   )
 
   (
-    @typedoc "The person's registered address."
+    @typedoc "The individual's registered address."
     @type registered_address :: %{
             optional(:city) => binary,
             optional(:country) => binary,
@@ -364,12 +404,15 @@ defmodule Stripe.Token do
   )
 
   (
-    @typedoc "Describes the person’s relationship to the account."
+    @typedoc "The relationship that this person has with the account's legal entity."
     @type relationship :: %{
+            optional(:authorizer) => boolean,
             optional(:director) => boolean,
             optional(:executive) => boolean,
+            optional(:legal_guardian) => boolean,
             optional(:owner) => boolean,
             optional(:percent_ownership) => number | binary,
+            optional(:representative) => boolean,
             optional(:title) => binary
           }
   )
@@ -393,8 +436,11 @@ defmodule Stripe.Token do
   )
 
   (
-    @typedoc "Information on the verification state of the company."
-    @type verification :: %{optional(:document) => document}
+    @typedoc "The person's verification status."
+    @type verification :: %{
+            optional(:additional_document) => additional_document,
+            optional(:document) => document
+          }
   )
 
   (
@@ -436,7 +482,8 @@ defmodule Stripe.Token do
             [token]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -466,7 +513,8 @@ defmodule Stripe.Token do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/tokens", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

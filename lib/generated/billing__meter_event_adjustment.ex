@@ -5,7 +5,7 @@ defmodule Stripe.Billing.MeterEventAdjustment do
   (
     defstruct [:cancel, :event_name, :livemode, :object, :status, :type]
 
-    @typedoc "The `billing.meter_event_adjustment` type.\n\n  * `cancel` Specifies which event to cancel.\n  * `event_name` The name of the meter event. Corresponds with the `event_name` field on a meter.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The meter event adjustment's status.\n  * `type` Specifies whether to cancel a single event or a range of events for a time period. Time period cancellation is not supported yet.\n"
+    @typedoc "The `billing.meter_event_adjustment` type.\n\n  * `cancel` Specifies which event to cancel.\n  * `event_name` The name of the meter event. Corresponds with the `event_name` field on a meter.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The meter event adjustment's status.\n  * `type` Specifies whether to cancel a single event or a range of events for a time period. Time period cancellation is not supported yet.\n"
     @type t :: %__MODULE__{
             cancel: term | nil,
             event_name: binary,
@@ -42,7 +42,8 @@ defmodule Stripe.Billing.MeterEventAdjustment do
         path =
           Stripe.OpenApi.Path.replace_path_params("/v1/billing/meter_event_adjustments", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

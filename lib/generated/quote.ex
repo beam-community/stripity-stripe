@@ -20,6 +20,7 @@ defmodule Stripe.Quote do
       :amount_total,
       :description,
       :id,
+      :customer_account,
       :footer,
       :status_transitions,
       :number,
@@ -41,11 +42,11 @@ defmodule Stripe.Quote do
       :application_fee_percent
     ]
 
-    @typedoc "The `quote` type.\n\n  * `amount_subtotal` Total before any discounts or taxes are applied.\n  * `amount_total` Total after discounts and taxes are applied.\n  * `application` ID of the Connect Application that created the quote.\n  * `application_fee_amount` The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account. Only applicable if there are no line items with recurring prices on the quote.\n  * `application_fee_percent` A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. Only applicable if there are line items with recurring prices on the quote.\n  * `automatic_tax` \n  * `collection_method` Either `charge_automatically`, or `send_invoice`. When charging automatically, Stripe will attempt to pay invoices at the end of the subscription cycle or on finalization using the default payment method attached to the subscription or customer. When sending an invoice, Stripe will email your customer an invoice with payment instructions and mark the subscription as `active`. Defaults to `charge_automatically`.\n  * `computed` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `customer` The customer which this quote belongs to. A customer is required before finalizing the quote. Once specified, it cannot be changed.\n  * `default_tax_rates` The tax rates applied to this quote.\n  * `description` A description that will be displayed on the quote PDF.\n  * `discounts` The discounts applied to this quote.\n  * `expires_at` The date on which the quote will be canceled if in `open` or `draft` status. Measured in seconds since the Unix epoch.\n  * `footer` A footer that will be displayed on the quote PDF.\n  * `from_quote` Details of the quote that was cloned. See the [cloning documentation](https://stripe.com/docs/quotes/clone) for more details.\n  * `header` A header that will be displayed on the quote PDF.\n  * `id` Unique identifier for the object.\n  * `invoice` The invoice that was created from this quote.\n  * `invoice_settings` \n  * `line_items` A list of items the customer is being quoted for.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `number` A unique number that identifies this particular quote. This number is assigned once the quote is [finalized](https://stripe.com/docs/quotes/overview#finalize).\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account on behalf of which to charge. See the [Connect documentation](https://support.stripe.com/questions/sending-invoices-on-behalf-of-connected-accounts) for details.\n  * `status` The status of the quote.\n  * `status_transitions` \n  * `subscription` The subscription that was created or updated from this quote.\n  * `subscription_data` \n  * `subscription_schedule` The subscription schedule that was created or updated from this quote.\n  * `test_clock` ID of the test clock this quote belongs to.\n  * `total_details` \n  * `transfer_data` The account (if any) the payments will be attributed to for tax reporting, and where funds from each payment will be transferred to for each of the invoices.\n"
+    @typedoc "The `quote` type.\n\n  * `amount_subtotal` Total before any discounts or taxes are applied.\n  * `amount_total` Total after discounts and taxes are applied.\n  * `application` ID of the Connect Application that created the quote.\n  * `application_fee_amount` The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account. Only applicable if there are no line items with recurring prices on the quote.\n  * `application_fee_percent` A non-negative decimal between 0 and 100, with at most two decimal places. This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account. Only applicable if there are line items with recurring prices on the quote.\n  * `automatic_tax` \n  * `collection_method` Either `charge_automatically`, or `send_invoice`. When charging automatically, Stripe will attempt to pay invoices at the end of the subscription cycle or on finalization using the default payment method attached to the subscription or customer. When sending an invoice, Stripe will email your customer an invoice with payment instructions and mark the subscription as `active`. Defaults to `charge_automatically`.\n  * `computed` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `customer` The customer who received this quote. A customer is required to finalize the quote. Once specified, you can't change it.\n  * `customer_account` The account representing the customer who received this quote. A customer or account is required to finalize the quote. Once specified, you can't change it.\n  * `default_tax_rates` The tax rates applied to this quote.\n  * `description` A description that will be displayed on the quote PDF.\n  * `discounts` The discounts applied to this quote.\n  * `expires_at` The date on which the quote will be canceled if in `open` or `draft` status. Measured in seconds since the Unix epoch.\n  * `footer` A footer that will be displayed on the quote PDF.\n  * `from_quote` Details of the quote that was cloned. See the [cloning documentation](https://docs.stripe.com/quotes/clone) for more details.\n  * `header` A header that will be displayed on the quote PDF.\n  * `id` Unique identifier for the object.\n  * `invoice` The invoice that was created from this quote.\n  * `invoice_settings` \n  * `line_items` A list of items the customer is being quoted for.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `number` A unique number that identifies this particular quote. This number is assigned once the quote is [finalized](https://docs.stripe.com/quotes/overview#finalize).\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account on behalf of which to charge. See the [Connect documentation](https://support.stripe.com/questions/sending-invoices-on-behalf-of-connected-accounts) for details.\n  * `status` The status of the quote.\n  * `status_transitions` \n  * `subscription` The subscription that was created or updated from this quote.\n  * `subscription_data` \n  * `subscription_schedule` The subscription schedule that was created or updated from this quote.\n  * `test_clock` ID of the test clock this quote belongs to.\n  * `total_details` \n  * `transfer_data` The account (if any) the payments will be attributed to for tax reporting, and where funds from each payment will be transferred to for each of the invoices.\n"
     @type t :: %__MODULE__{
             amount_subtotal: integer,
             amount_total: integer,
-            application: (binary | term | term) | nil,
+            application: (binary | Stripe.Application.t() | Stripe.DeletedApplication.t()) | nil,
             application_fee_amount: integer | nil,
             application_fee_percent: term | nil,
             automatic_tax: term,
@@ -54,6 +55,7 @@ defmodule Stripe.Quote do
             created: integer,
             currency: binary | nil,
             customer: (binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t()) | nil,
+            customer_account: binary | nil,
             default_tax_rates: term,
             description: binary | nil,
             discounts: term,
@@ -96,6 +98,11 @@ defmodule Stripe.Quote do
 
   (
     @typedoc nil
+    @type custom_fields :: %{optional(:name) => binary, optional(:value) => binary}
+  )
+
+  (
+    @typedoc nil
     @type discounts :: %{
             optional(:coupon) => binary,
             optional(:discount) => binary,
@@ -115,7 +122,13 @@ defmodule Stripe.Quote do
 
   (
     @typedoc "All invoices will be billed using the specified settings."
-    @type invoice_settings :: %{optional(:days_until_due) => integer, optional(:issuer) => issuer}
+    @type invoice_settings :: %{
+            optional(:custom_fields) => list(custom_fields) | binary,
+            optional(:days_until_due) => integer,
+            optional(:description) => binary | binary,
+            optional(:footer) => binary | binary,
+            optional(:issuer) => issuer
+          }
   )
 
   (
@@ -140,7 +153,7 @@ defmodule Stripe.Quote do
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object inline. One of `price` or `price_data` is required."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object inline. One of `price` or `price_data` is required."
     @type price_data :: %{
             optional(:currency) => binary,
             optional(:product) => binary,
@@ -187,6 +200,7 @@ defmodule Stripe.Quote do
       @spec list(
               params :: %{
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
@@ -202,7 +216,8 @@ defmodule Stripe.Quote do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/quotes", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -245,7 +260,8 @@ defmodule Stripe.Quote do
             [quote]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -296,7 +312,8 @@ defmodule Stripe.Quote do
             [quote]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -347,7 +364,8 @@ defmodule Stripe.Quote do
             [quote]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -368,6 +386,7 @@ defmodule Stripe.Quote do
                 optional(:automatic_tax) => automatic_tax,
                 optional(:collection_method) => :charge_automatically | :send_invoice,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:default_tax_rates) => list(binary) | binary,
                 optional(:description) => binary | binary,
                 optional(:discounts) => list(discounts) | binary,
@@ -389,7 +408,8 @@ defmodule Stripe.Quote do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/quotes", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -411,6 +431,7 @@ defmodule Stripe.Quote do
                 optional(:automatic_tax) => automatic_tax,
                 optional(:collection_method) => :charge_automatically | :send_invoice,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:default_tax_rates) => list(binary) | binary,
                 optional(:description) => binary | binary,
                 optional(:discounts) => list(discounts) | binary,
@@ -451,7 +472,8 @@ defmodule Stripe.Quote do
             [quote]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -494,7 +516,8 @@ defmodule Stripe.Quote do
             [quote]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -537,7 +560,8 @@ defmodule Stripe.Quote do
             [quote]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -580,7 +604,8 @@ defmodule Stripe.Quote do
             [quote]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -623,7 +648,8 @@ defmodule Stripe.Quote do
             [quote]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

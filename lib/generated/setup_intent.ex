@@ -1,9 +1,10 @@
 defmodule Stripe.SetupIntent do
   use Stripe.Entity
 
-  @moduledoc "A SetupIntent guides you through the process of setting up and saving a customer's payment credentials for future payments.\nFor example, you can use a SetupIntent to set up and save your customer's card without immediately collecting a payment.\nLater, you can use [PaymentIntents](https://stripe.com/docs/api#payment_intents) to drive the payment flow.\n\nCreate a SetupIntent when you're ready to collect your customer's payment credentials.\nDon't maintain long-lived, unconfirmed SetupIntents because they might not be valid.\nThe SetupIntent transitions through multiple [statuses](https://docs.stripe.com/payments/intents#intent-statuses) as it guides\nyou through the setup process.\n\nSuccessful SetupIntents result in payment credentials that are optimized for future payments.\nFor example, cardholders in [certain regions](https://stripe.com/guides/strong-customer-authentication) might need to be run through\n[Strong Customer Authentication](https://docs.stripe.com/strong-customer-authentication) during payment method collection\nto streamline later [off-session payments](https://docs.stripe.com/payments/setup-intents).\nIf you use the SetupIntent with a [Customer](https://stripe.com/docs/api#setup_intent_object-customer),\nit automatically attaches the resulting payment method to that Customer after successful setup.\nWe recommend using SetupIntents or [setup_future_usage](https://stripe.com/docs/api#payment_intent_object-setup_future_usage) on\nPaymentIntents to save payment methods to prevent saving invalid or unoptimized payment methods.\n\nBy using SetupIntents, you can reduce friction for your customers, even as regulations change over time.\n\nRelated guide: [Setup Intents API](https://docs.stripe.com/payments/setup-intents)"
+  @moduledoc "A SetupIntent guides you through the process of setting up and saving a customer's payment credentials for future payments.\nFor example, you can use a SetupIntent to set up and save your customer's card without immediately collecting a payment.\nLater, you can use [PaymentIntents](https://docs.stripe.com/api#payment_intents) to drive the payment flow.\n\nCreate a SetupIntent when you're ready to collect your customer's payment credentials.\nDon't maintain long-lived, unconfirmed SetupIntents because they might not be valid.\nThe SetupIntent transitions through multiple [statuses](https://docs.stripe.com/payments/intents#intent-statuses) as it guides\nyou through the setup process.\n\nSuccessful SetupIntents result in payment credentials that are optimized for future payments.\nFor example, cardholders in [certain regions](https://stripe.com/guides/strong-customer-authentication) might need to be run through\n[Strong Customer Authentication](https://docs.stripe.com/strong-customer-authentication) during payment method collection\nto streamline later [off-session payments](https://docs.stripe.com/payments/setup-intents).\nIf you use the SetupIntent with a [Customer](https://docs.stripe.com/api#setup_intent_object-customer),\nit automatically attaches the resulting payment method to that Customer after successful setup.\nWe recommend using SetupIntents or [setup_future_usage](https://docs.stripe.com/api#payment_intent_object-setup_future_usage) on\nPaymentIntents to save payment methods to prevent saving invalid or unoptimized payment methods.\n\nBy using SetupIntents, you can reduce friction for your customers, even as regulations change over time.\n\nRelated guide: [Setup Intents API](https://docs.stripe.com/payments/setup-intents)"
   (
     defstruct [
+      :allowed_payment_method_types,
       :application,
       :attach_to_self,
       :automatic_payment_methods,
@@ -11,6 +12,7 @@ defmodule Stripe.SetupIntent do
       :client_secret,
       :created,
       :customer,
+      :customer_account,
       :description,
       :excluded_payment_method_types,
       :flow_directions,
@@ -18,6 +20,7 @@ defmodule Stripe.SetupIntent do
       :last_setup_error,
       :latest_attempt,
       :livemode,
+      :managed_payments,
       :mandate,
       :metadata,
       :next_action,
@@ -32,15 +35,17 @@ defmodule Stripe.SetupIntent do
       :usage
     ]
 
-    @typedoc "The `setup_intent` type.\n\n  * `application` ID of the Connect application that created the SetupIntent.\n  * `attach_to_self` If present, the SetupIntent's payment method will be attached to the in-context Stripe Account.\n\nIt can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer.\n  * `automatic_payment_methods` Settings for dynamic payment methods compatible with this Setup Intent\n  * `cancellation_reason` Reason for cancellation of this SetupIntent, one of `abandoned`, `requested_by_customer`, or `duplicate`.\n  * `client_secret` The client secret of this SetupIntent. Used for client-side retrieval using a publishable key.\n\nThe client secret can be used to complete payment setup from your frontend. It should not be stored, logged, or exposed to anyone other than the customer. Make sure that you have TLS enabled on any page that includes the client secret.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer` ID of the Customer this SetupIntent belongs to, if one exists.\n\nIf present, the SetupIntent's payment method will be attached to the Customer on successful setup. Payment methods attached to other Customers cannot be used with this SetupIntent.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `excluded_payment_method_types` Payment method types that are excluded from this SetupIntent.\n  * `flow_directions` Indicates the directions of money movement for which this payment method is intended to be used.\n\nInclude `inbound` if you intend to use the payment method as the origin to pull funds from. Include `outbound` if you intend to use the payment method as the destination to send funds to. You can include both if you intend to use the payment method for both purposes.\n  * `id` Unique identifier for the object.\n  * `last_setup_error` The error encountered in the previous SetupIntent confirmation.\n  * `latest_attempt` The most recent SetupAttempt for this SetupIntent.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `mandate` ID of the multi use Mandate generated by the SetupIntent.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `next_action` If present, this property tells you what actions you need to take in order for your customer to continue payment setup.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account (if any) for which the setup is intended.\n  * `payment_method` ID of the payment method used with this SetupIntent. If the payment method is `card_present` and isn't a digital wallet, then the [generated_card](https://docs.stripe.com/api/setup_attempts/object#setup_attempt_object-payment_method_details-card_present-generated_card) associated with the `latest_attempt` is attached to the Customer instead.\n  * `payment_method_configuration_details` Information about the [payment method configuration](https://stripe.com/docs/api/payment_method_configurations) used for this Setup Intent.\n  * `payment_method_options` Payment method-specific configuration for this SetupIntent.\n  * `payment_method_types` The list of payment method types (e.g. card) that this SetupIntent is allowed to set up. A list of valid payment method types can be found [here](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type).\n  * `single_use_mandate` ID of the single_use Mandate generated by the SetupIntent.\n  * `status` [Status](https://stripe.com/docs/payments/intents#intent-statuses) of this SetupIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled`, or `succeeded`.\n  * `usage` Indicates how the payment method is intended to be used in the future.\n\nUse `on_session` if you intend to only reuse the payment method when the customer is in your checkout flow. Use `off_session` if your customer may or may not be in your checkout flow. If not provided, this value defaults to `off_session`.\n"
+    @typedoc "The `setup_intent` type.\n\n  * `allowed_payment_method_types` The list of payment method types to allow for this SetupIntent. Stripe will only use methods in this list when determining the payment methods to offer.\n  * `application` ID of the Connect application that created the SetupIntent.\n  * `attach_to_self` If present, the SetupIntent's payment method will be attached to the in-context Stripe Account.\n\nIt can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer.\n  * `automatic_payment_methods` Settings for dynamic payment methods compatible with this Setup Intent\n  * `cancellation_reason` Reason for cancellation of this SetupIntent, one of `abandoned`, `requested_by_customer`, or `duplicate`.\n  * `client_secret` The client secret of this SetupIntent. Used for client-side retrieval using a publishable key.\n\nThe client secret can be used to complete payment setup from your frontend. It should not be stored, logged, or exposed to anyone other than the customer. Make sure that you have TLS enabled on any page that includes the client secret.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer` ID of the Customer this SetupIntent belongs to, if one exists.\n\nIf present, the SetupIntent's payment method will be attached to the Customer on successful setup. Payment methods attached to other Customers cannot be used with this SetupIntent.\n  * `customer_account` ID of the Account this SetupIntent belongs to, if one exists.\n\nIf present, the SetupIntent's payment method will be attached to the Account on successful setup. Payment methods attached to other Accounts cannot be used with this SetupIntent.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `excluded_payment_method_types` Payment method types that are excluded from this SetupIntent.\n  * `flow_directions` Indicates the directions of money movement for which this payment method is intended to be used.\n\nInclude `inbound` if you intend to use the payment method as the origin to pull funds from. Include `outbound` if you intend to use the payment method as the destination to send funds to. You can include both if you intend to use the payment method for both purposes.\n  * `id` Unique identifier for the object.\n  * `last_setup_error` The error encountered in the previous SetupIntent confirmation.\n  * `latest_attempt` The most recent SetupAttempt for this SetupIntent.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `managed_payments` \n  * `mandate` ID of the multi use Mandate generated by the SetupIntent.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `next_action` If present, this property tells you what actions you need to take in order for your customer to continue payment setup.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account (if any) for which the setup is intended.\n  * `payment_method` ID of the payment method used with this SetupIntent. If the payment method is `card_present` and isn't a digital wallet, then the [generated_card](https://docs.stripe.com/api/setup_attempts/object#setup_attempt_object-payment_method_details-card_present-generated_card) associated with the `latest_attempt` is attached to the Customer instead.\n  * `payment_method_configuration_details` Information about the [payment method configuration](https://docs.stripe.com/api/payment_method_configurations) used for this Setup Intent.\n  * `payment_method_options` Payment method-specific configuration for this SetupIntent.\n  * `payment_method_types` The list of payment method types (e.g. card) that this SetupIntent is allowed to set up. A list of valid payment method types can be found [here](https://docs.stripe.com/api/payment_methods/object#payment_method_object-type).\n  * `single_use_mandate` ID of the single_use Mandate generated by the SetupIntent.\n  * `status` [Status](https://docs.stripe.com/payments/intents#intent-statuses) of this SetupIntent, one of `requires_payment_method`, `requires_confirmation`, `requires_action`, `processing`, `canceled`, or `succeeded`.\n  * `usage` Indicates how the payment method is intended to be used in the future.\n\nUse `on_session` if you intend to only reuse the payment method when the customer is in your checkout flow. Use `off_session` if your customer may or may not be in your checkout flow. If not provided, this value defaults to `off_session`.\n"
     @type t :: %__MODULE__{
-            application: (binary | term) | nil,
+            allowed_payment_method_types: term | nil,
+            application: (binary | Stripe.Application.t()) | nil,
             attach_to_self: boolean,
             automatic_payment_methods: term | nil,
             cancellation_reason: binary | nil,
             client_secret: binary | nil,
             created: integer,
             customer: (binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t()) | nil,
+            customer_account: binary | nil,
             description: binary | nil,
             excluded_payment_method_types: term | nil,
             flow_directions: term | nil,
@@ -48,6 +53,7 @@ defmodule Stripe.SetupIntent do
             last_setup_error: Stripe.ApiErrors.t() | nil,
             latest_attempt: (binary | Stripe.SetupAttempt.t()) | nil,
             livemode: boolean,
+            managed_payments: term | nil,
             mandate: (binary | Stripe.Mandate.t()) | nil,
             metadata: term | nil,
             next_action: term | nil,
@@ -114,6 +120,11 @@ defmodule Stripe.SetupIntent do
   )
 
   (
+    @typedoc "If this is a `blik` PaymentMethod, this hash contains details about the BLIK payment method."
+    @type blik :: %{optional(:code) => binary, optional(:mandate_options) => mandate_options}
+  )
+
+  (
     @typedoc "If this is a `boleto` PaymentMethod, this hash contains details about the Boleto payment method."
     @type boleto :: %{optional(:tax_id) => binary}
   )
@@ -138,6 +149,7 @@ defmodule Stripe.SetupIntent do
               | :unknown
               | :visa,
             optional(:request_three_d_secure) => :any | :automatic | :challenge,
+            optional(:setup_credential_usage) => :installment | :recurring | :unscheduled,
             optional(:three_d_secure) => three_d_secure
           }
   )
@@ -244,14 +256,17 @@ defmodule Stripe.SetupIntent do
               | :bank_muamalat
               | :bank_of_china
               | :bank_rakyat
+              | :bnp_paribas
               | :bsn
               | :cimb
+              | :citibank
               | :deutsche_bank
               | :hong_leong_bank
               | :hsbc
               | :kfh
               | :maybank2e
               | :maybank2u
+              | :mbsb_bank
               | :ocbc
               | :pb_enterprise
               | :public_bank
@@ -266,6 +281,7 @@ defmodule Stripe.SetupIntent do
     @type ideal :: %{
             optional(:bank) =>
               :abn_amro
+              | :adyen
               | :asn_bank
               | :bunq
               | :buut
@@ -273,6 +289,7 @@ defmodule Stripe.SetupIntent do
               | :handelsbanken
               | :ing
               | :knab
+              | :mollie
               | :moneyou
               | :n26
               | :nn
@@ -287,63 +304,12 @@ defmodule Stripe.SetupIntent do
   )
 
   (
-    @typedoc "If this is a `klarna` PaymentMethod, this hash contains details about the Klarna payment method options."
-    @type klarna :: %{
-            optional(:currency) => binary,
-            optional(:on_demand) => on_demand,
-            optional(:preferred_locale) =>
-              :"cs-CZ"
-              | :"da-DK"
-              | :"de-AT"
-              | :"de-CH"
-              | :"de-DE"
-              | :"el-GR"
-              | :"en-AT"
-              | :"en-AU"
-              | :"en-BE"
-              | :"en-CA"
-              | :"en-CH"
-              | :"en-CZ"
-              | :"en-DE"
-              | :"en-DK"
-              | :"en-ES"
-              | :"en-FI"
-              | :"en-FR"
-              | :"en-GB"
-              | :"en-GR"
-              | :"en-IE"
-              | :"en-IT"
-              | :"en-NL"
-              | :"en-NO"
-              | :"en-NZ"
-              | :"en-PL"
-              | :"en-PT"
-              | :"en-RO"
-              | :"en-SE"
-              | :"en-US"
-              | :"es-ES"
-              | :"es-US"
-              | :"fi-FI"
-              | :"fr-BE"
-              | :"fr-CA"
-              | :"fr-CH"
-              | :"fr-FR"
-              | :"it-CH"
-              | :"it-IT"
-              | :"nb-NO"
-              | :"nl-BE"
-              | :"nl-NL"
-              | :"pl-PL"
-              | :"pt-PT"
-              | :"ro-RO"
-              | :"sv-FI"
-              | :"sv-SE",
-            optional(:subscriptions) => list(subscriptions) | binary
-          }
+    @typedoc "If this is a `klarna` PaymentMethod, this hash contains details about the Klarna payment method."
+    @type klarna :: %{optional(:dob) => dob}
   )
 
   (
-    @typedoc "If this is a `link` PaymentMethod, this sub-hash contains details about the Link payment method options."
+    @typedoc "If this is a `link` PaymentMethod, this sub-hash contains details about the Link payment method options (Link is also known as Onelink in the UK)."
     @type link :: %{optional(:persistent_token) => binary}
   )
 
@@ -353,18 +319,13 @@ defmodule Stripe.SetupIntent do
   )
 
   (
-    @typedoc "Configuration options for setting up an eMandate for cards issued in India."
+    @typedoc "Additional fields for Mandate creation"
     @type mandate_options :: %{
-            optional(:amount) => integer,
-            optional(:amount_type) => :fixed | :maximum,
-            optional(:currency) => binary,
-            optional(:description) => binary,
-            optional(:end_date) => integer,
-            optional(:interval) => :day | :month | :sporadic | :week | :year,
-            optional(:interval_count) => integer,
-            optional(:reference) => binary,
-            optional(:start_date) => integer,
-            optional(:supported_types) => list(:india)
+            optional(:custom_mandate_url) => binary | binary,
+            optional(:default_for) => list(:invoice | :subscription),
+            optional(:interval_description) => binary,
+            optional(:payment_schedule) => :combined | :interval | :sporadic,
+            optional(:transaction_type) => :business | :personal
           }
   )
 
@@ -450,7 +411,7 @@ defmodule Stripe.SetupIntent do
   )
 
   (
-    @typedoc "When included, this hash creates a PaymentMethod that is set as the [`payment_method`](https://stripe.com/docs/api/setup_intents/object#setup_intent_object-payment_method)\nvalue in the SetupIntent."
+    @typedoc "When included, this hash creates a PaymentMethod that is set as the [`payment_method`](https://docs.stripe.com/api/setup_intents/object#setup_intent_object-payment_method)\nvalue in the SetupIntent."
     @type payment_method_data :: %{
             optional(:sofort) => sofort,
             optional(:customer_balance) => map(),
@@ -460,8 +421,12 @@ defmodule Stripe.SetupIntent do
             optional(:au_becs_debit) => au_becs_debit,
             optional(:amazon_pay) => map(),
             optional(:metadata) => %{optional(binary) => binary},
+            optional(:bizum) => map(),
+            optional(:scalapay) => map(),
+            optional(:sunbit) => map(),
             optional(:bancontact) => map(),
             optional(:interac_present) => map(),
+            optional(:upi) => upi,
             optional(:bacs_debit) => bacs_debit,
             optional(:affirm) => map(),
             optional(:billing_details) => billing_details,
@@ -477,11 +442,14 @@ defmodule Stripe.SetupIntent do
             optional(:multibanco) => map(),
             optional(:revolut_pay) => map(),
             optional(:klarna) => klarna,
+            optional(:sequra) => map(),
             optional(:mb_way) => map(),
             optional(:twint) => map(),
             optional(:naver_pay) => naver_pay,
+            optional(:paypay) => map(),
             optional(:crypto) => map(),
             optional(:acss_debit) => acss_debit,
+            optional(:payto) => payto,
             optional(:link) => map(),
             optional(:kr_card) => map(),
             optional(:konbini) => map(),
@@ -505,6 +473,7 @@ defmodule Stripe.SetupIntent do
               | :bacs_debit
               | :bancontact
               | :billie
+              | :bizum
               | :blik
               | :boleto
               | :cashapp
@@ -531,15 +500,21 @@ defmodule Stripe.SetupIntent do
               | :payco
               | :paynow
               | :paypal
+              | :paypay
+              | :payto
               | :pix
               | :promptpay
               | :revolut_pay
               | :samsung_pay
               | :satispay
+              | :scalapay
               | :sepa_debit
+              | :sequra
               | :sofort
+              | :sunbit
               | :swish
               | :twint
+              | :upi
               | :us_bank_account
               | :wechat_pay
               | :zip,
@@ -563,12 +538,17 @@ defmodule Stripe.SetupIntent do
             optional(:acss_debit) => acss_debit,
             optional(:amazon_pay) => map(),
             optional(:bacs_debit) => bacs_debit,
+            optional(:bizum) => map(),
+            optional(:blik) => blik,
             optional(:card) => card,
             optional(:card_present) => map(),
             optional(:klarna) => klarna,
             optional(:link) => link,
             optional(:paypal) => paypal,
+            optional(:payto) => payto,
+            optional(:pix) => pix,
             optional(:sepa_debit) => sepa_debit,
+            optional(:upi) => upi,
             optional(:us_bank_account) => us_bank_account
           }
   )
@@ -579,7 +559,17 @@ defmodule Stripe.SetupIntent do
   )
 
   (
-    @typedoc "Options to configure Radar. See [Radar Session](https://stripe.com/docs/radar/radar-session) for more information."
+    @typedoc "If this is a `payto` SetupIntent, this sub-hash contains details about the PayTo payment method options."
+    @type payto :: %{optional(:mandate_options) => mandate_options}
+  )
+
+  (
+    @typedoc "If this is a `pix` SetupIntent, this sub-hash contains details about the Pix payment method options."
+    @type pix :: %{optional(:mandate_options) => mandate_options}
+  )
+
+  (
+    @typedoc "Options to configure Radar. See [Radar Session](https://docs.stripe.com/radar/radar-session) for more information."
     @type radar_options :: %{optional(:session) => binary}
   )
 
@@ -618,8 +608,13 @@ defmodule Stripe.SetupIntent do
             optional(:network_options) => network_options,
             optional(:requestor_challenge_indicator) => binary,
             optional(:transaction_id) => binary,
-            optional(:version) => :"1.0.2" | :"2.1.0" | :"2.2.0"
+            optional(:version) => :"1.0.2" | :"2.1.0" | :"2.2.0" | :"2.3.0" | :"2.3.1"
           }
+  )
+
+  (
+    @typedoc "If this is a `upi` PaymentMethod, this hash contains details about the UPI payment method."
+    @type upi :: %{optional(:mandate_options) => mandate_options}
   )
 
   (
@@ -642,6 +637,7 @@ defmodule Stripe.SetupIntent do
                 optional(:attach_to_self) => boolean,
                 optional(:created) => created | integer,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
@@ -656,7 +652,8 @@ defmodule Stripe.SetupIntent do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/setup_intents", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -699,7 +696,8 @@ defmodule Stripe.SetupIntent do
             [intent]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -715,11 +713,114 @@ defmodule Stripe.SetupIntent do
     (
       @spec create(
               params :: %{
+                optional(:allowed_payment_method_types) =>
+                  list(
+                    :acss_debit
+                    | :affirm
+                    | :afterpay_clearpay
+                    | :alipay
+                    | :alma
+                    | :amazon_pay
+                    | :au_becs_debit
+                    | :bacs_debit
+                    | :bancontact
+                    | :billie
+                    | :bizum
+                    | :blik
+                    | :boku_promptpay
+                    | :boleto
+                    | :capchase_pay
+                    | :card
+                    | :card_present
+                    | :cashapp
+                    | :check_scan
+                    | :click_to_pay
+                    | :crypto
+                    | :customer_balance
+                    | :demo_pay
+                    | :duitnow
+                    | :dummy_auth_push
+                    | :dummy_passthrough_card
+                    | :edenred
+                    | :eps
+                    | :fpx
+                    | :gcash
+                    | :getbalance
+                    | :gift_card
+                    | :giropay
+                    | :gopay
+                    | :grabpay
+                    | :id_bank_transfer
+                    | :ideal
+                    | :interac_present
+                    | :kakao_pay
+                    | :klarna
+                    | :knet
+                    | :konbini
+                    | :kr_card
+                    | :kr_market
+                    | :kriya
+                    | :link
+                    | :mb_way
+                    | :mobilepay
+                    | :momo
+                    | :mondu
+                    | :multibanco
+                    | :naver_pay
+                    | :netbanking
+                    | :ng_bank
+                    | :ng_bank_transfer
+                    | :ng_card
+                    | :ng_market
+                    | :ng_ussd
+                    | :ng_wallet
+                    | :nz_bank_account
+                    | :octopus
+                    | :oxxo
+                    | :p24
+                    | :paper_check
+                    | :pay_by_bank
+                    | :payco
+                    | :paynow
+                    | :paypal
+                    | :paypay
+                    | :payto
+                    | :pix
+                    | :promptpay
+                    | :qris
+                    | :rechnung
+                    | :revolut_pay
+                    | :samsung_pay
+                    | :satispay
+                    | :scalapay
+                    | :sepa_debit
+                    | :sequra
+                    | :shop_pay
+                    | :shopeepay
+                    | :sofort
+                    | :south_korea_market
+                    | :stripe_balance
+                    | :sunbit
+                    | :swish
+                    | :tamara
+                    | :test_pay
+                    | :touch_n_go
+                    | :truemoney
+                    | :twint
+                    | :upi
+                    | :us_bank_account
+                    | :us_cash_voucher
+                    | :vipps
+                    | :wechat_pay
+                    | :wero
+                    | :zip
+                  ),
                 optional(:attach_to_self) => boolean,
                 optional(:automatic_payment_methods) => automatic_payment_methods,
                 optional(:confirm) => boolean,
                 optional(:confirmation_token) => binary,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:description) => binary,
                 optional(:excluded_payment_method_types) =>
                   list(
@@ -733,6 +834,7 @@ defmodule Stripe.SetupIntent do
                     | :bacs_debit
                     | :bancontact
                     | :billie
+                    | :bizum
                     | :blik
                     | :boleto
                     | :card
@@ -759,15 +861,21 @@ defmodule Stripe.SetupIntent do
                     | :payco
                     | :paynow
                     | :paypal
+                    | :paypay
+                    | :payto
                     | :pix
                     | :promptpay
                     | :revolut_pay
                     | :samsung_pay
                     | :satispay
+                    | :scalapay
                     | :sepa_debit
+                    | :sequra
                     | :sofort
+                    | :sunbit
                     | :swish
                     | :twint
+                    | :upi
                     | :us_bank_account
                     | :wechat_pay
                     | :zip
@@ -781,7 +889,6 @@ defmodule Stripe.SetupIntent do
                 optional(:payment_method_configuration) => binary,
                 optional(:payment_method_data) => payment_method_data,
                 optional(:payment_method_options) => payment_method_options,
-                optional(:payment_method_types) => list(binary),
                 optional(:return_url) => binary,
                 optional(:single_use) => single_use,
                 optional(:usage) => :off_session | :on_session,
@@ -792,7 +899,8 @@ defmodule Stripe.SetupIntent do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/setup_intents", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -809,8 +917,112 @@ defmodule Stripe.SetupIntent do
       @spec update(
               intent :: binary(),
               params :: %{
+                optional(:allowed_payment_method_types) =>
+                  list(
+                    :acss_debit
+                    | :affirm
+                    | :afterpay_clearpay
+                    | :alipay
+                    | :alma
+                    | :amazon_pay
+                    | :au_becs_debit
+                    | :bacs_debit
+                    | :bancontact
+                    | :billie
+                    | :bizum
+                    | :blik
+                    | :boku_promptpay
+                    | :boleto
+                    | :capchase_pay
+                    | :card
+                    | :card_present
+                    | :cashapp
+                    | :check_scan
+                    | :click_to_pay
+                    | :crypto
+                    | :customer_balance
+                    | :demo_pay
+                    | :duitnow
+                    | :dummy_auth_push
+                    | :dummy_passthrough_card
+                    | :edenred
+                    | :eps
+                    | :fpx
+                    | :gcash
+                    | :getbalance
+                    | :gift_card
+                    | :giropay
+                    | :gopay
+                    | :grabpay
+                    | :id_bank_transfer
+                    | :ideal
+                    | :interac_present
+                    | :kakao_pay
+                    | :klarna
+                    | :knet
+                    | :konbini
+                    | :kr_card
+                    | :kr_market
+                    | :kriya
+                    | :link
+                    | :mb_way
+                    | :mobilepay
+                    | :momo
+                    | :mondu
+                    | :multibanco
+                    | :naver_pay
+                    | :netbanking
+                    | :ng_bank
+                    | :ng_bank_transfer
+                    | :ng_card
+                    | :ng_market
+                    | :ng_ussd
+                    | :ng_wallet
+                    | :nz_bank_account
+                    | :octopus
+                    | :oxxo
+                    | :p24
+                    | :paper_check
+                    | :pay_by_bank
+                    | :payco
+                    | :paynow
+                    | :paypal
+                    | :paypay
+                    | :payto
+                    | :pix
+                    | :promptpay
+                    | :qris
+                    | :rechnung
+                    | :revolut_pay
+                    | :samsung_pay
+                    | :satispay
+                    | :scalapay
+                    | :sepa_debit
+                    | :sequra
+                    | :shop_pay
+                    | :shopeepay
+                    | :sofort
+                    | :south_korea_market
+                    | :stripe_balance
+                    | :sunbit
+                    | :swish
+                    | :tamara
+                    | :test_pay
+                    | :touch_n_go
+                    | :truemoney
+                    | :twint
+                    | :upi
+                    | :us_bank_account
+                    | :us_cash_voucher
+                    | :vipps
+                    | :wechat_pay
+                    | :wero
+                    | :zip
+                  )
+                  | binary,
                 optional(:attach_to_self) => boolean,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:description) => binary,
                 optional(:excluded_payment_method_types) =>
                   list(
@@ -824,6 +1036,7 @@ defmodule Stripe.SetupIntent do
                     | :bacs_debit
                     | :bancontact
                     | :billie
+                    | :bizum
                     | :blik
                     | :boleto
                     | :card
@@ -850,15 +1063,21 @@ defmodule Stripe.SetupIntent do
                     | :payco
                     | :paynow
                     | :paypal
+                    | :paypay
+                    | :payto
                     | :pix
                     | :promptpay
                     | :revolut_pay
                     | :samsung_pay
                     | :satispay
+                    | :scalapay
                     | :sepa_debit
+                    | :sequra
                     | :sofort
+                    | :sunbit
                     | :swish
                     | :twint
+                    | :upi
                     | :us_bank_account
                     | :wechat_pay
                     | :zip
@@ -870,8 +1089,7 @@ defmodule Stripe.SetupIntent do
                 optional(:payment_method) => binary,
                 optional(:payment_method_configuration) => binary,
                 optional(:payment_method_data) => payment_method_data,
-                optional(:payment_method_options) => payment_method_options,
-                optional(:payment_method_types) => list(binary)
+                optional(:payment_method_options) => payment_method_options
               },
               opts :: Keyword.t()
             ) :: {:ok, Stripe.SetupIntent.t()} | {:error, Stripe.ApiErrors.t()} | {:error, term()}
@@ -899,7 +1117,8 @@ defmodule Stripe.SetupIntent do
             [intent]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -946,7 +1165,8 @@ defmodule Stripe.SetupIntent do
             [intent]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -963,6 +1183,108 @@ defmodule Stripe.SetupIntent do
       @spec confirm(
               intent :: binary(),
               params :: %{
+                optional(:allowed_payment_method_types) =>
+                  list(
+                    :acss_debit
+                    | :affirm
+                    | :afterpay_clearpay
+                    | :alipay
+                    | :alma
+                    | :amazon_pay
+                    | :au_becs_debit
+                    | :bacs_debit
+                    | :bancontact
+                    | :billie
+                    | :bizum
+                    | :blik
+                    | :boku_promptpay
+                    | :boleto
+                    | :capchase_pay
+                    | :card
+                    | :card_present
+                    | :cashapp
+                    | :check_scan
+                    | :click_to_pay
+                    | :crypto
+                    | :customer_balance
+                    | :demo_pay
+                    | :duitnow
+                    | :dummy_auth_push
+                    | :dummy_passthrough_card
+                    | :edenred
+                    | :eps
+                    | :fpx
+                    | :gcash
+                    | :getbalance
+                    | :gift_card
+                    | :giropay
+                    | :gopay
+                    | :grabpay
+                    | :id_bank_transfer
+                    | :ideal
+                    | :interac_present
+                    | :kakao_pay
+                    | :klarna
+                    | :knet
+                    | :konbini
+                    | :kr_card
+                    | :kr_market
+                    | :kriya
+                    | :link
+                    | :mb_way
+                    | :mobilepay
+                    | :momo
+                    | :mondu
+                    | :multibanco
+                    | :naver_pay
+                    | :netbanking
+                    | :ng_bank
+                    | :ng_bank_transfer
+                    | :ng_card
+                    | :ng_market
+                    | :ng_ussd
+                    | :ng_wallet
+                    | :nz_bank_account
+                    | :octopus
+                    | :oxxo
+                    | :p24
+                    | :paper_check
+                    | :pay_by_bank
+                    | :payco
+                    | :paynow
+                    | :paypal
+                    | :paypay
+                    | :payto
+                    | :pix
+                    | :promptpay
+                    | :qris
+                    | :rechnung
+                    | :revolut_pay
+                    | :samsung_pay
+                    | :satispay
+                    | :scalapay
+                    | :sepa_debit
+                    | :sequra
+                    | :shop_pay
+                    | :shopeepay
+                    | :sofort
+                    | :south_korea_market
+                    | :stripe_balance
+                    | :sunbit
+                    | :swish
+                    | :tamara
+                    | :test_pay
+                    | :touch_n_go
+                    | :truemoney
+                    | :twint
+                    | :upi
+                    | :us_bank_account
+                    | :us_cash_voucher
+                    | :vipps
+                    | :wechat_pay
+                    | :wero
+                    | :zip
+                  ),
                 optional(:confirmation_token) => binary,
                 optional(:expand) => list(binary),
                 optional(:mandate_data) => mandate_data | binary | mandate_data,
@@ -998,7 +1320,8 @@ defmodule Stripe.SetupIntent do
             [intent]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1045,7 +1368,8 @@ defmodule Stripe.SetupIntent do
             [intent]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

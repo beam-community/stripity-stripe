@@ -5,7 +5,7 @@ defmodule Stripe.InvoiceRenderingTemplate do
   (
     defstruct [:created, :id, :livemode, :metadata, :nickname, :object, :status, :version]
 
-    @typedoc "The `invoice_rendering_template` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `nickname` A brief description of the template, hidden from customers\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The status of the template, one of `active` or `archived`.\n  * `version` Version of this template; version increases by one when an update on the template changes any field that controls invoice rendering\n"
+    @typedoc "The `invoice_rendering_template` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `nickname` A brief description of the template, hidden from customers\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The status of the template, one of `active` or `archived`.\n  * `version` Version of this template; version increases by one when an update on the template changes any field that controls invoice rendering\n"
     @type t :: %__MODULE__{
             created: integer,
             id: binary,
@@ -39,7 +39,8 @@ defmodule Stripe.InvoiceRenderingTemplate do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/invoice_rendering_templates", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -85,7 +86,8 @@ defmodule Stripe.InvoiceRenderingTemplate do
             [template]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -131,7 +133,8 @@ defmodule Stripe.InvoiceRenderingTemplate do
             [template]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -177,7 +180,8 @@ defmodule Stripe.InvoiceRenderingTemplate do
             [template]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

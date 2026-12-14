@@ -1,18 +1,21 @@
 defmodule Stripe.Invoiceitem do
   use Stripe.Entity
 
-  @moduledoc "Invoice Items represent the component lines of an [invoice](https://stripe.com/docs/api/invoices). When you create an invoice item with an `invoice` field, it is attached to the specified invoice and included as [an invoice line item](https://stripe.com/docs/api/invoices/line_item) within [invoice.lines](https://stripe.com/docs/api/invoices/object#invoice_object-lines).\n\nInvoice Items can be created before you are ready to actually send the invoice. This can be particularly useful when combined\nwith a [subscription](https://stripe.com/docs/api/subscriptions). Sometimes you want to add a charge or credit to a customer, but actually charge\nor credit the customer's card only at the end of a regular billing cycle. This is useful for combining several charges\n(to minimize per-transaction fees), or for having Stripe tabulate your usage-based billing totals.\n\nRelated guides: [Integrate with the Invoicing API](https://stripe.com/docs/invoicing/integration), [Subscription Invoices](https://stripe.com/docs/billing/invoices/subscription#adding-upcoming-invoice-items)."
+  @moduledoc "Invoice Items represent the component lines of an [invoice](https://docs.stripe.com/api/invoices). When you create an invoice item with an `invoice` field, it is attached to the specified invoice and included as [an invoice line item](https://docs.stripe.com/api/invoices/line_item) within [invoice.lines](https://docs.stripe.com/api/invoices/object#invoice_object-lines).\n\nInvoice Items can be created before you are ready to actually send the invoice. This can be particularly useful when combined\nwith a [subscription](https://docs.stripe.com/api/subscriptions). Sometimes you want to add a charge or credit to a customer, but actually charge\nor credit the customer's card only at the end of a regular billing cycle. This is useful for combining several charges\n(to minimize per-transaction fees), or for having Stripe tabulate your usage-based billing totals.\n\nRelated guides: [Integrate with the Invoicing API](https://docs.stripe.com/invoicing/integration), [Subscription Invoices](https://docs.stripe.com/billing/invoices/subscription#adding-upcoming-invoice-items)."
   (
     defstruct [
       :amount,
       :currency,
       :customer,
+      :customer_account,
       :date,
       :description,
       :discountable,
       :discounts,
+      :frozen_fields,
       :id,
       :invoice,
+      :invoicing_rules,
       :livemode,
       :metadata,
       :net_amount,
@@ -23,21 +26,25 @@ defmodule Stripe.Invoiceitem do
       :proration,
       :proration_details,
       :quantity,
+      :quantity_decimal,
       :tax_rates,
       :test_clock
     ]
 
-    @typedoc "The `invoiceitem` type.\n\n  * `amount` Amount (in the `currency` specified) of the invoice item. This should always be equal to `unit_amount * quantity`.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `customer` The ID of the customer who will be billed when this invoice item is billed.\n  * `date` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `discountable` If true, discounts will apply to this invoice item. Always false for prorations.\n  * `discounts` The discounts which apply to the invoice item. Item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.\n  * `id` Unique identifier for the object.\n  * `invoice` The ID of the invoice this invoice item belongs to.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `net_amount` The amount after discounts, but before credits and taxes. This field is `null` for `discountable=true` items.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `parent` The parent that generated this invoice item.\n  * `period` \n  * `pricing` The pricing information of the invoice item.\n  * `proration` Whether the invoice item was created automatically as a proration adjustment when the customer switched plans.\n  * `proration_details` \n  * `quantity` Quantity of units for the invoice item. If the invoice item is a proration, the quantity of the subscription that the proration was computed for.\n  * `tax_rates` The tax rates which apply to the invoice item. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.\n  * `test_clock` ID of the test clock this invoice item belongs to.\n"
+    @typedoc "The `invoiceitem` type.\n\n  * `amount` Amount (in the `currency` specified) of the invoice item. This should always be equal to `unit_amount * quantity`.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `customer` The ID of the customer to bill for this invoice item.\n  * `customer_account` The ID of the account to bill for this invoice item.\n  * `date` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `discountable` If true, discounts will apply to this invoice item. Always false for prorations.\n  * `discounts` The discounts which apply to the invoice item. Item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.\n  * `frozen_fields` Array of field names that can't be modified. Attempting to update a frozen field returns an error.\n  * `id` Unique identifier for the object.\n  * `invoice` The ID of the invoice this invoice item belongs to.\n  * `invoicing_rules` The rules that control when this invoice item is eligible for invoicing. All rules must be satisfied for the item to be invoiced.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `net_amount` The amount after discounts, but before credits and taxes. This field is `null` for `discountable=true` items.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `parent` The parent that generated this invoice item.\n  * `period` \n  * `pricing` The pricing information of the invoice item.\n  * `proration` Whether the invoice item was created automatically as a proration adjustment when the customer switched plans.\n  * `proration_details` \n  * `quantity` Quantity of units for the invoice item in integer format, with any decimal precision truncated. For the item's full-precision decimal quantity, use `quantity_decimal`. This field will be deprecated in favor of `quantity_decimal` in a future version. If the invoice item is a proration, the quantity of the subscription that the proration was computed for.\n  * `quantity_decimal` Non-negative decimal with at most 12 decimal places. The quantity of units for the invoice item.\n  * `tax_rates` The tax rates which apply to the invoice item. When set, the `default_tax_rates` on the invoice do not apply to this invoice item.\n  * `test_clock` ID of the test clock this invoice item belongs to.\n"
     @type t :: %__MODULE__{
             amount: integer,
             currency: binary,
             customer: binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t(),
+            customer_account: binary | nil,
             date: integer,
             description: binary | nil,
             discountable: boolean,
             discounts: term | nil,
+            frozen_fields: term,
             id: binary,
             invoice: (binary | Stripe.Invoice.t()) | nil,
+            invoicing_rules: term,
             livemode: boolean,
             metadata: term | nil,
             net_amount: integer,
@@ -48,6 +55,7 @@ defmodule Stripe.Invoiceitem do
             proration: boolean,
             proration_details: term,
             quantity: integer,
+            quantity_decimal: binary,
             tax_rates: term | nil,
             test_clock: (binary | Stripe.TestHelpers.TestClock.t()) | nil
           }
@@ -73,12 +81,12 @@ defmodule Stripe.Invoiceitem do
   )
 
   (
-    @typedoc "The period associated with this invoice item. When set to different values, the period will be rendered on the invoice. If you have [Stripe Revenue Recognition](https://stripe.com/docs/revenue-recognition) enabled, the period will be used to recognize and defer revenue. See the [Revenue Recognition documentation](https://stripe.com/docs/revenue-recognition/methodology/subscriptions-and-invoicing) for details."
+    @typedoc "The period associated with this invoice item. When set to different values, the period will be rendered on the invoice. If you have [Stripe Revenue Recognition](https://docs.stripe.com/revenue-recognition) enabled, the period will be used to recognize and defer revenue. See the [Revenue Recognition documentation](https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing) for details."
     @type period :: %{optional(:end) => integer, optional(:start) => integer}
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object inline."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object inline."
     @type price_data :: %{
             optional(:currency) => binary,
             optional(:product) => binary,
@@ -126,7 +134,8 @@ defmodule Stripe.Invoiceitem do
             [invoiceitem]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -143,6 +152,7 @@ defmodule Stripe.Invoiceitem do
               params :: %{
                 optional(:created) => created | integer,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:invoice) => binary,
@@ -158,7 +168,8 @@ defmodule Stripe.Invoiceitem do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/invoiceitems", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -201,7 +212,8 @@ defmodule Stripe.Invoiceitem do
             [invoiceitem]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -220,6 +232,7 @@ defmodule Stripe.Invoiceitem do
                 optional(:amount) => integer,
                 optional(:currency) => binary,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:description) => binary,
                 optional(:discountable) => boolean,
                 optional(:discounts) => list(discounts) | binary,
@@ -230,6 +243,7 @@ defmodule Stripe.Invoiceitem do
                 optional(:price_data) => price_data,
                 optional(:pricing) => pricing,
                 optional(:quantity) => integer,
+                optional(:quantity_decimal) => binary,
                 optional(:subscription) => binary,
                 optional(:tax_behavior) => :exclusive | :inclusive | :unspecified,
                 optional(:tax_code) => binary | binary,
@@ -241,7 +255,8 @@ defmodule Stripe.Invoiceitem do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/invoiceitems", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -263,11 +278,13 @@ defmodule Stripe.Invoiceitem do
                 optional(:discountable) => boolean,
                 optional(:discounts) => list(discounts) | binary,
                 optional(:expand) => list(binary),
+                optional(:invoicing_rules) => binary,
                 optional(:metadata) => %{optional(binary) => binary} | binary,
                 optional(:period) => period,
                 optional(:price_data) => price_data,
                 optional(:pricing) => pricing,
                 optional(:quantity) => integer,
+                optional(:quantity_decimal) => binary,
                 optional(:tax_behavior) => :exclusive | :inclusive | :unspecified,
                 optional(:tax_code) => binary | binary,
                 optional(:tax_rates) => list(binary) | binary,
@@ -299,7 +316,8 @@ defmodule Stripe.Invoiceitem do
             [invoiceitem]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
