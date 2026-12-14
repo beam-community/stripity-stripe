@@ -68,4 +68,100 @@ defmodule Stripe.UtilTest do
       assert multipart_key("foo") == "foo"
     end
   end
+
+  describe "object_name_to_module/1 edge cases" do
+    test "capitalizes each underscore-separated segment" do
+      assert object_name_to_module("subscription_schedule") == Stripe.SubscriptionSchedule
+      assert object_name_to_module("billing_portal.configuration") == Stripe.BillingPortal.Configuration
+    end
+
+    test "raises for object names without a module" do
+      assert_raise ArgumentError, fn -> object_name_to_module("definitely_not_a_stripe_object") end
+    end
+  end
+
+  describe "module_to_string/1" do
+    test "drops the Elixir prefix" do
+      assert module_to_string(Stripe.Customer) == "Stripe.Customer"
+      assert module_to_string(Stripe.Checkout.Session) == "Stripe.Checkout.Session"
+    end
+  end
+
+  describe "map_keys_to_atoms/1" do
+    test "converts only the top-level string keys" do
+      assert map_keys_to_atoms(%{"id" => 1, "nested" => %{"object" => 2}}) == %{id: 1, nested: %{"object" => 2}}
+    end
+
+    test "leaves atom keys alone" do
+      assert map_keys_to_atoms(%{:id => 1, "object" => 2}) == %{id: 1, object: 2}
+    end
+
+    test "raises for keys without an existing atom" do
+      assert_raise ArgumentError, fn -> map_keys_to_atoms(%{"zzz_no_such_atom_stripity_util_test" => 1}) end
+    end
+  end
+
+  describe "atomize_keys/1" do
+    test "recursively atomizes maps, including inside lists" do
+      input = %{"id" => "x", "data" => [%{"object" => "a"}, %{"object" => "b"}], "nested" => %{"url" => "u"}}
+
+      assert atomize_keys(input) == %{
+               id: "x",
+               data: [%{object: "a"}, %{object: "b"}],
+               nested: %{url: "u"}
+             }
+    end
+
+    test "passes non-map values through" do
+      assert atomize_keys("string") == "string"
+      assert atomize_keys(1) == 1
+      assert atomize_keys(nil) == nil
+      assert atomize_keys([]) == []
+      assert atomize_keys([1, "a", nil]) == [1, "a", nil]
+    end
+
+    test "keeps atom keys that are already atoms" do
+      assert atomize_keys(%{id: %{"object" => 1}}) == %{id: %{object: 1}}
+    end
+  end
+
+  describe "atomize_key/1" do
+    test "converts strings to existing atoms and leaves other keys alone" do
+      assert atomize_key("id") == :id
+      assert atomize_key(:id) == :id
+      assert atomize_key(1) == 1
+    end
+
+    test "raises for strings without an existing atom" do
+      assert_raise ArgumentError, fn -> atomize_key("zzz_no_such_atom_stripity_util_test_2") end
+    end
+  end
+
+  describe "normalize_id/1" do
+    test "accepts ids and structs or maps with ids" do
+      assert normalize_id("cus_1") == "cus_1"
+      assert normalize_id(%{id: "cus_2"}) == "cus_2"
+      assert normalize_id(%Stripe.Customer{id: "cus_3"}) == "cus_3"
+    end
+
+    test "raises when there is no id" do
+      assert_raise FunctionClauseError, fn -> normalize_id(%{id: nil}) end
+      assert_raise FunctionClauseError, fn -> normalize_id(nil) end
+    end
+  end
+
+  describe "log_deprecation/1" do
+    import ExUnit.CaptureLog
+    require Stripe.Util
+
+    def deprecated_function(msg), do: Stripe.Util.log_deprecation(msg)
+
+    test "logs the calling function and message" do
+      log = capture_log(fn -> deprecated_function("Use something else.") end)
+
+      assert log =~ "[DEPRECATION]"
+      assert log =~ "Stripe.UtilTest.deprecated_function/1"
+      assert log =~ "Use something else."
+    end
+  end
 end
