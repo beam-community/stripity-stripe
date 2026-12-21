@@ -10,6 +10,7 @@ defmodule Stripe.API do
   @pool_name __MODULE__
 
   @api_version "2025-11-17.clover"
+  @v2_api_version "2026-09-30.preview"
   @idempotency_key_header "Idempotency-Key"
   @default_max_attempts 3
   @default_base_backoff 500
@@ -64,6 +65,11 @@ defmodule Stripe.API do
   @spec get_api_version() :: String.t()
   defp get_api_version do
     Config.resolve(:api_version, @api_version)
+  end
+
+  @spec get_v2_api_version() :: String.t()
+  defp get_v2_api_version do
+    Config.resolve(:v2_api_version, @v2_api_version)
   end
 
   @spec use_pool?() :: boolean
@@ -281,6 +287,89 @@ defmodule Stripe.API do
 
     perform_request(req_url, method, req_body, headers, opts)
   end
+
+  @doc """
+  Makes a direct request to the Stripe v2 API.
+
+  Unlike v1 requests, non-GET bodies are JSON. The `:context` option sets
+  `Stripe-Context`, and POST and DELETE requests receive an idempotency key.
+  The default v2 API version can be overridden with `:api_version` or the
+  `:v2_api_version` configuration.
+  """
+  @spec request_v2(map, method, String.t(), headers, list) ::
+          {:ok, map} | {:error, Stripe.Error.t()}
+  def request_v2(body, method, endpoint, headers, opts) do
+    {context, opts} = Keyword.pop(opts, :context)
+    {api_version, opts} = Keyword.pop(opts, :api_version)
+    {api_key, opts} = Keyword.pop(opts, :api_key)
+    {idempotency_key, opts} = Keyword.pop(opts, :idempotency_key)
+
+    req_url = v2_request_url(get_base_url(), endpoint, body, method)
+    req_body = if method in [:get, :delete], do: "", else: json_library().encode!(body)
+
+    req_headers =
+      headers
+      |> add_common_headers()
+      |> Map.put_new("Content-Type", "application/json")
+      |> add_auth_header(api_key)
+      |> add_v2_context(context)
+      |> add_v2_api_version(api_version)
+      |> add_v2_idempotency_key(method, idempotency_key)
+
+    req_opts =
+      opts
+      |> add_default_options()
+      |> add_pool_option()
+      |> add_options_from_config()
+      |> add_telemetry_metadata(%{
+        method: method,
+        req_headers: req_headers,
+        req_url: req_url
+      })
+
+    do_perform_request(method, req_url, req_headers, req_body, req_opts)
+  end
+
+  defp v2_request_url(base_url, endpoint, body, :get) do
+    query =
+      body
+      |> Stripe.Util.map_keys_to_atoms()
+      |> Stripe.URI.encode_query()
+
+    prepend_url(query, "#{base_url}#{v2_endpoint(endpoint)}")
+  end
+
+  defp v2_request_url(base_url, endpoint, _body, _method) do
+    "#{base_url}#{v2_endpoint(endpoint)}"
+  end
+
+  defp v2_endpoint("/v2/" <> _ = endpoint), do: endpoint
+  defp v2_endpoint("/" <> path), do: "/v2/#{path}"
+  defp v2_endpoint(path), do: "/v2/#{path}"
+
+  defp add_v2_context(headers, nil), do: headers
+
+  defp add_v2_context(headers, context) do
+    Map.put(headers, "Stripe-Context", context)
+  end
+
+  defp add_v2_api_version(headers, nil) do
+    add_v2_api_version(headers, get_v2_api_version())
+  end
+
+  defp add_v2_api_version(headers, api_version) do
+    Map.merge(headers, %{
+      "User-Agent" => "Stripe/v2 stripe-elixir/#{api_version}",
+      "Stripe-Version" => api_version
+    })
+  end
+
+  defp add_v2_idempotency_key(headers, method, supplied_key)
+       when method in [:post, :delete] do
+    Map.put_new(headers, @idempotency_key_header, supplied_key || generate_idempotency_key())
+  end
+
+  defp add_v2_idempotency_key(headers, _method, _supplied_key), do: headers
 
   @doc """
   A low level utility function to make a direct request to the files Stripe API
