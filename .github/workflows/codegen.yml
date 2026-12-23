@@ -31,8 +31,13 @@ jobs:
           echo "CURRENT_TAG=${CURRENT_TAG}" >> "$GITHUB_OUTPUT"
       - name: Get latest Stripe SDK tag
         id: latest-tag
+        shell: bash
         run: |
-          tag_name=$(curl -fsSL https://api.github.com/repos/stripe/openapi/releases/latest | jq -r '.tag_name')
+          tag_name=$(curl -fsSL https://api.github.com/repos/stripe/openapi/releases/latest | jq -er '.tag_name')
+          if [[ -z "$tag_name" || "$tag_name" == "null" ]]; then
+            echo "::error::could not resolve latest stripe/openapi release tag"
+            exit 1
+          fi
           echo "LATEST_TAG=${tag_name}" >> "$GITHUB_OUTPUT"
   generate:
     runs-on: ubuntu-latest
