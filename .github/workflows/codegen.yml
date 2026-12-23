@@ -11,7 +11,7 @@ on:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     name: Check if changed
     timeout-minutes: 10
     strategy:
@@ -40,7 +40,7 @@ jobs:
           fi
           echo "LATEST_TAG=${tag_name}" >> "$GITHUB_OUTPUT"
   generate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     name: Update services
     needs: check
     if: ${{ needs.check.outputs.current_tag != needs.check.outputs.latest_tag }}
