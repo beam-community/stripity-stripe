@@ -134,7 +134,7 @@ defmodule Stripe.APITest do
 
   test "gets default api version" do
     Stripe.API.request(%{}, :get, "/v1/products", %{}, [])
-    assert_stripe_requested(:get, "/v1/products", headers: {"Stripe-Version", "2025-11-17.clover"})
+    assert_stripe_requested(:get, "/v1/products", headers: {"Stripe-Version", "2026-11-18.endive"})
   end
 
   test "can set custom api version" do

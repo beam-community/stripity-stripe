@@ -3,10 +3,16 @@ defmodule Stripe.TaxCode do
 
   @moduledoc "[Tax codes](https://stripe.com/docs/tax/tax-categories) classify goods and services for tax purposes."
   (
-    defstruct [:description, :id, :name, :object]
+    defstruct [:description, :id, :name, :object, :requirements]
 
-    @typedoc "The `tax_code` type.\n\n  * `description` A detailed description of which types of products the tax code represents.\n  * `id` Unique identifier for the object.\n  * `name` A short name for the tax code.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n"
-    @type t :: %__MODULE__{description: binary, id: binary, name: binary, object: binary}
+    @typedoc "The `tax_code` type.\n\n  * `description` A detailed description of which types of products the tax code represents.\n  * `id` Unique identifier for the object.\n  * `name` A short name for the tax code.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `requirements` An object that describes more information about the tax location required for this tax code. Some tax codes require a [performance location](/tax/location-sales#required-versus-optional-performance-locations) to calculate tax correctly.\n"
+    @type t :: %__MODULE__{
+            description: binary,
+            id: binary,
+            name: binary,
+            object: binary,
+            requirements: term | nil
+          }
   )
 
   (
@@ -29,7 +35,8 @@ defmodule Stripe.TaxCode do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/tax_codes", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -72,7 +79,8 @@ defmodule Stripe.TaxCode do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

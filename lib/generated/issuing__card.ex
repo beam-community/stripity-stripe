@@ -1,7 +1,7 @@
 defmodule Stripe.Issuing.Card do
   use Stripe.Entity
 
-  @moduledoc "You can [create physical or virtual cards](https://stripe.com/docs/issuing) that are issued to cardholders."
+  @moduledoc "You can [create physical or virtual cards](https://docs.stripe.com/issuing) that are issued to cardholders."
   (
     defstruct [
       :brand,
@@ -16,6 +16,7 @@ defmodule Stripe.Issuing.Card do
       :id,
       :last4,
       :latest_fraud_warning,
+      :lifecycle_controls,
       :livemode,
       :metadata,
       :number,
@@ -32,7 +33,7 @@ defmodule Stripe.Issuing.Card do
       :wallets
     ]
 
-    @typedoc "The `issuing.card` type.\n\n  * `brand` The brand of the card.\n  * `cancellation_reason` The reason why the card was canceled.\n  * `cardholder` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Supported currencies are `usd` in the US, `eur` in the EU, and `gbp` in the UK.\n  * `cvc` The card's CVC. For security reasons, this is only available for virtual cards, and will be omitted unless you explicitly request it with [the `expand` parameter](https://stripe.com/docs/api/expanding_objects). Additionally, it's only available via the [\"Retrieve a card\" endpoint](https://stripe.com/docs/api/issuing/cards/retrieve), not via \"List all cards\" or any other endpoint.\n  * `exp_month` The expiration month of the card.\n  * `exp_year` The expiration year of the card.\n  * `financial_account` The financial account this card is attached to.\n  * `id` Unique identifier for the object.\n  * `last4` The last 4 digits of the card number.\n  * `latest_fraud_warning` Stripe’s assessment of whether this card’s details have been compromised. If this property isn't null, cancel and reissue the card to prevent fraudulent activity risk.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `number` The full unredacted card number. For security reasons, this is only available for virtual cards, and will be omitted unless you explicitly request it with [the `expand` parameter](https://stripe.com/docs/api/expanding_objects). Additionally, it's only available via the [\"Retrieve a card\" endpoint](https://stripe.com/docs/api/issuing/cards/retrieve), not via \"List all cards\" or any other endpoint.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `personalization_design` The personalization design object belonging to this card.\n  * `replaced_by` The latest card that replaces this card, if any.\n  * `replacement_for` The card this card replaces, if any.\n  * `replacement_reason` The reason why the previous card needed to be replaced.\n  * `second_line` Text separate from cardholder name, printed on the card.\n  * `shipping` Where and how the card will be shipped.\n  * `spending_controls` \n  * `status` Whether authorizations can be approved on this card. May be blocked from activating cards depending on past-due Cardholder requirements. Defaults to `inactive`.\n  * `type` The type of the card.\n  * `wallets` Information relating to digital wallets (like Apple Pay and Google Pay).\n"
+    @typedoc "The `issuing.card` type.\n\n  * `brand` The brand of the card.\n  * `cancellation_reason` The reason why the card was canceled.\n  * `cardholder` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Supported currencies are `usd` in the US, `eur` in the EU, and `gbp` in the UK.\n  * `cvc` The card's CVC. For security reasons, this is only available for virtual cards, and will be omitted unless you explicitly request it with [the `expand` parameter](https://docs.stripe.com/api/expanding_objects). Additionally, it's only available via the [\"Retrieve a card\" endpoint](https://docs.stripe.com/api/issuing/cards/retrieve), not via \"List all cards\" or any other endpoint.\n  * `exp_month` The expiration month of the card.\n  * `exp_year` The expiration year of the card.\n  * `financial_account` The financial account this card is attached to.\n  * `id` Unique identifier for the object.\n  * `last4` The last 4 digits of the card number.\n  * `latest_fraud_warning` Stripe’s assessment of whether this card’s details have been compromised. If this property isn’t null, cancel and reissue the card to reduce the risk of fraudulent activity. Stripe may remove a fraud warning if the cardholder confirms that the activity on the card is legitimate.\n  * `lifecycle_controls` Rules that control the lifecycle of this card, such as automatic cancellation. Refer to our [documentation](/issuing/controls/lifecycle-controls) for more details.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `number` The full unredacted card number. For security reasons, this is only available for virtual cards, and will be omitted unless you explicitly request it with [the `expand` parameter](https://docs.stripe.com/api/expanding_objects). Additionally, it's only available via the [\"Retrieve a card\" endpoint](https://docs.stripe.com/api/issuing/cards/retrieve), not via \"List all cards\" or any other endpoint.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `personalization_design` The personalization design object belonging to this card.\n  * `replaced_by` The latest card that replaces this card, if any.\n  * `replacement_for` The card this card replaces, if any.\n  * `replacement_reason` The reason why the previous card needed to be replaced.\n  * `second_line` Text separate from cardholder name, printed on the card.\n  * `shipping` Where and how the card will be shipped.\n  * `spending_controls` \n  * `status` Whether authorizations can be approved on this card. May be blocked from activating cards depending on past-due Cardholder requirements. Defaults to `inactive`.\n  * `type` The type of the card.\n  * `wallets` Information relating to digital wallets (like Apple Pay and Google Pay).\n"
     @type t :: %__MODULE__{
             brand: binary,
             cancellation_reason: binary | nil,
@@ -46,6 +47,7 @@ defmodule Stripe.Issuing.Card do
             id: binary,
             last4: binary,
             latest_fraud_warning: term | nil,
+            lifecycle_controls: term | nil,
             livemode: boolean,
             metadata: term,
             number: binary,
@@ -83,6 +85,11 @@ defmodule Stripe.Issuing.Card do
   )
 
   (
+    @typedoc "Cancels the card after the specified conditions are met."
+    @type cancel_after :: %{optional(:payment_count) => integer}
+  )
+
+  (
     @typedoc nil
     @type created :: %{
             optional(:gt) => integer,
@@ -98,6 +105,11 @@ defmodule Stripe.Issuing.Card do
   )
 
   (
+    @typedoc "Rules that control the lifecycle of this card, such as automatic cancellation. Refer to our [documentation](/issuing/controls/lifecycle-controls) for more details."
+    @type lifecycle_controls :: %{optional(:cancel_after) => cancel_after}
+  )
+
+  (
     @typedoc "The desired PIN for this card."
     @type pin :: %{optional(:encrypted_number) => binary}
   )
@@ -107,6 +119,7 @@ defmodule Stripe.Issuing.Card do
     @type shipping :: %{
             optional(:address) => address,
             optional(:address_validation) => address_validation,
+            optional(:business_name) => binary,
             optional(:customs) => customs,
             optional(:name) => binary,
             optional(:phone_number) => binary,
@@ -117,8 +130,9 @@ defmodule Stripe.Issuing.Card do
   )
 
   (
-    @typedoc "Rules that control spending for this card. Refer to our [documentation](https://stripe.com/docs/issuing/controls/spending-controls) for more details."
+    @typedoc "Rules that control spending for this card. Refer to our [documentation](https://docs.stripe.com/issuing/controls/spending-controls) for more details."
     @type spending_controls :: %{
+            optional(:allowed_card_presences) => list(:not_present | :present),
             optional(:allowed_categories) =>
               list(
                 :ac_refrigeration_repair
@@ -418,6 +432,7 @@ defmodule Stripe.Issuing.Card do
                 | :wrecking_and_salvage_yards
               ),
             optional(:allowed_merchant_countries) => list(binary),
+            optional(:blocked_card_presences) => list(:not_present | :present),
             optional(:blocked_categories) =>
               list(
                 :ac_refrigeration_repair
@@ -1056,7 +1071,8 @@ defmodule Stripe.Issuing.Card do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/issuing/cards", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1100,7 +1116,8 @@ defmodule Stripe.Issuing.Card do
             [card]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -1122,6 +1139,7 @@ defmodule Stripe.Issuing.Card do
                 optional(:exp_year) => integer,
                 optional(:expand) => list(binary),
                 optional(:financial_account) => binary,
+                optional(:lifecycle_controls) => lifecycle_controls,
                 optional(:metadata) => %{optional(binary) => binary},
                 optional(:personalization_design) => binary,
                 optional(:pin) => pin,
@@ -1139,7 +1157,8 @@ defmodule Stripe.Issuing.Card do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/issuing/cards", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1158,6 +1177,7 @@ defmodule Stripe.Issuing.Card do
               params :: %{
                 optional(:cancellation_reason) => :lost | :stolen,
                 optional(:expand) => list(binary),
+                optional(:financial_account) => binary,
                 optional(:metadata) => %{optional(binary) => binary} | binary,
                 optional(:personalization_design) => binary,
                 optional(:pin) => pin,
@@ -1192,7 +1212,8 @@ defmodule Stripe.Issuing.Card do
             [card]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1236,7 +1257,8 @@ defmodule Stripe.Issuing.Card do
             [card]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1280,7 +1302,8 @@ defmodule Stripe.Issuing.Card do
             [card]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1324,7 +1347,8 @@ defmodule Stripe.Issuing.Card do
             [card]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1368,7 +1392,8 @@ defmodule Stripe.Issuing.Card do
             [card]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -1412,7 +1437,8 @@ defmodule Stripe.Issuing.Card do
             [card]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

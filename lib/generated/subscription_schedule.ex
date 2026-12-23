@@ -1,7 +1,7 @@
 defmodule Stripe.SubscriptionSchedule do
   use Stripe.Entity
 
-  @moduledoc "A subscription schedule allows you to create and manage the lifecycle of a subscription by predefining expected changes.\n\nRelated guide: [Subscription schedules](https://stripe.com/docs/billing/subscriptions/subscription-schedules)"
+  @moduledoc "A subscription schedule allows you to create and manage the lifecycle of a subscription by predefining expected changes.\n\nRelated guide: [Subscription schedules](https://docs.stripe.com/billing/subscriptions/subscription-schedules)"
   (
     defstruct [
       :application,
@@ -11,12 +11,14 @@ defmodule Stripe.SubscriptionSchedule do
       :created,
       :current_phase,
       :customer,
+      :customer_account,
       :default_settings,
       :end_behavior,
       :id,
       :livemode,
       :metadata,
       :object,
+      :pause_schedules,
       :phases,
       :released_at,
       :released_subscription,
@@ -25,21 +27,23 @@ defmodule Stripe.SubscriptionSchedule do
       :test_clock
     ]
 
-    @typedoc "The `subscription_schedule` type.\n\n  * `application` ID of the Connect Application that created the schedule.\n  * `billing_mode` \n  * `canceled_at` Time at which the subscription schedule was canceled. Measured in seconds since the Unix epoch.\n  * `completed_at` Time at which the subscription schedule was completed. Measured in seconds since the Unix epoch.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `current_phase` Object representing the start and end dates for the current phase of the subscription schedule, if it is `active`.\n  * `customer` ID of the customer who owns the subscription schedule.\n  * `default_settings` \n  * `end_behavior` Behavior of the subscription schedule and underlying subscription when it ends. Possible values are `release` or `cancel` with the default being `release`. `release` will end the subscription schedule and keep the underlying subscription running. `cancel` will end the subscription schedule and cancel the underlying subscription.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `phases` Configuration for the subscription schedule's phases.\n  * `released_at` Time at which the subscription schedule was released. Measured in seconds since the Unix epoch.\n  * `released_subscription` ID of the subscription once managed by the subscription schedule (if it is released).\n  * `status` The present status of the subscription schedule. Possible values are `not_started`, `active`, `completed`, `released`, and `canceled`. You can read more about the different states in our [behavior guide](https://stripe.com/docs/billing/subscriptions/subscription-schedules).\n  * `subscription` ID of the subscription managed by the subscription schedule.\n  * `test_clock` ID of the test clock this subscription schedule belongs to.\n"
+    @typedoc "The `subscription_schedule` type.\n\n  * `application` ID of the Connect Application that created the schedule.\n  * `billing_mode` \n  * `canceled_at` Time at which the subscription schedule was canceled. Measured in seconds since the Unix epoch.\n  * `completed_at` Time at which the subscription schedule was completed. Measured in seconds since the Unix epoch.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `current_phase` Object representing the start and end dates for the current phase of the subscription schedule, if it is `active`.\n  * `customer` ID of the customer who owns the subscription schedule.\n  * `customer_account` ID of the account who owns the subscription schedule.\n  * `default_settings` \n  * `end_behavior` Behavior of the subscription schedule and underlying subscription when it ends. Possible values are `release` or `cancel` with the default being `release`. `release` will end the subscription schedule and keep the underlying subscription running. `cancel` will end the subscription schedule and cancel the underlying subscription.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `pause_schedules` The pause schedules for this subscription schedule.\n  * `phases` Configuration for the subscription schedule's phases.\n  * `released_at` Time at which the subscription schedule was released. Measured in seconds since the Unix epoch.\n  * `released_subscription` ID of the subscription once managed by the subscription schedule (if it is released).\n  * `status` The present status of the subscription schedule. Possible values are `not_started`, `active`, `completed`, `released`, and `canceled`. You can read more about the different states in our [behavior guide](https://docs.stripe.com/billing/subscriptions/subscription-schedules).\n  * `subscription` ID of the subscription managed by the subscription schedule.\n  * `test_clock` ID of the test clock this subscription schedule belongs to.\n"
     @type t :: %__MODULE__{
-            application: (binary | term | term) | nil,
+            application: (binary | Stripe.Application.t() | Stripe.DeletedApplication.t()) | nil,
             billing_mode: term,
             canceled_at: integer | nil,
             completed_at: integer | nil,
             created: integer,
             current_phase: term | nil,
             customer: binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t(),
+            customer_account: binary | nil,
             default_settings: term,
             end_behavior: binary,
             id: binary,
             livemode: boolean,
             metadata: term | nil,
             object: binary,
+            pause_schedules: term,
             phases: term,
             released_at: integer | nil,
             released_subscription: binary | nil,
@@ -52,6 +56,7 @@ defmodule Stripe.SubscriptionSchedule do
   (
     @typedoc nil
     @type add_invoice_items :: %{
+            optional(:discountable) => boolean,
             optional(:discounts) => list(discounts),
             optional(:metadata) => %{optional(binary) => binary},
             optional(:period) => period,
@@ -65,6 +70,14 @@ defmodule Stripe.SubscriptionSchedule do
   (
     @typedoc "Automatic tax settings for this phase."
     @type automatic_tax :: %{optional(:enabled) => boolean, optional(:liability) => liability}
+  )
+
+  (
+    @typedoc "Controls what to bill for when pausing the subscription."
+    @type bill_for :: %{
+            optional(:outstanding_usage_through) => outstanding_usage_through,
+            optional(:unused_time_from) => unused_time_from
+          }
   )
 
   (
@@ -114,6 +127,11 @@ defmodule Stripe.SubscriptionSchedule do
   )
 
   (
+    @typedoc nil
+    @type custom_fields :: %{optional(:name) => binary, optional(:value) => binary}
+  )
+
+  (
     @typedoc "Object representing the subscription schedule's default settings."
     @type default_settings :: %{
             optional(:application_fee_percent) => number,
@@ -139,7 +157,7 @@ defmodule Stripe.SubscriptionSchedule do
   )
 
   (
-    @typedoc "The number of intervals the phase should last. If set, `end_date` must not be set."
+    @typedoc "The duration after which to resume the subscription. Required when `type` is `duration`."
     @type duration :: %{
             optional(:interval) => :day | :month | :week | :year,
             optional(:interval_count) => integer
@@ -163,7 +181,10 @@ defmodule Stripe.SubscriptionSchedule do
     @typedoc "All invoices will be billed using the specified settings."
     @type invoice_settings :: %{
             optional(:account_tax_ids) => list(binary) | binary,
+            optional(:custom_fields) => list(custom_fields) | binary,
             optional(:days_until_due) => integer,
+            optional(:description) => binary | binary,
+            optional(:footer) => binary | binary,
             optional(:issuer) => issuer
           }
   )
@@ -190,6 +211,30 @@ defmodule Stripe.SubscriptionSchedule do
   (
     @typedoc "The account that's liable for tax. If set, the business address and tax registrations required to perform the tax calculation are loaded from this account. The tax transaction is returned in the report of the connected account."
     @type liability :: %{optional(:account) => binary, optional(:type) => :account | :self}
+  )
+
+  (
+    @typedoc "Controls whether to collect metered usage accrued up to the pause date."
+    @type outstanding_usage_through :: %{optional(:type) => :none | :pause_at}
+  )
+
+  (
+    @typedoc "Configuration for when and how the subscription pauses."
+    @type pause :: %{optional(:pause_at) => pause_at, optional(:settings) => settings}
+  )
+
+  (
+    @typedoc "When to pause the subscription."
+    @type pause_at :: %{optional(:timestamp) => integer, optional(:type) => :now | :timestamp}
+  )
+
+  (
+    @typedoc nil
+    @type pause_schedules :: %{
+            optional(:key) => binary,
+            optional(:pause) => pause,
+            optional(:resume) => resume
+          }
   )
 
   (
@@ -225,7 +270,7 @@ defmodule Stripe.SubscriptionSchedule do
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object inline."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object inline."
     @type price_data :: %{
             optional(:currency) => binary,
             optional(:product) => binary,
@@ -255,6 +300,29 @@ defmodule Stripe.SubscriptionSchedule do
   )
 
   (
+    @typedoc "Configuration for when and how the subscription resumes."
+    @type resume :: %{optional(:resume_at) => resume_at, optional(:settings) => settings}
+  )
+
+  (
+    @typedoc "When to resume the subscription."
+    @type resume_at :: %{
+            optional(:duration) => duration,
+            optional(:timestamp) => integer,
+            optional(:type) => :duration | :now | :timestamp
+          }
+  )
+
+  (
+    @typedoc "Settings controlling billing behavior during the pause."
+    @type settings :: %{
+            optional(:bill_for) => bill_for,
+            optional(:invoicing_behavior) => :invoice | :pending_invoice_item,
+            optional(:type) => :subscription
+          }
+  )
+
+  (
     @typedoc "Start of the invoice item period."
     @type start :: %{
             optional(:timestamp) => integer,
@@ -271,6 +339,11 @@ defmodule Stripe.SubscriptionSchedule do
   )
 
   (
+    @typedoc "Controls how unused time on subscription items is credited when pausing."
+    @type unused_time_from :: %{optional(:type) => :item_current_period_start | :none | :pause_at}
+  )
+
+  (
     nil
 
     @doc "<p>Retrieves the list of your subscription schedules.</p>\n\n#### Details\n\n * Method: `get`\n * Path: `/v1/subscription_schedules`\n"
@@ -281,6 +354,7 @@ defmodule Stripe.SubscriptionSchedule do
                 optional(:completed_at) => completed_at | integer,
                 optional(:created) => created | integer,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
@@ -296,7 +370,8 @@ defmodule Stripe.SubscriptionSchedule do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/subscription_schedules", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -342,7 +417,8 @@ defmodule Stripe.SubscriptionSchedule do
             [schedule]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -360,11 +436,13 @@ defmodule Stripe.SubscriptionSchedule do
               params :: %{
                 optional(:billing_mode) => billing_mode,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:default_settings) => default_settings,
                 optional(:end_behavior) => :cancel | :none | :release | :renew,
                 optional(:expand) => list(binary),
                 optional(:from_subscription) => binary,
                 optional(:metadata) => %{optional(binary) => binary} | binary,
+                optional(:pause_schedules) => list(pause_schedules),
                 optional(:phases) => list(phases),
                 optional(:start_date) => integer | :now
               },
@@ -376,7 +454,8 @@ defmodule Stripe.SubscriptionSchedule do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/subscription_schedules", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -397,6 +476,7 @@ defmodule Stripe.SubscriptionSchedule do
                 optional(:end_behavior) => :cancel | :none | :release | :renew,
                 optional(:expand) => list(binary),
                 optional(:metadata) => %{optional(binary) => binary} | binary,
+                optional(:pause_schedules) => list(pause_schedules) | binary,
                 optional(:phases) => list(phases),
                 optional(:proration_behavior) => :always_invoice | :create_prorations | :none
               },
@@ -429,7 +509,8 @@ defmodule Stripe.SubscriptionSchedule do
             [schedule]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -479,7 +560,8 @@ defmodule Stripe.SubscriptionSchedule do
             [schedule]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -528,7 +610,8 @@ defmodule Stripe.SubscriptionSchedule do
             [schedule]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

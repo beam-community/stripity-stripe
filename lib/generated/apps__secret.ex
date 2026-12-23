@@ -1,11 +1,11 @@
 defmodule Stripe.Apps.Secret do
   use Stripe.Entity
 
-  @moduledoc "Secret Store is an API that allows Stripe Apps developers to securely persist secrets for use by UI Extensions and app backends.\n\nThe primary resource in Secret Store is a `secret`. Other apps can't view secrets created by an app. Additionally, secrets are scoped to provide further permission control.\n\nAll Dashboard users and the app backend share `account` scoped secrets. Use the `account` scope for secrets that don't change per-user, like a third-party API key.\n\nA `user` scoped secret is accessible by the app backend and one specific Dashboard user. Use the `user` scope for per-user secrets like per-user OAuth tokens, where different users might have different permissions.\n\nRelated guide: [Store data between page reloads](https://stripe.com/docs/stripe-apps/store-auth-data-custom-objects)"
+  @moduledoc "Secret Store is an API that allows Stripe Apps developers to securely persist secrets for use by UI Extensions and app backends.\n\nThe primary resource in Secret Store is a `secret`. Other apps can't view secrets created by an app. Additionally, secrets are scoped to provide further permission control.\n\nAll Dashboard users and the app backend share `account` scoped secrets. Use the `account` scope for secrets that don't change per-user, like a third-party API key.\n\nA `user` scoped secret is accessible by the app backend and one specific Dashboard user. Use the `user` scope for per-user secrets like per-user OAuth tokens, where different users might have different permissions.\n\nRelated guide: [Store data between page reloads](https://docs.stripe.com/stripe-apps/store-auth-data-custom-objects)"
   (
     defstruct [:created, :deleted, :expires_at, :id, :livemode, :name, :object, :payload, :scope]
 
-    @typedoc "The `apps.secret` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `deleted` If true, indicates that this secret has been deleted\n  * `expires_at` The Unix timestamp for the expiry time of the secret, after which the secret deletes.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `name` A name for the secret that's unique within the scope.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payload` The plaintext secret value to be stored.\n  * `scope` \n"
+    @typedoc "The `apps.secret` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `deleted` If true, indicates that this secret has been deleted\n  * `expires_at` The Unix timestamp for the expiry time of the secret, after which the secret deletes.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `name` A name for the secret that's unique within the scope.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payload` The plaintext secret value to be stored.\n  * `scope` \n"
     @type t :: %__MODULE__{
             created: integer,
             deleted: boolean,
@@ -45,7 +45,8 @@ defmodule Stripe.Apps.Secret do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/apps/secrets", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -70,7 +71,8 @@ defmodule Stripe.Apps.Secret do
       def find(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/apps/secrets/find", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -97,7 +99,8 @@ defmodule Stripe.Apps.Secret do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/apps/secrets", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -122,7 +125,8 @@ defmodule Stripe.Apps.Secret do
       def delete_where(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/apps/secrets/delete", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

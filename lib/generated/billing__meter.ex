@@ -19,7 +19,7 @@ defmodule Stripe.Billing.Meter do
       :value_settings
     ]
 
-    @typedoc "The `billing.meter` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer_mapping` \n  * `default_aggregation` \n  * `display_name` The meter's name.\n  * `event_name` The name of the meter event to record usage for. Corresponds with the `event_name` field on meter events.\n  * `event_time_window` The time window which meter events have been pre-aggregated for, if any.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The meter's status.\n  * `status_transitions` \n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n  * `value_settings` \n"
+    @typedoc "The `billing.meter` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer_mapping` \n  * `default_aggregation` \n  * `display_name` The meter's name.\n  * `event_name` The name of the meter event to record usage for. Corresponds with the `event_name` field on meter events.\n  * `event_time_window` The time window which meter events have been pre-aggregated for, if any.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The meter's status.\n  * `status_transitions` \n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n  * `value_settings` \n"
     @type t :: %__MODULE__{
             created: integer,
             customer_mapping: term,
@@ -73,7 +73,8 @@ defmodule Stripe.Billing.Meter do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/billing/meters", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -117,7 +118,8 @@ defmodule Stripe.Billing.Meter do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -147,7 +149,8 @@ defmodule Stripe.Billing.Meter do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/billing/meters", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -191,7 +194,8 @@ defmodule Stripe.Billing.Meter do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -235,7 +239,8 @@ defmodule Stripe.Billing.Meter do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -279,7 +284,8 @@ defmodule Stripe.Billing.Meter do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

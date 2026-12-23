@@ -4,7 +4,7 @@ defmodule Stripe.ApplePayDomain do
   (
     defstruct [:created, :domain_name, :id, :livemode, :object]
 
-    @typedoc "The `apple_pay_domain` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `domain_name` \n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n"
+    @typedoc "The `apple_pay_domain` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `domain_name` \n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n"
     @type t :: %__MODULE__{
             created: integer,
             domain_name: binary,
@@ -47,7 +47,8 @@ defmodule Stripe.ApplePayDomain do
             [domain]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -76,7 +77,8 @@ defmodule Stripe.ApplePayDomain do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/apple_pay/domains", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -120,7 +122,8 @@ defmodule Stripe.ApplePayDomain do
             [domain]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -142,7 +145,8 @@ defmodule Stripe.ApplePayDomain do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/apple_pay/domains", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

@@ -5,7 +5,7 @@ defmodule Stripe.Issuing.PhysicalBundle do
   (
     defstruct [:features, :id, :livemode, :name, :object, :status, :type]
 
-    @typedoc "The `issuing.physical_bundle` type.\n\n  * `features` \n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `name` Friendly display name.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` Whether this physical bundle can be used to create cards.\n  * `type` Whether this physical bundle is a standard Stripe offering or custom-made for you.\n"
+    @typedoc "The `issuing.physical_bundle` type.\n\n  * `features` \n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `name` Friendly display name.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` Whether this physical bundle can be used to create cards.\n  * `type` Whether this physical bundle is a standard Stripe offering or custom-made for you.\n"
     @type t :: %__MODULE__{
             features: term,
             id: binary,
@@ -39,7 +39,8 @@ defmodule Stripe.Issuing.PhysicalBundle do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/issuing/physical_bundles", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -85,7 +86,8 @@ defmodule Stripe.Issuing.PhysicalBundle do
             [physical_bundle]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

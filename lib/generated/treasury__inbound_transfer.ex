@@ -1,7 +1,7 @@
 defmodule Stripe.Treasury.InboundTransfer do
   use Stripe.Entity
 
-  @moduledoc "Use [InboundTransfers](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/into/inbound-transfers) to add funds to your [FinancialAccount](https://stripe.com/docs/api#financial_accounts) via a PaymentMethod that is owned by you. The funds will be transferred via an ACH debit.\n\nRelated guide: [Moving money with Treasury using InboundTransfer objects](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/into/inbound-transfers)"
+  @moduledoc "Legacy InboundTransfers are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect). Use [Inbound Transfers](https://docs.stripe.com/api/v2/money-management/inbound-transfers) instead of building a new v1 integration.\n\nUse [InboundTransfers](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/into/inbound-transfers) to add funds to your [FinancialAccount](https://docs.stripe.com/api#financial_accounts) via a PaymentMethod that is owned by you. The funds will be transferred via an ACH debit.\n\nRelated guide: [Moving money with Treasury using InboundTransfer objects](https://docs.stripe.com/docs/treasury/moving-money/financial-accounts/into/inbound-transfers)"
   (
     defstruct [
       :amount,
@@ -26,7 +26,7 @@ defmodule Stripe.Treasury.InboundTransfer do
       :transaction
     ]
 
-    @typedoc "The `treasury.inbound_transfer` type.\n\n  * `amount` Amount (in cents) transferred.\n  * `cancelable` Returns `true` if the InboundTransfer is able to be canceled.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `failure_details` Details about this InboundTransfer's failure. Only set when status is `failed`.\n  * `financial_account` The FinancialAccount that received the funds.\n  * `hosted_regulatory_receipt_url` A [hosted transaction receipt](https://stripe.com/docs/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses.\n  * `id` Unique identifier for the object.\n  * `linked_flows` \n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `origin_payment_method` The origin payment method to be debited for an InboundTransfer.\n  * `origin_payment_method_details` Details about the PaymentMethod for an InboundTransfer.\n  * `returned` Returns `true` if the funds for an InboundTransfer were returned after the InboundTransfer went to the `succeeded` state.\n  * `statement_descriptor` Statement descriptor shown when funds are debited from the source. Not all payment networks support `statement_descriptor`.\n  * `status` Status of the InboundTransfer: `processing`, `succeeded`, `failed`, and `canceled`. An InboundTransfer is `processing` if it is created and pending. The status changes to `succeeded` once the funds have been \"confirmed\" and a `transaction` is created and posted. The status changes to `failed` if the transfer fails.\n  * `status_transitions` \n  * `transaction` The Transaction associated with this object.\n"
+    @typedoc "The `treasury.inbound_transfer` type.\n\n  * `amount` Amount (in cents) transferred.\n  * `cancelable` Returns `true` if the InboundTransfer is able to be canceled.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `failure_details` Details about this InboundTransfer's failure. Will be set when `status=failed` or `returned=true`.\n  * `financial_account` The FinancialAccount that received the funds.\n  * `hosted_regulatory_receipt_url` A [hosted transaction receipt](https://docs.stripe.com/treasury/moving-money/regulatory-receipts) URL that is provided when money movement is considered regulated under Stripe's money transmission licenses.\n  * `id` Unique identifier for the object.\n  * `linked_flows` \n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `origin_payment_method` The origin payment method to be debited for an InboundTransfer.\n  * `origin_payment_method_details` Details about the PaymentMethod for an InboundTransfer.\n  * `returned` Returns `true` if the funds for an InboundTransfer were returned after the InboundTransfer went to the `succeeded` state.\n  * `statement_descriptor` Statement descriptor shown when funds are debited from the source. Not all payment networks support `statement_descriptor`.\n  * `status` Status of the InboundTransfer: `processing`, `succeeded`, `failed`, and `canceled`. An InboundTransfer is `processing` if it is created and pending. The status changes to `succeeded` once the funds have been \"confirmed\" and a `transaction` is created and posted. The status changes to `failed` if the transfer fails.\n  * `status_transitions` \n  * `transaction` The Transaction associated with this object.\n"
     @type t :: %__MODULE__{
             amount: integer,
             cancelable: boolean,
@@ -46,9 +46,15 @@ defmodule Stripe.Treasury.InboundTransfer do
             returned: boolean | nil,
             statement_descriptor: binary,
             status: binary,
-            status_transitions: term,
+            status_transitions:
+              Stripe.TreasuryInboundTransfersResourceInboundTransferResourceStatusTransitions.t(),
             transaction: (binary | Stripe.Treasury.Transaction.t()) | nil
           }
+  )
+
+  (
+    @typedoc "ACH network failure details."
+    @type ach :: %{optional(:return_code) => binary}
   )
 
   (
@@ -67,8 +73,14 @@ defmodule Stripe.Treasury.InboundTransfer do
               | :invalid_account_number
               | :invalid_currency
               | :no_account
-              | :other
+              | :other,
+            optional(:network_details) => network_details
           }
+  )
+
+  (
+    @typedoc "Network specific details for the failure."
+    @type network_details :: %{optional(:ach) => ach, optional(:type) => :ach}
   )
 
   (
@@ -93,7 +105,8 @@ defmodule Stripe.Treasury.InboundTransfer do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/treasury/inbound_transfers", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -139,7 +152,8 @@ defmodule Stripe.Treasury.InboundTransfer do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -151,7 +165,7 @@ defmodule Stripe.Treasury.InboundTransfer do
   (
     nil
 
-    @doc "<p>Transitions a test mode created InboundTransfer to the <code>failed</code> status. The InboundTransfer must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/inbound_transfers/{id}/fail`\n"
+    @doc "<p>Transitions a test <code>InboundTransfer</code> to the <code>failed</code> status. The <code>InboundTransfer</code> must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/inbound_transfers/{id}/fail`\n"
     (
       @spec fail(
               id :: binary(),
@@ -188,7 +202,8 @@ defmodule Stripe.Treasury.InboundTransfer do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -200,11 +215,14 @@ defmodule Stripe.Treasury.InboundTransfer do
   (
     nil
 
-    @doc "<p>Marks the test mode InboundTransfer object as returned and links the InboundTransfer to a ReceivedDebit. The InboundTransfer must already be in the <code>succeeded</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/inbound_transfers/{id}/return`\n"
+    @doc "<p>Marks the test <code>InboundTransfer</code> object as returned and links the <code>InboundTransfer</code> to a <code>ReceivedDebit</code>. The <code>InboundTransfer</code> must already be in the <code>succeeded</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/inbound_transfers/{id}/return`\n"
     (
       @spec return_inbound_transfer(
               id :: binary(),
-              params :: %{optional(:expand) => list(binary)},
+              params :: %{
+                optional(:expand) => list(binary),
+                optional(:failure_details) => failure_details
+              },
               opts :: Keyword.t()
             ) ::
               {:ok, Stripe.Treasury.InboundTransfer.t()}
@@ -234,7 +252,8 @@ defmodule Stripe.Treasury.InboundTransfer do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -246,7 +265,7 @@ defmodule Stripe.Treasury.InboundTransfer do
   (
     nil
 
-    @doc "<p>Transitions a test mode created InboundTransfer to the <code>succeeded</code> status. The InboundTransfer must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/inbound_transfers/{id}/succeed`\n"
+    @doc "<p>Transitions a test <code>InboundTransfer</code> to the <code>succeeded</code> status. The <code>InboundTransfer</code> must already be in the <code>processing</code> state.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/test_helpers/treasury/inbound_transfers/{id}/succeed`\n"
     (
       @spec succeed(
               id :: binary(),
@@ -280,7 +299,8 @@ defmodule Stripe.Treasury.InboundTransfer do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -313,7 +333,8 @@ defmodule Stripe.Treasury.InboundTransfer do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/treasury/inbound_transfers", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -359,7 +380,8 @@ defmodule Stripe.Treasury.InboundTransfer do
             [inbound_transfer]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

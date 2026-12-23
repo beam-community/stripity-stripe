@@ -1,7 +1,7 @@
 defmodule Stripe.ConfirmationToken do
   use Stripe.Entity
 
-  @moduledoc "ConfirmationTokens help transport client side data collected by Stripe JS over\nto your server for confirming a PaymentIntent or SetupIntent. If the confirmation\nis successful, values present on the ConfirmationToken are written onto the Intent.\n\nTo learn more about how to use ConfirmationToken, visit the related guides:\n- [Finalize payments on the server](https://stripe.com/docs/payments/finalize-payments-on-the-server)\n- [Build two-step confirmation](https://stripe.com/docs/payments/build-a-two-step-confirmation)."
+  @moduledoc "ConfirmationTokens help transport client side data collected by Stripe JS over\nto your server for confirming a PaymentIntent or SetupIntent. If the confirmation\nis successful, values present on the ConfirmationToken are written onto the Intent.\n\nTo learn more about how to use ConfirmationToken, visit the related guides:\n- [Finalize payments on the server](https://docs.stripe.com/payments/finalize-payments-on-the-server)\n- [Build two-step confirmation](https://docs.stripe.com/payments/build-a-two-step-confirmation)."
   (
     defstruct [
       :created,
@@ -9,6 +9,7 @@ defmodule Stripe.ConfirmationToken do
       :id,
       :livemode,
       :mandate_data,
+      :metadata,
       :object,
       :payment_intent,
       :payment_method_options,
@@ -20,13 +21,14 @@ defmodule Stripe.ConfirmationToken do
       :use_stripe_sdk
     ]
 
-    @typedoc "The `confirmation_token` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `expires_at` Time at which this ConfirmationToken expires and can no longer be used to confirm a PaymentIntent or SetupIntent.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `mandate_data` Data used for generating a Mandate.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payment_intent` ID of the PaymentIntent that this ConfirmationToken was used to confirm, or null if this ConfirmationToken has not yet been used.\n  * `payment_method_options` Payment-method-specific configuration for this ConfirmationToken.\n  * `payment_method_preview` Payment details collected by the Payment Element, used to create a PaymentMethod when a PaymentIntent or SetupIntent is confirmed with this ConfirmationToken.\n  * `return_url` Return URL used to confirm the Intent.\n  * `setup_future_usage` Indicates that you intend to make future payments with this ConfirmationToken's payment method.\n\nThe presence of this property will [attach the payment method](https://stripe.com/docs/payments/save-during-payment) to the PaymentIntent's Customer, if present, after the PaymentIntent is confirmed and any required actions from the user are complete.\n  * `setup_intent` ID of the SetupIntent that this ConfirmationToken was used to confirm, or null if this ConfirmationToken has not yet been used.\n  * `shipping` Shipping information collected on this ConfirmationToken.\n  * `use_stripe_sdk` Indicates whether the Stripe SDK is used to handle confirmation flow. Defaults to `true` on ConfirmationToken.\n"
+    @typedoc "The `confirmation_token` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `expires_at` Time at which this ConfirmationToken expires and can no longer be used to confirm a PaymentIntent or SetupIntent.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `mandate_data` Data used for generating a Mandate.\n  * `metadata` Set of key-value pairs that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `payment_intent` ID of the PaymentIntent that this ConfirmationToken was used to confirm, or null if this ConfirmationToken has not yet been used.\n  * `payment_method_options` Payment-method-specific configuration for this ConfirmationToken.\n  * `payment_method_preview` Payment details collected by the Payment Element, used to create a PaymentMethod when a PaymentIntent or SetupIntent is confirmed with this ConfirmationToken.\n  * `return_url` Return URL used to confirm the Intent.\n  * `setup_future_usage` Indicates that you intend to make future payments with this ConfirmationToken's payment method.\n\nThe presence of this property will [attach the payment method](https://docs.stripe.com/payments/save-during-payment) to the PaymentIntent's Customer, if present, after the PaymentIntent is confirmed and any required actions from the user are complete.\n  * `setup_intent` ID of the SetupIntent that this ConfirmationToken was used to confirm, or null if this ConfirmationToken has not yet been used.\n  * `shipping` Shipping information collected on this ConfirmationToken.\n  * `use_stripe_sdk` Indicates whether the Stripe SDK is used to handle confirmation flow. Defaults to `true` on ConfirmationToken.\n"
     @type t :: %__MODULE__{
             created: integer,
             expires_at: integer | nil,
             id: binary,
             livemode: boolean,
             mandate_data: term | nil,
+            metadata: term | nil,
             object: binary,
             payment_intent: binary | nil,
             payment_method_options: term | nil,
@@ -148,14 +150,17 @@ defmodule Stripe.ConfirmationToken do
               | :bank_muamalat
               | :bank_of_china
               | :bank_rakyat
+              | :bnp_paribas
               | :bsn
               | :cimb
+              | :citibank
               | :deutsche_bank
               | :hong_leong_bank
               | :hsbc
               | :kfh
               | :maybank2e
               | :maybank2u
+              | :mbsb_bank
               | :ocbc
               | :pb_enterprise
               | :public_bank
@@ -170,6 +175,7 @@ defmodule Stripe.ConfirmationToken do
     @type ideal :: %{
             optional(:bank) =>
               :abn_amro
+              | :adyen
               | :asn_bank
               | :bunq
               | :buut
@@ -177,6 +183,7 @@ defmodule Stripe.ConfirmationToken do
               | :handelsbanken
               | :ing
               | :knab
+              | :mollie
               | :moneyou
               | :n26
               | :nn
@@ -198,6 +205,16 @@ defmodule Stripe.ConfirmationToken do
   (
     @typedoc "If this is a `klarna` PaymentMethod, this hash contains details about the Klarna payment method."
     @type klarna :: %{optional(:dob) => dob}
+  )
+
+  (
+    @typedoc "Configuration options for setting up an eMandate"
+    @type mandate_options :: %{
+            optional(:amount) => integer,
+            optional(:amount_type) => :fixed | :maximum,
+            optional(:description) => binary,
+            optional(:end_date) => integer
+          }
   )
 
   (
@@ -261,8 +278,12 @@ defmodule Stripe.ConfirmationToken do
             optional(:au_becs_debit) => au_becs_debit,
             optional(:amazon_pay) => map(),
             optional(:metadata) => %{optional(binary) => binary},
+            optional(:bizum) => map(),
+            optional(:scalapay) => map(),
+            optional(:sunbit) => map(),
             optional(:bancontact) => map(),
             optional(:interac_present) => map(),
+            optional(:upi) => upi,
             optional(:bacs_debit) => bacs_debit,
             optional(:affirm) => map(),
             optional(:billing_details) => billing_details,
@@ -278,11 +299,14 @@ defmodule Stripe.ConfirmationToken do
             optional(:multibanco) => map(),
             optional(:revolut_pay) => map(),
             optional(:klarna) => klarna,
+            optional(:sequra) => map(),
             optional(:mb_way) => map(),
             optional(:twint) => map(),
             optional(:naver_pay) => naver_pay,
+            optional(:paypay) => map(),
             optional(:crypto) => map(),
             optional(:acss_debit) => acss_debit,
+            optional(:payto) => payto,
             optional(:link) => map(),
             optional(:kr_card) => map(),
             optional(:konbini) => map(),
@@ -306,6 +330,7 @@ defmodule Stripe.ConfirmationToken do
               | :bacs_debit
               | :bancontact
               | :billie
+              | :bizum
               | :blik
               | :boleto
               | :cashapp
@@ -332,15 +357,21 @@ defmodule Stripe.ConfirmationToken do
               | :payco
               | :paynow
               | :paypal
+              | :paypay
+              | :payto
               | :pix
               | :promptpay
               | :revolut_pay
               | :samsung_pay
               | :satispay
+              | :scalapay
               | :sepa_debit
+              | :sequra
               | :sofort
+              | :sunbit
               | :swish
               | :twint
+              | :upi
               | :us_bank_account
               | :wechat_pay
               | :zip,
@@ -364,6 +395,15 @@ defmodule Stripe.ConfirmationToken do
   )
 
   (
+    @typedoc "If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method."
+    @type payto :: %{
+            optional(:account_number) => binary,
+            optional(:bsb_number) => binary,
+            optional(:pay_id) => binary
+          }
+  )
+
+  (
     @typedoc "The selected installment plan to use for this payment attempt.\nThis parameter can only be provided during confirmation."
     @type plan :: %{
             optional(:count) => integer,
@@ -373,7 +413,7 @@ defmodule Stripe.ConfirmationToken do
   )
 
   (
-    @typedoc "Options to configure Radar. See [Radar Session](https://stripe.com/docs/radar/radar-session) for more information."
+    @typedoc "Options to configure Radar. See [Radar Session](https://docs.stripe.com/radar/radar-session) for more information."
     @type radar_options :: %{optional(:session) => binary}
   )
 
@@ -394,6 +434,11 @@ defmodule Stripe.ConfirmationToken do
   (
     @typedoc "If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method."
     @type sofort :: %{optional(:country) => :AT | :BE | :DE | :ES | :IT | :NL}
+  )
+
+  (
+    @typedoc "If this is a `upi` PaymentMethod, this hash contains details about the UPI payment method."
+    @type upi :: %{optional(:mandate_options) => mandate_options}
   )
 
   (
@@ -444,7 +489,8 @@ defmodule Stripe.ConfirmationToken do
             [confirmation_token]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -477,7 +523,8 @@ defmodule Stripe.ConfirmationToken do
         path =
           Stripe.OpenApi.Path.replace_path_params("/v1/test_helpers/confirmation_tokens", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
