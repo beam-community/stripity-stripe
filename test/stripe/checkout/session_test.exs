@@ -6,7 +6,7 @@ defmodule Stripe.SessionTest do
   test "is creatable" do
     params = %{
       cancel_url: "https://stripe.com",
-      payment_method_types: ["card"],
+      allowed_payment_method_types: ["card"],
       success_url: "https://stripe.com"
     }
 
