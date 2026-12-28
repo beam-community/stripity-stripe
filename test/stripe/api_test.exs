@@ -143,6 +143,75 @@ defmodule Stripe.APITest do
     assert_stripe_requested(:get, "/v1/products", headers: {"Stripe-Version", "2019-05-16; checkout_sessions_beta=v1"})
   end
 
+  defmodule V2HackneyMock do
+    def request(method, url, headers, body, opts) do
+      send(self(), {:v2_request, method, url, headers, body, opts})
+      {:ok, 200, [], Jason.encode!(%{ok: true})}
+    end
+  end
+
+  defp use_v2_http_mock do
+    previous = Application.get_env(:stripity_stripe, :http_module)
+    Application.put_env(:stripity_stripe, :http_module, V2HackneyMock)
+    on_exit(fn -> Application.put_env(:stripity_stripe, :http_module, previous) end)
+  end
+
+  test "v2 requests use JSON, v2 headers, context, and a supplied idempotency key" do
+    use_v2_http_mock()
+
+    assert {:ok, %{"ok" => true}} =
+             Stripe.API.request_v2(
+               %{nickname: "Primary"},
+               :post,
+               "money_management/financial_accounts",
+               %{},
+               context: "acct_123",
+               idempotency_key: "idem_123"
+             )
+
+    assert_receive {:v2_request, :post, url, headers, body, _opts}
+    headers = Map.new(headers)
+    assert url == stripe_base_url() <> "/v2/money_management/financial_accounts"
+    assert Jason.decode!(body) == %{"nickname" => "Primary"}
+    assert headers["Content-Type"] == "application/json"
+    assert headers["Stripe-Version"] == "2026-09-30.preview"
+    assert headers["User-Agent"] =~ "Stripe/v2"
+    assert headers["Stripe-Context"] == "acct_123"
+    assert headers["Idempotency-Key"] == "idem_123"
+    assert headers["Authorization"] == "Bearer sk_test_123"
+  end
+
+  test "v2 DELETE requests generate an idempotency key and send no body" do
+    use_v2_http_mock()
+
+    assert {:ok, _} =
+             Stripe.API.request_v2(
+               %{},
+               :delete,
+               "/money_management/outbound_payments/obp_123",
+               %{},
+               []
+             )
+
+    assert_receive {:v2_request, :delete, url, headers, "", _opts}
+    headers = Map.new(headers)
+    assert url == stripe_base_url() <> "/v2/money_management/outbound_payments/obp_123"
+    assert is_binary(headers["Idempotency-Key"])
+    assert headers["Idempotency-Key"] != ""
+  end
+
+  test "v2 GET requests encode query params without duplicating the v2 prefix" do
+    use_v2_http_mock()
+
+    assert {:ok, _} = Stripe.API.request_v2(%{limit: 2}, :get, "/v2/core/events", %{}, [])
+
+    assert_receive {:v2_request, :get, url, headers, "", _opts}
+    headers = Map.new(headers)
+    assert url == stripe_base_url() <> "/v2/core/events?limit=2"
+    refute Map.has_key?(headers, "Idempotency-Key")
+    refute Map.has_key?(headers, "Stripe-Context")
+  end
+
   defmodule HackneyHeaderMock do
     def request(_, _, headers, _, _) do
       kv_headers = Enum.reduce(headers, %{}, fn {k, v}, acc -> Map.put(acc, k, v) end)
