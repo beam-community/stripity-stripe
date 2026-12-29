@@ -1,9 +1,10 @@
 defmodule Stripe.PaymentLink do
   use Stripe.Entity
 
-  @moduledoc "A payment link is a shareable URL that will take your customers to a hosted payment page. A payment link can be shared and used multiple times.\n\nWhen a customer opens a payment link it will open a new [checkout session](https://stripe.com/docs/api/checkout/sessions) to render the payment page. You can use [checkout session events](https://stripe.com/docs/api/events/types#event_types-checkout.session.completed) to track payments through payment links.\n\nRelated guide: [Payment Links API](https://stripe.com/docs/payment-links)"
+  @moduledoc "A payment link is a shareable URL that will take your customers to a hosted payment page. A payment link can be shared and used multiple times.\n\nWhen a customer opens a payment link it will open a new [checkout session](https://docs.stripe.com/api/checkout/sessions) to render the payment page. You can use [checkout session events](https://docs.stripe.com/api/events/types#event_types-checkout.session.completed) to track payments through payment links.\n\nRelated guide: [Payment Links API](https://docs.stripe.com/payment-links)"
   (
     defstruct [
+      :managed_payments,
       :line_items,
       :allow_promotion_codes,
       :consent_collection,
@@ -20,6 +21,7 @@ defmodule Stripe.PaymentLink do
       :phone_number_collection,
       :invoice_creation,
       :application_fee_amount,
+      :payment_method_options,
       :currency,
       :optional_items,
       :url,
@@ -41,12 +43,12 @@ defmodule Stripe.PaymentLink do
       :application_fee_percent
     ]
 
-    @typedoc "The `payment_link` type.\n\n  * `active` Whether the payment link's `url` is active. If `false`, customers visiting the URL will be shown a page saying that the link has been deactivated.\n  * `after_completion` \n  * `allow_promotion_codes` Whether user redeemable promotion codes are enabled.\n  * `application` The ID of the Connect application that created the Payment Link.\n  * `application_fee_amount` The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account.\n  * `application_fee_percent` This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account.\n  * `automatic_tax` \n  * `billing_address_collection` Configuration for collecting the customer's billing address. Defaults to `auto`.\n  * `consent_collection` When set, provides configuration to gather active consent from customers.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `custom_fields` Collect additional information from your customer using custom fields. Up to 3 fields are supported.\n  * `custom_text` \n  * `customer_creation` Configuration for Customer creation during checkout.\n  * `id` Unique identifier for the object.\n  * `inactive_message` The custom message to be displayed to a customer when a payment link is no longer active.\n  * `invoice_creation` Configuration for creating invoice for payment mode payment links.\n  * `line_items` The line items representing what is being sold.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name_collection` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account on behalf of which to charge. See the [Connect documentation](https://support.stripe.com/questions/sending-invoices-on-behalf-of-connected-accounts) for details.\n  * `optional_items` The optional items presented to the customer at checkout.\n  * `payment_intent_data` Indicates the parameters to be passed to PaymentIntent creation during checkout.\n  * `payment_method_collection` Configuration for collecting a payment method during checkout. Defaults to `always`.\n  * `payment_method_types` The list of payment method types that customers can use. When `null`, Stripe will dynamically show relevant payment methods you've enabled in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods).\n  * `phone_number_collection` \n  * `restrictions` Settings that restrict the usage of a payment link.\n  * `shipping_address_collection` Configuration for collecting the customer's shipping address.\n  * `shipping_options` The shipping rate options applied to the session.\n  * `submit_type` Indicates the type of transaction being performed which customizes relevant text on the page, such as the submit button.\n  * `subscription_data` When creating a subscription, the specified configuration data will be used. There must be at least one line item with a recurring price to use `subscription_data`.\n  * `tax_id_collection` \n  * `transfer_data` The account (if any) the payments will be attributed to for tax reporting, and where funds from each payment will be transferred to.\n  * `url` The public URL that can be shared with customers.\n"
+    @typedoc "The `payment_link` type.\n\n  * `active` Whether the payment link's `url` is active. If `false`, customers visiting the URL will be shown a page saying that the link has been deactivated.\n  * `after_completion` \n  * `allow_promotion_codes` Whether user redeemable promotion codes are enabled.\n  * `application` The ID of the Connect application that created the Payment Link.\n  * `application_fee_amount` The amount of the application fee (if any) that will be requested to be applied to the payment and transferred to the application owner's Stripe account.\n  * `application_fee_percent` This represents the percentage of the subscription invoice total that will be transferred to the application owner's Stripe account.\n  * `automatic_tax` \n  * `billing_address_collection` Configuration for collecting the customer's billing address. Defaults to `auto`.\n  * `consent_collection` When set, provides configuration to gather active consent from customers.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `custom_fields` Collect additional information from your customer using custom fields. Up to 3 fields are supported. You can't set this parameter if `ui_mode` is `elements`.\n  * `custom_text` \n  * `customer_creation` Configuration for Customer creation during checkout.\n  * `id` Unique identifier for the object.\n  * `inactive_message` The custom message to be displayed to a customer when a payment link is no longer active.\n  * `invoice_creation` Configuration for creating invoice for payment mode payment links.\n  * `line_items` The line items representing what is being sold.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `managed_payments` Settings for Managed Payments for this Payment Link and resulting [CheckoutSessions](/api/checkout/sessions/object), [PaymentIntents](/api/payment_intents/object), [Invoices](/api/invoices/object), and [Subscriptions](/api/subscriptions/object).\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name_collection` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The account on behalf of which to charge. See the [Connect documentation](https://support.stripe.com/questions/sending-invoices-on-behalf-of-connected-accounts) for details.\n  * `optional_items` The optional items presented to the customer at checkout.\n  * `payment_intent_data` Indicates the parameters to be passed to PaymentIntent creation during checkout.\n  * `payment_method_collection` Configuration for collecting a payment method during checkout. Defaults to `always`.\n  * `payment_method_options` Payment-method-specific configuration.\n  * `payment_method_types` The list of payment method types that customers can use. When `null`, Stripe will dynamically show relevant payment methods you've enabled in your [payment method settings](https://dashboard.stripe.com/settings/payment_methods).\n  * `phone_number_collection` \n  * `restrictions` Settings that restrict the usage of a payment link.\n  * `shipping_address_collection` Configuration for collecting the customer's shipping address.\n  * `shipping_options` The shipping rate options applied to the session.\n  * `submit_type` Indicates the type of transaction being performed which customizes relevant text on the page, such as the submit button.\n  * `subscription_data` When creating a subscription, the specified configuration data will be used. There must be at least one line item with a recurring price to use `subscription_data`.\n  * `tax_id_collection` \n  * `transfer_data` The account (if any) the payments will be attributed to for tax reporting, and where funds from each payment will be transferred to.\n  * `url` The public URL that can be shared with customers.\n"
     @type t :: %__MODULE__{
             active: boolean,
             after_completion: term,
             allow_promotion_codes: boolean,
-            application: (binary | term | term) | nil,
+            application: (binary | Stripe.Application.t() | Stripe.DeletedApplication.t()) | nil,
             application_fee_amount: integer | nil,
             application_fee_percent: term | nil,
             automatic_tax: term,
@@ -61,6 +63,7 @@ defmodule Stripe.PaymentLink do
             invoice_creation: term | nil,
             line_items: term,
             livemode: boolean,
+            managed_payments: term | nil,
             metadata: term,
             name_collection: term,
             object: binary,
@@ -68,6 +71,7 @@ defmodule Stripe.PaymentLink do
             optional_items: term | nil,
             payment_intent_data: term | nil,
             payment_method_collection: binary,
+            payment_method_options: term | nil,
             payment_method_types: term | nil,
             phone_number_collection: term,
             restrictions: term | nil,
@@ -115,6 +119,11 @@ defmodule Stripe.PaymentLink do
   )
 
   (
+    @typedoc "Configuration for `card` payment methods."
+    @type card :: %{optional(:restrictions) => restrictions}
+  )
+
+  (
     @typedoc "Configuration for the `completed_sessions` restriction type."
     @type completed_sessions :: %{optional(:limit) => integer}
   )
@@ -130,19 +139,11 @@ defmodule Stripe.PaymentLink do
 
   (
     @typedoc nil
-    @type custom_fields :: %{
-            optional(:dropdown) => dropdown,
-            optional(:key) => binary,
-            optional(:label) => label,
-            optional(:numeric) => numeric,
-            optional(:optional) => boolean,
-            optional(:text) => text,
-            optional(:type) => :dropdown | :numeric | :text
-          }
+    @type custom_fields :: %{optional(:name) => binary, optional(:value) => binary}
   )
 
   (
-    @typedoc "Display additional text for your customers using custom text."
+    @typedoc "Display additional text for your customers using custom text. You can't set this parameter if `ui_mode` is `elements`."
     @type custom_text :: %{
             optional(:after_submit) => after_submit | binary,
             optional(:shipping_address) => shipping_address | binary,
@@ -196,7 +197,13 @@ defmodule Stripe.PaymentLink do
 
   (
     @typedoc "All invoices will be billed using the specified settings."
-    @type invoice_settings :: %{optional(:issuer) => issuer}
+    @type invoice_settings :: %{
+            optional(:account_tax_ids) => list(binary) | binary,
+            optional(:custom_fields) => list(custom_fields) | binary,
+            optional(:description) => binary,
+            optional(:footer) => binary,
+            optional(:issuer) => issuer
+          }
   )
 
   (
@@ -222,6 +229,11 @@ defmodule Stripe.PaymentLink do
             optional(:price_data) => price_data,
             optional(:quantity) => integer
           }
+  )
+
+  (
+    @typedoc "Settings for Managed Payments for this Payment Link and resulting [CheckoutSessions](/api/checkout/sessions/object), [PaymentIntents](/api/payment_intents/object), [Invoices](/api/invoices/object), and [Subscriptions](/api/subscriptions/object)."
+    @type managed_payments :: %{optional(:enabled) => boolean}
   )
 
   (
@@ -269,6 +281,11 @@ defmodule Stripe.PaymentLink do
   )
 
   (
+    @typedoc "Payment-method-specific configuration."
+    @type payment_method_options :: %{optional(:card) => card}
+  )
+
+  (
     @typedoc "Determines the display of payment method reuse agreement text in the UI. If set to `hidden`, it will hide legal text related to the reuse of a payment method."
     @type payment_method_reuse_agreement :: %{optional(:position) => :auto | :hidden}
   )
@@ -279,7 +296,7 @@ defmodule Stripe.PaymentLink do
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object inline. One of `price` or `price_data` is required."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object inline. One of `price` or `price_data` is required."
     @type price_data :: %{
             optional(:currency) => binary,
             optional(:product) => binary,
@@ -299,6 +316,7 @@ defmodule Stripe.PaymentLink do
             optional(:metadata) => %{optional(binary) => binary},
             optional(:name) => binary,
             optional(:tax_code) => binary,
+            optional(:tax_details) => tax_details,
             optional(:unit_label) => binary
           }
   )
@@ -603,6 +621,14 @@ defmodule Stripe.PaymentLink do
   )
 
   (
+    @typedoc "Tax details for this product, including the [tax code](/tax/tax-codes) and an optional performance location."
+    @type tax_details :: %{
+            optional(:performance_location) => binary,
+            optional(:tax_code) => binary | binary
+          }
+  )
+
+  (
     @typedoc "Controls tax ID collection during checkout."
     @type tax_id_collection :: %{
             optional(:enabled) => boolean,
@@ -655,7 +681,8 @@ defmodule Stripe.PaymentLink do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/payment_links", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -698,7 +725,8 @@ defmodule Stripe.PaymentLink do
             [payment_link]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -749,7 +777,8 @@ defmodule Stripe.PaymentLink do
             [payment_link]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -780,12 +809,14 @@ defmodule Stripe.PaymentLink do
                 optional(:inactive_message) => binary,
                 optional(:invoice_creation) => invoice_creation,
                 optional(:line_items) => list(line_items),
+                optional(:managed_payments) => managed_payments,
                 optional(:metadata) => %{optional(binary) => binary},
                 optional(:name_collection) => name_collection,
                 optional(:on_behalf_of) => binary,
                 optional(:optional_items) => list(optional_items),
                 optional(:payment_intent_data) => payment_intent_data,
                 optional(:payment_method_collection) => :always | :if_required,
+                optional(:payment_method_options) => payment_method_options,
                 optional(:payment_method_types) =>
                   list(
                     :affirm
@@ -796,6 +827,7 @@ defmodule Stripe.PaymentLink do
                     | :bacs_debit
                     | :bancontact
                     | :billie
+                    | :bizum
                     | :blik
                     | :boleto
                     | :card
@@ -816,13 +848,19 @@ defmodule Stripe.PaymentLink do
                     | :pay_by_bank
                     | :paynow
                     | :paypal
+                    | :paypay
+                    | :payto
                     | :pix
                     | :promptpay
                     | :satispay
+                    | :scalapay
                     | :sepa_debit
+                    | :sequra
                     | :sofort
+                    | :sunbit
                     | :swish
                     | :twint
+                    | :upi
                     | :us_bank_account
                     | :wechat_pay
                     | :zip
@@ -841,7 +879,8 @@ defmodule Stripe.PaymentLink do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/payment_links", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -861,8 +900,11 @@ defmodule Stripe.PaymentLink do
                 optional(:active) => boolean,
                 optional(:after_completion) => after_completion,
                 optional(:allow_promotion_codes) => boolean,
+                optional(:application_fee_amount) => integer | binary,
+                optional(:application_fee_percent) => number | binary,
                 optional(:automatic_tax) => automatic_tax,
                 optional(:billing_address_collection) => :auto | :required,
+                optional(:consent_collection) => consent_collection,
                 optional(:custom_fields) => list(custom_fields) | binary,
                 optional(:custom_text) => custom_text,
                 optional(:customer_creation) => :always | :if_required,
@@ -872,8 +914,11 @@ defmodule Stripe.PaymentLink do
                 optional(:line_items) => list(line_items),
                 optional(:metadata) => %{optional(binary) => binary},
                 optional(:name_collection) => name_collection | binary,
+                optional(:on_behalf_of) => binary | binary,
+                optional(:optional_items) => list(optional_items) | binary,
                 optional(:payment_intent_data) => payment_intent_data,
                 optional(:payment_method_collection) => :always | :if_required,
+                optional(:payment_method_options) => payment_method_options | binary,
                 optional(:payment_method_types) =>
                   list(
                     :affirm
@@ -884,6 +929,7 @@ defmodule Stripe.PaymentLink do
                     | :bacs_debit
                     | :bancontact
                     | :billie
+                    | :bizum
                     | :blik
                     | :boleto
                     | :card
@@ -904,13 +950,19 @@ defmodule Stripe.PaymentLink do
                     | :pay_by_bank
                     | :paynow
                     | :paypal
+                    | :paypay
+                    | :payto
                     | :pix
                     | :promptpay
                     | :satispay
+                    | :scalapay
                     | :sepa_debit
+                    | :sequra
                     | :sofort
+                    | :sunbit
                     | :swish
                     | :twint
+                    | :upi
                     | :us_bank_account
                     | :wechat_pay
                     | :zip
@@ -919,9 +971,11 @@ defmodule Stripe.PaymentLink do
                 optional(:phone_number_collection) => phone_number_collection,
                 optional(:restrictions) => restrictions | binary,
                 optional(:shipping_address_collection) => shipping_address_collection | binary,
+                optional(:shipping_options) => list(shipping_options) | binary,
                 optional(:submit_type) => :auto | :book | :donate | :pay | :subscribe,
                 optional(:subscription_data) => subscription_data,
-                optional(:tax_id_collection) => tax_id_collection
+                optional(:tax_id_collection) => tax_id_collection,
+                optional(:transfer_data) => transfer_data | binary
               },
               opts :: Keyword.t()
             ) :: {:ok, Stripe.PaymentLink.t()} | {:error, Stripe.ApiErrors.t()} | {:error, term()}
@@ -949,7 +1003,8 @@ defmodule Stripe.PaymentLink do
             [payment_link]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

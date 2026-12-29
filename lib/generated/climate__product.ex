@@ -15,7 +15,7 @@ defmodule Stripe.Climate.Product do
       :suppliers
     ]
 
-    @typedoc "The `climate.product` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `current_prices_per_metric_ton` Current prices for a metric ton of carbon removal in a currency's smallest unit.\n  * `delivery_year` The year in which the carbon removal is expected to be delivered.\n  * `id` Unique identifier for the object. For convenience, Climate product IDs are human-readable strings\nthat start with `climsku_`. See [carbon removal inventory](https://stripe.com/docs/climate/orders/carbon-removal-inventory)\nfor a list of available carbon removal products.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metric_tons_available` The quantity of metric tons available for reservation.\n  * `name` The Climate product's name.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `suppliers` The carbon removal suppliers that fulfill orders for this Climate product.\n"
+    @typedoc "The `climate.product` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `current_prices_per_metric_ton` Current prices for a metric ton of carbon removal in a currency's smallest unit.\n  * `delivery_year` The year in which the carbon removal is expected to be delivered. If the year is in the past, this represents spot inventory with guaranteed delivery.\n  * `id` Unique identifier for the object. For convenience, Climate product IDs are human-readable strings\nthat start with `climsku_`. See [carbon removal inventory](https://stripe.com/docs/climate/orders/carbon-removal-inventory)\nfor a list of available carbon removal products.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metric_tons_available` The quantity of metric tons available for reservation.\n  * `name` The Climate product's name.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `suppliers` The carbon removal suppliers that fulfill orders for this Climate product.\n"
     @type t :: %__MODULE__{
             created: integer,
             current_prices_per_metric_ton: term,
@@ -49,7 +49,8 @@ defmodule Stripe.Climate.Product do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/climate/products", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -95,7 +96,8 @@ defmodule Stripe.Climate.Product do
             [product]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

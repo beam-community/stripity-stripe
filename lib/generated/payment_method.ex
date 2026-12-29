@@ -1,7 +1,7 @@
 defmodule Stripe.PaymentMethod do
   use Stripe.Entity
 
-  @moduledoc "PaymentMethod objects represent your customer's payment instruments.\nYou can use them with [PaymentIntents](https://stripe.com/docs/payments/payment-intents) to collect payments or save them to\nCustomer objects to store instrument details for future payments.\n\nRelated guides: [Payment Methods](https://stripe.com/docs/payments/payment-methods) and [More Payment Scenarios](https://stripe.com/docs/payments/more-payment-scenarios)."
+  @moduledoc "PaymentMethod objects represent your customer's payment instruments.\nYou can use them with [PaymentIntents](https://docs.stripe.com/payments/payment-intents) to collect payments or save them to\nCustomer objects to store instrument details for future payments.\n\nRelated guides: [Payment Methods](https://docs.stripe.com/payments/payment-methods) and [More Payment Scenarios](https://docs.stripe.com/payments/more-payment-scenarios)."
   (
     defstruct [
       :zip,
@@ -32,13 +32,17 @@ defmodule Stripe.PaymentMethod do
       :konbini,
       :kr_card,
       :link,
+      :payto,
       :acss_debit,
       :id,
+      :customer_account,
       :crypto,
+      :paypay,
       :naver_pay,
       :twint,
       :mb_way,
       :card,
+      :sequra,
       :klarna,
       :revolut_pay,
       :multibanco,
@@ -55,9 +59,13 @@ defmodule Stripe.PaymentMethod do
       :billing_details,
       :affirm,
       :bacs_debit,
+      :upi,
       :interac_present,
       :bancontact,
+      :sunbit,
       :card_present,
+      :scalapay,
+      :bizum,
       :metadata,
       :amazon_pay,
       :au_becs_debit,
@@ -68,7 +76,7 @@ defmodule Stripe.PaymentMethod do
       :sofort
     ]
 
-    @typedoc "The `payment_method` type.\n\n  * `acss_debit` \n  * `affirm` \n  * `afterpay_clearpay` \n  * `alipay` \n  * `allow_redisplay` This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. The field defaults to “unspecified”.\n  * `alma` \n  * `amazon_pay` \n  * `au_becs_debit` \n  * `bacs_debit` \n  * `bancontact` \n  * `billie` \n  * `billing_details` \n  * `blik` \n  * `boleto` \n  * `card` \n  * `card_present` \n  * `cashapp` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `crypto` \n  * `custom` \n  * `customer` The ID of the Customer to which this PaymentMethod is saved. This will not be set when the PaymentMethod has not been saved to a Customer.\n  * `customer_balance` \n  * `eps` \n  * `fpx` \n  * `giropay` \n  * `grabpay` \n  * `id` Unique identifier for the object.\n  * `ideal` \n  * `interac_present` \n  * `kakao_pay` \n  * `klarna` \n  * `konbini` \n  * `kr_card` \n  * `link` \n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `mb_way` \n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `mobilepay` \n  * `multibanco` \n  * `naver_pay` \n  * `nz_bank_account` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `oxxo` \n  * `p24` \n  * `pay_by_bank` \n  * `payco` \n  * `paynow` \n  * `paypal` \n  * `pix` \n  * `promptpay` \n  * `radar_options` \n  * `revolut_pay` \n  * `samsung_pay` \n  * `satispay` \n  * `sepa_debit` \n  * `sofort` \n  * `swish` \n  * `twint` \n  * `type` The type of the PaymentMethod. An additional hash is included on the PaymentMethod with a name matching this value. It contains additional information specific to the PaymentMethod type.\n  * `us_bank_account` \n  * `wechat_pay` \n  * `zip` \n"
+    @typedoc "The `payment_method` type.\n\n  * `acss_debit` \n  * `affirm` \n  * `afterpay_clearpay` \n  * `alipay` \n  * `allow_redisplay` This field indicates whether this payment method can be shown again to its customer in a checkout flow. Stripe products such as Checkout and Elements use this field to determine whether a payment method can be shown as a saved payment method in a checkout flow. The field defaults to “unspecified”.\n  * `alma` \n  * `amazon_pay` \n  * `au_becs_debit` \n  * `bacs_debit` \n  * `bancontact` \n  * `billie` \n  * `billing_details` \n  * `bizum` \n  * `blik` \n  * `boleto` \n  * `card` \n  * `card_present` \n  * `cashapp` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `crypto` \n  * `custom` \n  * `customer` The ID of the Customer to which this PaymentMethod is saved. This will not be set when the PaymentMethod has not been saved to a Customer.\n  * `customer_account` \n  * `customer_balance` \n  * `eps` \n  * `fpx` \n  * `giropay` \n  * `grabpay` \n  * `id` Unique identifier for the object.\n  * `ideal` \n  * `interac_present` \n  * `kakao_pay` \n  * `klarna` \n  * `konbini` \n  * `kr_card` \n  * `link` \n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `mb_way` \n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `mobilepay` \n  * `multibanco` \n  * `naver_pay` \n  * `nz_bank_account` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `oxxo` \n  * `p24` \n  * `pay_by_bank` \n  * `payco` \n  * `paynow` \n  * `paypal` \n  * `paypay` \n  * `payto` \n  * `pix` \n  * `promptpay` \n  * `radar_options` \n  * `revolut_pay` \n  * `samsung_pay` \n  * `satispay` \n  * `scalapay` \n  * `sepa_debit` \n  * `sequra` \n  * `sofort` \n  * `sunbit` \n  * `swish` \n  * `twint` \n  * `type` The type of the PaymentMethod. An additional hash is included on the PaymentMethod with a name matching this value. It contains additional information specific to the PaymentMethod type.\n  * `upi` \n  * `us_bank_account` \n  * `wechat_pay` \n  * `zip` \n"
     @type t :: %__MODULE__{
             acss_debit: term,
             affirm: term,
@@ -82,15 +90,17 @@ defmodule Stripe.PaymentMethod do
             bancontact: term,
             billie: term,
             billing_details: term,
+            bizum: term,
             blik: term,
             boleto: term,
             card: term,
             card_present: term,
             cashapp: term,
             created: integer,
-            crypto: term,
-            custom: term,
+            crypto: Stripe.PaymentMethodCrypto.t(),
+            custom: Stripe.PaymentMethodCustom.t(),
             customer: (binary | Stripe.Customer.t()) | nil,
+            customer_account: binary | nil,
             customer_balance: term,
             eps: term,
             fpx: term,
@@ -99,36 +109,42 @@ defmodule Stripe.PaymentMethod do
             id: binary,
             ideal: term,
             interac_present: term,
-            kakao_pay: term,
+            kakao_pay: Stripe.PaymentMethodKakaoPay.t(),
             klarna: term,
             konbini: term,
-            kr_card: term,
+            kr_card: Stripe.PaymentMethodKrCard.t(),
             link: term,
             livemode: boolean,
-            mb_way: term,
+            mb_way: Stripe.PaymentMethodMbWay.t(),
             metadata: term | nil,
             mobilepay: term,
             multibanco: term,
-            naver_pay: term,
+            naver_pay: Stripe.PaymentMethodNaverPay.t(),
             nz_bank_account: term,
             object: binary,
             oxxo: term,
             p24: term,
             pay_by_bank: term,
-            payco: term,
+            payco: Stripe.PaymentMethodPayco.t(),
             paynow: term,
             paypal: term,
+            paypay: term,
+            payto: term,
             pix: term,
             promptpay: term,
             radar_options: term,
             revolut_pay: term,
-            samsung_pay: term,
+            samsung_pay: Stripe.PaymentMethodSamsungPay.t(),
             satispay: term,
+            scalapay: Stripe.PaymentMethodScalapay.t(),
             sepa_debit: term,
+            sequra: Stripe.PaymentMethodSequra.t(),
             sofort: term,
+            sunbit: term,
             swish: term,
             twint: term,
             type: binary,
+            upi: term,
             us_bank_account: term,
             wechat_pay: term,
             zip: term
@@ -255,14 +271,17 @@ defmodule Stripe.PaymentMethod do
               | :bank_muamalat
               | :bank_of_china
               | :bank_rakyat
+              | :bnp_paribas
               | :bsn
               | :cimb
+              | :citibank
               | :deutsche_bank
               | :hong_leong_bank
               | :hsbc
               | :kfh
               | :maybank2e
               | :maybank2u
+              | :mbsb_bank
               | :ocbc
               | :pb_enterprise
               | :public_bank
@@ -277,6 +296,7 @@ defmodule Stripe.PaymentMethod do
     @type ideal :: %{
             optional(:bank) =>
               :abn_amro
+              | :adyen
               | :asn_bank
               | :bunq
               | :buut
@@ -284,6 +304,7 @@ defmodule Stripe.PaymentMethod do
               | :handelsbanken
               | :ing
               | :knab
+              | :mollie
               | :moneyou
               | :n26
               | :nn
@@ -300,6 +321,16 @@ defmodule Stripe.PaymentMethod do
   (
     @typedoc "If this is a `klarna` PaymentMethod, this hash contains details about the Klarna payment method."
     @type klarna :: %{optional(:dob) => dob}
+  )
+
+  (
+    @typedoc "Configuration options for setting up an eMandate"
+    @type mandate_options :: %{
+            optional(:amount) => integer,
+            optional(:amount_type) => :fixed | :maximum,
+            optional(:description) => binary,
+            optional(:end_date) => integer
+          }
   )
 
   (
@@ -358,7 +389,16 @@ defmodule Stripe.PaymentMethod do
   )
 
   (
-    @typedoc "Options to configure Radar. See [Radar Session](https://stripe.com/docs/radar/radar-session) for more information."
+    @typedoc "If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method."
+    @type payto :: %{
+            optional(:account_number) => binary,
+            optional(:bsb_number) => binary,
+            optional(:pay_id) => binary
+          }
+  )
+
+  (
+    @typedoc "Options to configure Radar. See [Radar Session](https://docs.stripe.com/radar/radar-session) for more information."
     @type radar_options :: %{optional(:session) => binary}
   )
 
@@ -370,6 +410,11 @@ defmodule Stripe.PaymentMethod do
   (
     @typedoc "If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method."
     @type sofort :: %{optional(:country) => :AT | :BE | :DE | :ES | :IT | :NL}
+  )
+
+  (
+    @typedoc "If this is a `upi` PaymentMethod, this hash contains details about the UPI payment method."
+    @type upi :: %{optional(:mandate_options) => mandate_options}
   )
 
   (
@@ -386,11 +431,13 @@ defmodule Stripe.PaymentMethod do
   (
     nil
 
-    @doc "<p>Returns a list of PaymentMethods for Treasury flows. If you want to list the PaymentMethods attached to a Customer for payments, you should use the <a href=\"/docs/api/payment_methods/customer_list\">List a Customer’s PaymentMethods</a> API instead.</p>\n\n#### Details\n\n * Method: `get`\n * Path: `/v1/payment_methods`\n"
+    @doc "<p>Returns a list of all PaymentMethods.</p>\n\n#### Details\n\n * Method: `get`\n * Path: `/v1/payment_methods`\n"
     (
       @spec list(
               params :: %{
+                optional(:allow_redisplay) => :always | :limited | :unspecified,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
@@ -406,6 +453,7 @@ defmodule Stripe.PaymentMethod do
                   | :bacs_debit
                   | :bancontact
                   | :billie
+                  | :bizum
                   | :blik
                   | :boleto
                   | :card
@@ -434,15 +482,21 @@ defmodule Stripe.PaymentMethod do
                   | :payco
                   | :paynow
                   | :paypal
+                  | :paypay
+                  | :payto
                   | :pix
                   | :promptpay
                   | :revolut_pay
                   | :samsung_pay
                   | :satispay
+                  | :scalapay
                   | :sepa_debit
+                  | :sequra
                   | :sofort
+                  | :sunbit
                   | :swish
                   | :twint
+                  | :upi
                   | :us_bank_account
                   | :wechat_pay
                   | :zip
@@ -455,7 +509,8 @@ defmodule Stripe.PaymentMethod do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/payment_methods", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -499,7 +554,8 @@ defmodule Stripe.PaymentMethod do
             [payment_method]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -523,8 +579,12 @@ defmodule Stripe.PaymentMethod do
                 optional(:au_becs_debit) => au_becs_debit,
                 optional(:amazon_pay) => map(),
                 optional(:metadata) => %{optional(binary) => binary},
+                optional(:bizum) => map(),
+                optional(:scalapay) => map(),
+                optional(:sunbit) => map(),
                 optional(:bancontact) => map(),
                 optional(:interac_present) => map(),
+                optional(:upi) => upi,
                 optional(:bacs_debit) => bacs_debit,
                 optional(:affirm) => map(),
                 optional(:billing_details) => billing_details,
@@ -540,12 +600,15 @@ defmodule Stripe.PaymentMethod do
                 optional(:multibanco) => map(),
                 optional(:revolut_pay) => map(),
                 optional(:klarna) => klarna,
+                optional(:sequra) => map(),
                 optional(:card) => card | card,
                 optional(:mb_way) => map(),
                 optional(:twint) => map(),
                 optional(:naver_pay) => naver_pay,
+                optional(:paypay) => map(),
                 optional(:crypto) => map(),
                 optional(:acss_debit) => acss_debit,
+                optional(:payto) => payto,
                 optional(:link) => map(),
                 optional(:kr_card) => map(),
                 optional(:konbini) => map(),
@@ -571,6 +634,7 @@ defmodule Stripe.PaymentMethod do
                   | :bacs_debit
                   | :bancontact
                   | :billie
+                  | :bizum
                   | :blik
                   | :boleto
                   | :card
@@ -599,15 +663,21 @@ defmodule Stripe.PaymentMethod do
                   | :payco
                   | :paynow
                   | :paypal
+                  | :paypay
+                  | :payto
                   | :pix
                   | :promptpay
                   | :revolut_pay
                   | :samsung_pay
                   | :satispay
+                  | :scalapay
                   | :sepa_debit
+                  | :sequra
                   | :sofort
+                  | :sunbit
                   | :swish
                   | :twint
+                  | :upi
                   | :us_bank_account
                   | :wechat_pay
                   | :zip,
@@ -631,7 +701,8 @@ defmodule Stripe.PaymentMethod do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/payment_methods", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -682,7 +753,8 @@ defmodule Stripe.PaymentMethod do
             [payment_method]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -698,7 +770,11 @@ defmodule Stripe.PaymentMethod do
     (
       @spec attach(
               payment_method :: binary(),
-              params :: %{optional(:customer) => binary, optional(:expand) => list(binary)},
+              params :: %{
+                optional(:customer) => binary,
+                optional(:customer_account) => binary,
+                optional(:expand) => list(binary)
+              },
               opts :: Keyword.t()
             ) ::
               {:ok, Stripe.PaymentMethod.t()} | {:error, Stripe.ApiErrors.t()} | {:error, term()}
@@ -726,7 +802,8 @@ defmodule Stripe.PaymentMethod do
             [payment_method]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -738,7 +815,7 @@ defmodule Stripe.PaymentMethod do
   (
     nil
 
-    @doc "<p>Detaches a PaymentMethod object from a Customer. After a PaymentMethod is detached, it can no longer be used for a payment or re-attached to a Customer.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/payment_methods/{payment_method}/detach`\n"
+    @doc "<p>Detaches a PaymentMethod object from a Customer. Detachment is permanent and irreversible — once detached, a PaymentMethod can no longer be used for payments or re-attached to a Customer.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/payment_methods/{payment_method}/detach`\n"
     (
       @spec detach(
               payment_method :: binary(),
@@ -770,7 +847,8 @@ defmodule Stripe.PaymentMethod do
             [payment_method]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

@@ -1,7 +1,7 @@
 defmodule Stripe.Reporting.ReportRun do
   use Stripe.Entity
 
-  @moduledoc "The Report Run object represents an instance of a report type generated with\nspecific run parameters. Once the object is created, Stripe begins processing the report.\nWhen the report has finished running, it will give you a reference to a file\nwhere you can retrieve your results. For an overview, see\n[API Access to Reports](https://stripe.com/docs/reporting/statements/api).\n\nNote that certain report types can only be run based on your live-mode data (not test-mode\ndata), and will error when queried without a [live-mode API key](https://stripe.com/docs/keys#test-live-modes)."
+  @moduledoc "The Report Run object represents an instance of a report type generated with\nspecific run parameters. Once the object is created, Stripe begins processing the report.\nWhen the report has finished running, it will give you a reference to a file\nwhere you can retrieve your results. For an overview, see\n[API Access to Reports](https://docs.stripe.com/reporting/statements/api).\n\nNote that certain report types can only be run based on your live-mode data (not test-mode\ndata), and will error when queried without a [live-mode API key](https://docs.stripe.com/keys#test-live-modes)."
   (
     defstruct [
       :created,
@@ -16,7 +16,7 @@ defmodule Stripe.Reporting.ReportRun do
       :succeeded_at
     ]
 
-    @typedoc "The `reporting.report_run` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `error` If something should go wrong during the run, a message about the failure (populated when\n `status=failed`).\n  * `id` Unique identifier for the object.\n  * `livemode` `true` if the report is run on live mode data and `false` if it is run on test mode data.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `parameters` \n  * `report_type` The ID of the [report type](https://stripe.com/docs/reports/report-types) to run, such as `\"balance.summary.1\"`.\n  * `result` The file object representing the result of the report run (populated when\n `status=succeeded`).\n  * `status` Status of this report run. This will be `pending` when the run is initially created.\n When the run finishes, this will be set to `succeeded` and the `result` field will be populated.\n Rarely, we may encounter an error, at which point this will be set to `failed` and the `error` field will be populated.\n  * `succeeded_at` Timestamp at which this run successfully finished (populated when\n `status=succeeded`). Measured in seconds since the Unix epoch.\n"
+    @typedoc "The `reporting.report_run` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `error` If something should go wrong during the run, a message about the failure (populated when\n `status=failed`).\n  * `id` Unique identifier for the object.\n  * `livemode` `true` if the report is run on live mode data and `false` if it is run on test mode data.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `parameters` \n  * `report_type` The ID of the [report type](https://docs.stripe.com/reports/report-types) to run, such as `\"balance.summary.1\"`.\n  * `result` The file object representing the result of the report run (populated when\n `status=succeeded`).\n  * `status` Status of this report run. This will be `pending` when the run is initially created.\n When the run finishes, this will be set to `succeeded` and the `result` field will be populated.\n Rarely, we may encounter an error, at which point this will be set to `failed` and the `error` field will be populated.\n  * `succeeded_at` Timestamp at which this run successfully finished (populated when\n `status=succeeded`). Measured in seconds since the Unix epoch.\n"
     @type t :: %__MODULE__{
             created: integer,
             error: binary | nil,
@@ -42,7 +42,7 @@ defmodule Stripe.Reporting.ReportRun do
   )
 
   (
-    @typedoc "Parameters specifying how the report should be run. Different Report Types have different required and optional parameters, listed in the [API Access to Reports](https://stripe.com/docs/reporting/statements/api) documentation."
+    @typedoc "Parameters specifying how the report should be run. Different Report Types have different required and optional parameters, listed in the [API Access to Reports](https://docs.stripe.com/reporting/statements/api) documentation."
     @type parameters :: %{
             optional(:columns) => list(binary),
             optional(:connected_account) => binary,
@@ -88,6 +88,7 @@ defmodule Stripe.Reporting.ReportRun do
               | :transfer
               | :transfer_reversal
               | :unreconciled_customer_funds,
+            optional(:tax_invoice_month) => binary,
             optional(:timezone) =>
               :"Africa/Abidjan"
               | :"Africa/Accra"
@@ -712,7 +713,8 @@ defmodule Stripe.Reporting.ReportRun do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/reporting/report_runs", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -758,7 +760,8 @@ defmodule Stripe.Reporting.ReportRun do
             [report_run]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -786,7 +789,8 @@ defmodule Stripe.Reporting.ReportRun do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/reporting/report_runs", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

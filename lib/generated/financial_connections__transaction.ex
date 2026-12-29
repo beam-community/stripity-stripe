@@ -18,7 +18,7 @@ defmodule Stripe.FinancialConnections.Transaction do
       :updated
     ]
 
-    @typedoc "The `financial_connections.transaction` type.\n\n  * `account` The ID of the Financial Connections Account this transaction belongs to.\n  * `amount` The amount of this transaction, in cents (or local equivalent).\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `description` The description of this transaction.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The status of the transaction.\n  * `status_transitions` \n  * `transacted_at` Time at which the transaction was transacted. Measured in seconds since the Unix epoch.\n  * `transaction_refresh` The token of the transaction refresh that last updated or created this transaction.\n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n"
+    @typedoc "The `financial_connections.transaction` type.\n\n  * `account` The ID of the Financial Connections Account this transaction belongs to.\n  * `amount` The amount of this transaction, in cents (or local equivalent).\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `description` The description of this transaction.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` The status of the transaction.\n  * `status_transitions` \n  * `transacted_at` Time at which the transaction was transacted. Measured in seconds since the Unix epoch.\n  * `transaction_refresh` The token of the transaction refresh that last updated or created this transaction.\n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n"
     @type t :: %__MODULE__{
             account: binary,
             amount: integer,
@@ -78,7 +78,8 @@ defmodule Stripe.FinancialConnections.Transaction do
             []
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -124,7 +125,8 @@ defmodule Stripe.FinancialConnections.Transaction do
             [transaction]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

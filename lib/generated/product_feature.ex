@@ -5,7 +5,7 @@ defmodule Stripe.ProductFeature do
   (
     defstruct [:entitlement_feature, :id, :livemode, :object]
 
-    @typedoc "The `product_feature` type.\n\n  * `entitlement_feature` \n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n"
+    @typedoc "The `product_feature` type.\n\n  * `entitlement_feature` \n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n"
     @type t :: %__MODULE__{
             entitlement_feature: Stripe.Entitlements.Feature.t(),
             id: binary,
@@ -62,7 +62,8 @@ defmodule Stripe.ProductFeature do
             [id, product]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -112,7 +113,8 @@ defmodule Stripe.ProductFeature do
             [product]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -172,7 +174,8 @@ defmodule Stripe.ProductFeature do
             [id, product]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -219,7 +222,8 @@ defmodule Stripe.ProductFeature do
             [product]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

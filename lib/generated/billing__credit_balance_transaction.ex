@@ -16,7 +16,7 @@ defmodule Stripe.Billing.CreditBalanceTransaction do
       :type
     ]
 
-    @typedoc "The `billing.credit_balance_transaction` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `credit` Credit details for this credit balance transaction. Only present if type is `credit`.\n  * `credit_grant` The credit grant associated with this credit balance transaction.\n  * `debit` Debit details for this credit balance transaction. Only present if type is `debit`.\n  * `effective_at` The effective time of this credit balance transaction.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `test_clock` ID of the test clock this credit balance transaction belongs to.\n  * `type` The type of credit balance transaction (credit or debit).\n"
+    @typedoc "The `billing.credit_balance_transaction` type.\n\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `credit` Credit details for this credit balance transaction. Only present if type is `credit`.\n  * `credit_grant` The credit grant associated with this credit balance transaction.\n  * `debit` Debit details for this credit balance transaction. Only present if type is `debit`.\n  * `effective_at` The effective time of this credit balance transaction.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `test_clock` ID of the test clock this credit balance transaction belongs to.\n  * `type` The type of credit balance transaction (credit or debit).\n"
     @type t :: %__MODULE__{
             created: integer,
             credit: term | nil,
@@ -40,6 +40,7 @@ defmodule Stripe.Billing.CreditBalanceTransaction do
               params :: %{
                 optional(:credit_grant) => binary,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
@@ -58,7 +59,8 @@ defmodule Stripe.Billing.CreditBalanceTransaction do
             []
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -104,7 +106,8 @@ defmodule Stripe.Billing.CreditBalanceTransaction do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

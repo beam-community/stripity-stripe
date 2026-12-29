@@ -1,0 +1,10 @@
+defmodule Stripe.PaymentMethodDetailsPaymentRecordPayco do
+  use Stripe.Entity
+  @moduledoc ""
+  (
+    defstruct [:buyer_id, :transaction_id]
+
+    @typedoc "The `payment_method_details_payment_record_payco` type.\n\n  * `buyer_id` A unique identifier for the buyer as determined by the local payment processor.\n  * `transaction_id` The Payco transaction ID associated with this payment.\n"
+    @type t :: %__MODULE__{buyer_id: binary | nil, transaction_id: binary | nil}
+  )
+end

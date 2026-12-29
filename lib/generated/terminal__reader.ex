@@ -1,7 +1,7 @@
 defmodule Stripe.Terminal.Reader do
   use Stripe.Entity
 
-  @moduledoc "A Reader represents a physical device for accepting payment details.\n\nRelated guide: [Connecting to a reader](https://stripe.com/docs/terminal/payments/connect-reader)"
+  @moduledoc "A Reader represents a physical device for accepting payment details.\n\nRelated guide: [Connecting to a reader](https://docs.stripe.com/terminal/payments/connect-reader)"
   (
     defstruct [
       :action,
@@ -19,7 +19,7 @@ defmodule Stripe.Terminal.Reader do
       :status
     ]
 
-    @typedoc "The `terminal.reader` type.\n\n  * `action` The most recent action performed by the reader.\n  * `device_sw_version` The current software version of the reader.\n  * `device_type` Device type of the reader.\n  * `id` Unique identifier for the object.\n  * `ip_address` The local IP address of the reader.\n  * `label` Custom label given to the reader for easier identification.\n  * `last_seen_at` The last time this reader reported to Stripe backend.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `location` The location identifier of the reader.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `serial_number` Serial number of the reader.\n  * `status` The networking status of the reader. We do not recommend using this field in flows that may block taking payments.\n"
+    @typedoc "The `terminal.reader` type.\n\n  * `action` The most recent action performed by the reader.\n  * `device_sw_version` The current software version of the reader.\n  * `device_type` Device type of the reader.\n  * `id` Unique identifier for the object.\n  * `ip_address` The local IP address of the reader.\n  * `label` Custom label given to the reader for easier identification.\n  * `last_seen_at` The last time this reader reported to Stripe backend. Timestamp is measured in milliseconds since the Unix epoch. Unlike most other Stripe timestamp fields which use seconds, this field uses milliseconds.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `location` The location identifier of the reader.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `serial_number` Serial number of the reader.\n  * `status` The networking status of the reader. This value is `null` for mobile readers. We do not recommend using this field in flows that may block taking payments.\n"
     @type t :: %__MODULE__{
             action: term | nil,
             device_sw_version: binary | nil,
@@ -189,7 +189,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -210,10 +211,27 @@ defmodule Stripe.Terminal.Reader do
                   | :bbpos_wisepos_e
                   | :mobile_phone_reader
                   | :simulated_stripe_s700
+                  | :simulated_stripe_s710
+                  | :simulated_stripe_t600
+                  | :simulated_verifone_m425
+                  | :simulated_verifone_p630
+                  | :simulated_verifone_ux700
+                  | :simulated_verifone_v660p
                   | :simulated_wisepos_e
                   | :stripe_m2
                   | :stripe_s700
-                  | :verifone_P400,
+                  | :stripe_s700_devkit
+                  | :stripe_s710
+                  | :stripe_s710_devkit
+                  | :stripe_t600
+                  | :stripe_t600_devkit
+                  | :verifone_P400
+                  | :verifone_m425
+                  | :verifone_p630
+                  | :verifone_ux700
+                  | :verifone_ux700_devkit
+                  | :verifone_v660p
+                  | :verifone_v660p_devkit,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
@@ -230,7 +248,8 @@ defmodule Stripe.Terminal.Reader do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/terminal/readers", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -276,7 +295,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -306,7 +326,8 @@ defmodule Stripe.Terminal.Reader do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/terminal/readers", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -356,7 +377,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -375,7 +397,7 @@ defmodule Stripe.Terminal.Reader do
               params :: %{optional(:expand) => list(binary)},
               opts :: Keyword.t()
             ) ::
-              {:ok, Stripe.Terminal.Reader.t()}
+              {:ok, Stripe.Terminal.Reader.t() | Stripe.DeletedTerminal.Reader.t()}
               | {:error, Stripe.ApiErrors.t()}
               | {:error, term()}
       def cancel_action(reader, params \\ %{}, opts \\ []) do
@@ -402,7 +424,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -452,7 +475,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -502,7 +526,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -552,7 +577,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -602,7 +628,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -653,7 +680,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -708,7 +736,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -758,7 +787,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -811,7 +841,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -860,7 +891,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -906,7 +938,8 @@ defmodule Stripe.Terminal.Reader do
             [reader]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

@@ -1,7 +1,7 @@
 defmodule Stripe.Treasury.Transaction do
   use Stripe.Entity
 
-  @moduledoc "Transactions represent changes to a [FinancialAccount's](https://stripe.com/docs/api#financial_accounts) balance."
+  @moduledoc "Legacy Transactions are part of the v1 version of Treasury for platforms and do not support many of the features introduced in [Treasury for platforms v2](https://docs.stripe.com/treasury/connect). Use [Transactions](https://docs.stripe.com/api/v2/money-management/transactions) instead of building a new v1 integration.\n\nTransactions represent changes to a [FinancialAccount's](https://docs.stripe.com/api#financial_accounts) balance."
   (
     defstruct [
       :amount,
@@ -21,7 +21,7 @@ defmodule Stripe.Treasury.Transaction do
       :status_transitions
     ]
 
-    @typedoc "The `treasury.transaction` type.\n\n  * `amount` Amount (in cents) transferred.\n  * `balance_impact` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `entries` A list of TransactionEntries that are part of this Transaction. This cannot be expanded in any list endpoints.\n  * `financial_account` The FinancialAccount associated with this object.\n  * `flow` ID of the flow that created the Transaction.\n  * `flow_details` Details of the flow that created the Transaction.\n  * `flow_type` Type of the flow that created the Transaction.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` Status of the Transaction.\n  * `status_transitions` \n"
+    @typedoc "The `treasury.transaction` type.\n\n  * `amount` Amount (in cents) transferred.\n  * `balance_impact` \n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `entries` A list of TransactionEntries that are part of this Transaction. This cannot be expanded in any list endpoints.\n  * `financial_account` The FinancialAccount associated with this object.\n  * `flow` ID of the flow that created the Transaction.\n  * `flow_details` Details of the flow that created the Transaction.\n  * `flow_type` Type of the flow that created the Transaction.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `status` Status of the Transaction.\n  * `status_transitions` \n"
     @type t :: %__MODULE__{
             amount: integer,
             balance_impact: term,
@@ -91,7 +91,8 @@ defmodule Stripe.Treasury.Transaction do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/treasury/transactions", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -137,7 +138,8 @@ defmodule Stripe.Treasury.Transaction do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)

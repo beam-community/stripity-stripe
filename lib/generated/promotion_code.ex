@@ -1,13 +1,14 @@
 defmodule Stripe.PromotionCode do
   use Stripe.Entity
 
-  @moduledoc "A Promotion Code represents a customer-redeemable code for an underlying promotion.\nYou can create multiple codes for a single promotion.\n\nIf you enable promotion codes in your [customer portal configuration](https://stripe.com/docs/customer-management/configure-portal), then customers can redeem a code themselves when updating a subscription in the portal.\nCustomers can also view the currently active promotion codes and coupons on each of their subscriptions in the portal."
+  @moduledoc "A Promotion Code represents a customer-redeemable code for an underlying promotion.\nYou can create multiple codes for a single promotion.\n\nIf you enable promotion codes in your [customer portal configuration](https://docs.stripe.com/customer-management/configure-portal), then customers can redeem a code themselves when updating a subscription in the portal.\nCustomers can also view the currently active promotion codes and coupons on each of their subscriptions in the portal."
   (
     defstruct [
       :active,
       :code,
       :created,
       :customer,
+      :customer_account,
       :expires_at,
       :id,
       :livemode,
@@ -19,12 +20,13 @@ defmodule Stripe.PromotionCode do
       :times_redeemed
     ]
 
-    @typedoc "The `promotion_code` type.\n\n  * `active` Whether the promotion code is currently active. A promotion code is only active if the coupon is also valid.\n  * `code` The customer-facing code. Regardless of case, this code must be unique across all active promotion codes for each customer. Valid characters are lower case letters (a-z), upper case letters (A-Z), and digits (0-9).\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer` The customer that this promotion code can be used by.\n  * `expires_at` Date at which the promotion code can no longer be redeemed.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `max_redemptions` Maximum number of times this promotion code can be redeemed.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `promotion` \n  * `restrictions` \n  * `times_redeemed` Number of times this promotion code has been used.\n"
+    @typedoc "The `promotion_code` type.\n\n  * `active` Whether the promotion code is currently active. A promotion code is only active if the coupon is also valid.\n  * `code` The customer-facing code. Regardless of case, this code must be unique across all active promotion codes for each customer. Valid characters are lower case letters (a-z), upper case letters (A-Z), digits (0-9), and dashes (-).\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer` The customer who can use this promotion code.\n  * `customer_account` The account representing the customer who can use this promotion code.\n  * `expires_at` Date at which the promotion code can no longer be redeemed.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `max_redemptions` Maximum number of times this promotion code can be redeemed.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `promotion` \n  * `restrictions` \n  * `times_redeemed` Number of times this promotion code has been used.\n"
     @type t :: %__MODULE__{
             active: boolean,
             code: binary,
             created: integer,
             customer: (binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t()) | nil,
+            customer_account: binary | nil,
             expires_at: integer | nil,
             id: binary,
             livemode: boolean,
@@ -74,6 +76,7 @@ defmodule Stripe.PromotionCode do
                 optional(:coupon) => binary,
                 optional(:created) => created | integer,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:ending_before) => binary,
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
@@ -87,7 +90,8 @@ defmodule Stripe.PromotionCode do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/promotion_codes", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -131,7 +135,8 @@ defmodule Stripe.PromotionCode do
             [promotion_code]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -150,6 +155,7 @@ defmodule Stripe.PromotionCode do
                 optional(:active) => boolean,
                 optional(:code) => binary,
                 optional(:customer) => binary,
+                optional(:customer_account) => binary,
                 optional(:expand) => list(binary),
                 optional(:expires_at) => integer,
                 optional(:max_redemptions) => integer,
@@ -163,7 +169,8 @@ defmodule Stripe.PromotionCode do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/promotion_codes", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -212,7 +219,8 @@ defmodule Stripe.PromotionCode do
             [promotion_code]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

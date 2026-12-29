@@ -1,7 +1,7 @@
 defmodule Stripe.Identity.VerificationSession do
   use Stripe.Entity
 
-  @moduledoc "A VerificationSession guides you through the process of collecting and verifying the identities\nof your users. It contains details about the type of verification, such as what [verification\ncheck](/docs/identity/verification-checks) to perform. Only create one VerificationSession for\neach verification in your system.\n\nA VerificationSession transitions through [multiple\nstatuses](/docs/identity/how-sessions-work) throughout its lifetime as it progresses through\nthe verification flow. The VerificationSession contains the user's verified data after\nverification checks are complete.\n\nRelated guide: [The Verification Sessions API](https://stripe.com/docs/identity/verification-sessions)"
+  @moduledoc "A VerificationSession guides you through the process of collecting and verifying the identities\nof your users. It contains details about the type of verification, such as what [verification\ncheck](/docs/identity/verification-checks) to perform. Only create one VerificationSession for\neach verification in your system.\n\nA VerificationSession transitions through [multiple\nstatuses](/docs/identity/how-sessions-work) throughout its lifetime as it progresses through\nthe verification flow. The VerificationSession contains the user's verified data after\nverification checks are complete.\n\nRelated guide: [The Verification Sessions API](https://docs.stripe.com/identity/verification-sessions)"
   (
     defstruct [
       :client_reference_id,
@@ -17,6 +17,7 @@ defmodule Stripe.Identity.VerificationSession do
       :provided_details,
       :redaction,
       :related_customer,
+      :related_customer_account,
       :related_person,
       :status,
       :type,
@@ -25,7 +26,7 @@ defmodule Stripe.Identity.VerificationSession do
       :verified_outputs
     ]
 
-    @typedoc "The `identity.verification_session` type.\n\n  * `client_reference_id` A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.\n  * `client_secret` The short-lived client secret used by Stripe.js to [show a verification modal](https://stripe.com/docs/js/identity/modal) inside your app. This client secret expires after 24 hours and can only be used once. Don’t store it, log it, embed it in a URL, or expose it to anyone other than the user. Make sure that you have TLS enabled on any page that includes the client secret. Refer to our docs on [passing the client secret to the frontend](https://stripe.com/docs/identity/verification-sessions#client-secret) to learn more.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `last_error` If present, this property tells you the last error encountered when processing the verification.\n  * `last_verification_report` ID of the most recent VerificationReport. [Learn more about accessing detailed verification results.](https://stripe.com/docs/identity/verification-sessions#results)\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `options` A set of options for the session’s verification checks.\n  * `provided_details` Details provided about the user being verified. These details may be shown to the user.\n  * `redaction` Redaction status of this VerificationSession. If the VerificationSession is not redacted, this field will be null.\n  * `related_customer` Customer ID\n  * `related_person` \n  * `status` Status of this VerificationSession. [Learn more about the lifecycle of sessions](https://stripe.com/docs/identity/how-sessions-work).\n  * `type` The type of [verification check](https://stripe.com/docs/identity/verification-checks) to be performed.\n  * `url` The short-lived URL that you use to redirect a user to Stripe to submit their identity information. This URL expires after 48 hours and can only be used once. Don’t store it, log it, send it in emails or expose it to anyone other than the user. Refer to our docs on [verifying identity documents](https://stripe.com/docs/identity/verify-identity-documents?platform=web&type=redirect) to learn how to redirect users to Stripe.\n  * `verification_flow` The configuration token of a verification flow from the dashboard.\n  * `verified_outputs` The user’s verified data.\n"
+    @typedoc "The `identity.verification_session` type.\n\n  * `client_reference_id` A string to reference this user. This can be a customer ID, a session ID, or similar, and can be used to reconcile this verification with your internal systems.\n  * `client_secret` The short-lived client secret used by Stripe.js to [show a verification modal](https://docs.stripe.com/js/identity/modal) inside your app. This client secret expires after 24 hours and can only be used once. Don’t store it, log it, embed it in a URL, or expose it to anyone other than the user. Make sure that you have TLS enabled on any page that includes the client secret. Refer to our docs on [passing the client secret to the frontend](https://docs.stripe.com/identity/verification-sessions#client-secret) to learn more.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `id` Unique identifier for the object.\n  * `last_error` If present, this property tells you the last error encountered when processing the verification.\n  * `last_verification_report` ID of the most recent VerificationReport. [Learn more about accessing detailed verification results.](https://docs.stripe.com/identity/verification-sessions#results)\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `options` A set of options for the session’s verification checks.\n  * `provided_details` Details provided about the user being verified. These details may be shown to the user.\n  * `redaction` Redaction status of this VerificationSession. If the VerificationSession is not redacted, this field will be null.\n  * `related_customer` Customer ID\n  * `related_customer_account` The ID of the Account representing a customer.\n  * `related_person` \n  * `status` Status of this VerificationSession. [Learn more about the lifecycle of sessions](https://docs.stripe.com/identity/how-sessions-work).\n  * `type` The type of [verification check](https://docs.stripe.com/identity/verification-checks) to be performed.\n  * `url` The short-lived URL that you use to redirect a user to Stripe to submit their identity information. This URL expires after 48 hours and can only be used once. Don’t store it, log it, send it in emails or expose it to anyone other than the user. Refer to our docs on [verifying identity documents](https://docs.stripe.com/identity/verify-identity-documents?platform=web&type=redirect) to learn how to redirect users to Stripe.\n  * `verification_flow` The configuration token of a verification flow from the dashboard.\n  * `verified_outputs` The user’s verified data.\n"
     @type t :: %__MODULE__{
             client_reference_id: binary | nil,
             client_secret: binary | nil,
@@ -40,6 +41,7 @@ defmodule Stripe.Identity.VerificationSession do
             provided_details: term | nil,
             redaction: term | nil,
             related_customer: binary | nil,
+            related_customer_account: binary | nil,
             related_person: term,
             status: binary,
             type: binary,
@@ -75,12 +77,12 @@ defmodule Stripe.Identity.VerificationSession do
   )
 
   (
-    @typedoc "Details provided about the user being verified. These details may be shown to the user."
+    @typedoc "Details provided about the user being verified. These details might be shown to the user."
     @type provided_details :: %{optional(:email) => binary, optional(:phone) => binary}
   )
 
   (
-    @typedoc "Tokens referencing a Person resource and it's associated account."
+    @typedoc "Tokens referencing a Person resource and its associated account."
     @type related_person :: %{optional(:account) => binary, optional(:person) => binary}
   )
 
@@ -97,6 +99,7 @@ defmodule Stripe.Identity.VerificationSession do
                 optional(:expand) => list(binary),
                 optional(:limit) => integer,
                 optional(:related_customer) => binary,
+                optional(:related_customer_account) => binary,
                 optional(:starting_after) => binary,
                 optional(:status) => :canceled | :processing | :requires_input | :verified
               },
@@ -109,7 +112,8 @@ defmodule Stripe.Identity.VerificationSession do
         path =
           Stripe.OpenApi.Path.replace_path_params("/v1/identity/verification_sessions", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -155,7 +159,8 @@ defmodule Stripe.Identity.VerificationSession do
             [session]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -177,6 +182,7 @@ defmodule Stripe.Identity.VerificationSession do
                 optional(:options) => options,
                 optional(:provided_details) => provided_details,
                 optional(:related_customer) => binary,
+                optional(:related_customer_account) => binary,
                 optional(:related_person) => related_person,
                 optional(:return_url) => binary,
                 optional(:type) => :document | :id_number,
@@ -191,7 +197,8 @@ defmodule Stripe.Identity.VerificationSession do
         path =
           Stripe.OpenApi.Path.replace_path_params("/v1/identity/verification_sessions", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -243,7 +250,8 @@ defmodule Stripe.Identity.VerificationSession do
             [session]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -289,7 +297,8 @@ defmodule Stripe.Identity.VerificationSession do
             [session]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -335,7 +344,8 @@ defmodule Stripe.Identity.VerificationSession do
             [session]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

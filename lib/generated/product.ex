@@ -1,7 +1,7 @@
 defmodule Stripe.Product do
   use Stripe.Entity
 
-  @moduledoc "Products describe the specific goods or services you offer to your customers.\nFor example, you might offer a Standard and Premium version of your goods or service; each version would be a separate Product.\nThey can be used in conjunction with [Prices](https://stripe.com/docs/api#prices) to configure pricing in Payment Links, Checkout, and Subscriptions.\n\nRelated guides: [Set up a subscription](https://stripe.com/docs/billing/subscriptions/set-up-subscription),\n[share a Payment Link](https://stripe.com/docs/payment-links),\n[accept payments with Checkout](https://stripe.com/docs/payments/accept-a-payment#create-product-prices-upfront),\nand more about [Products and Prices](https://stripe.com/docs/products-prices/overview)"
+  @moduledoc "Products describe the specific goods or services you offer to your customers.\nFor example, you might offer a Standard and Premium version of your goods or service; each version would be a separate Product.\nThey can be used in conjunction with [Prices](https://docs.stripe.com/api#prices) to configure pricing in Payment Links, Checkout, and Subscriptions.\n\nRelated guides: [Set up a subscription](https://docs.stripe.com/billing/subscriptions/set-up-subscription),\n[share a Payment Link](https://docs.stripe.com/payment-links),\n[accept payments with Checkout](https://docs.stripe.com/payments/accept-a-payment#create-product-prices-upfront),\nand more about [Products and Prices](https://docs.stripe.com/products-prices/overview)"
   (
     defstruct [
       :active,
@@ -19,13 +19,14 @@ defmodule Stripe.Product do
       :shippable,
       :statement_descriptor,
       :tax_code,
+      :tax_details,
       :type,
       :unit_label,
       :updated,
       :url
     ]
 
-    @typedoc "The `product` type.\n\n  * `active` Whether the product is currently available for purchase.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `default_price` The ID of the [Price](https://stripe.com/docs/api/prices) object that is the default price for this product.\n  * `description` The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.\n  * `id` Unique identifier for the object.\n  * `images` A list of up to 8 URLs of images for this product, meant to be displayable to the customer.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `marketing_features` A list of up to 15 marketing features for this product. These are displayed in [pricing tables](https://stripe.com/docs/payments/checkout/pricing-table).\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` The product's name, meant to be displayable to the customer.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `package_dimensions` The dimensions of this product for shipping purposes.\n  * `shippable` Whether this product is shipped (i.e., physical goods).\n  * `statement_descriptor` Extra information about a product which will appear on your customer's credit card statement. In the case that multiple products are billed at once, the first statement descriptor will be used. Only used for subscription payments.\n  * `tax_code` A [tax code](https://stripe.com/docs/tax/tax-categories) ID.\n  * `type` The type of the product. The product is either of type `good`, which is eligible for use with Orders and SKUs, or `service`, which is eligible for use with Subscriptions and Plans.\n  * `unit_label` A label that represents units of this product. When set, this will be included in customers' receipts, invoices, Checkout, and the customer portal.\n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n  * `url` A URL of a publicly-accessible webpage for this product.\n"
+    @typedoc "The `product` type.\n\n  * `active` Whether the product is currently available for purchase.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `default_price` The ID of the [Price](https://docs.stripe.com/api/prices) object that is the default price for this product.\n  * `description` The product's description, meant to be displayable to the customer. Use this field to optionally store a long form explanation of the product being sold for your own rendering purposes.\n  * `id` Unique identifier for the object.\n  * `images` A list of up to 8 URLs of images for this product, meant to be displayable to the customer.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `marketing_features` A list of up to 15 marketing features for this product. These are displayed in [pricing tables](https://docs.stripe.com/payments/checkout/pricing-table).\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format.\n  * `name` The product's name, meant to be displayable to the customer.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `package_dimensions` The dimensions of this product for shipping purposes.\n  * `shippable` Whether this product is shipped (i.e., physical goods).\n  * `statement_descriptor` Extra information about a product which will appear on your customer's credit card statement. In the case that multiple products are billed at once, the first statement descriptor will be used. Only used for subscription payments.\n  * `tax_code` A [tax code](https://docs.stripe.com/tax/tax-categories) ID.\n  * `tax_details` Tax details for this product, including the [tax code](/tax/tax-codes) and an optional performance location.\n  * `type` The type of the product. The product is either of type `good`, which is eligible for use with Orders and SKUs, or `service`, which is eligible for use with Subscriptions and Plans.\n  * `unit_label` A label that represents units of this product. When set, this will be included in customers' receipts, invoices, Checkout, and the customer portal.\n  * `updated` Time at which the object was last updated. Measured in seconds since the Unix epoch.\n  * `url` A URL of a publicly-accessible webpage for this product.\n"
     @type t :: %__MODULE__{
             active: boolean,
             created: integer,
@@ -42,6 +43,7 @@ defmodule Stripe.Product do
             shippable: boolean | nil,
             statement_descriptor: binary | nil,
             tax_code: (binary | Stripe.TaxCode.t()) | nil,
+            tax_details: term | nil,
             type: binary,
             unit_label: binary | nil,
             updated: integer,
@@ -70,7 +72,7 @@ defmodule Stripe.Product do
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object. This Price will be set as the default price for this product."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object. This Price will be set as the default price for this product."
     @type default_price_data :: %{
             optional(:currency) => binary,
             optional(:currency_options) => map(),
@@ -85,7 +87,10 @@ defmodule Stripe.Product do
 
   (
     @typedoc nil
-    @type marketing_features :: %{optional(:name) => binary}
+    @type marketing_features :: %{
+            optional(:loss_message) => binary | binary,
+            optional(:name) => binary
+          }
   )
 
   (
@@ -103,6 +108,14 @@ defmodule Stripe.Product do
     @type recurring :: %{
             optional(:interval) => :day | :month | :week | :year,
             optional(:interval_count) => integer
+          }
+  )
+
+  (
+    @typedoc "Tax details for this product, including the [tax code](/tax/tax-codes) and an optional performance location."
+    @type tax_details :: %{
+            optional(:performance_location) => binary,
+            optional(:tax_code) => binary | binary
           }
   )
 
@@ -137,7 +150,8 @@ defmodule Stripe.Product do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
@@ -171,7 +185,8 @@ defmodule Stripe.Product do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/products", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -214,7 +229,8 @@ defmodule Stripe.Product do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -243,7 +259,8 @@ defmodule Stripe.Product do
       def search(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/products/search", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -272,6 +289,7 @@ defmodule Stripe.Product do
                 optional(:shippable) => boolean,
                 optional(:statement_descriptor) => binary,
                 optional(:tax_code) => binary,
+                optional(:tax_details) => tax_details,
                 optional(:type) => :good | :service,
                 optional(:unit_label) => binary,
                 optional(:url) => binary
@@ -281,7 +299,8 @@ defmodule Stripe.Product do
       def create(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/products", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
@@ -310,6 +329,7 @@ defmodule Stripe.Product do
                 optional(:shippable) => boolean,
                 optional(:statement_descriptor) => binary,
                 optional(:tax_code) => binary | binary,
+                optional(:tax_details) => tax_details | binary,
                 optional(:unit_label) => binary | binary,
                 optional(:url) => binary | binary
               },
@@ -339,7 +359,8 @@ defmodule Stripe.Product do
             [id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

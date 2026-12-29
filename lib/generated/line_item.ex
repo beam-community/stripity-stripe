@@ -1,7 +1,7 @@
 defmodule Stripe.LineItem do
   use Stripe.Entity
 
-  @moduledoc "Invoice Line Items represent the individual lines within an [invoice](https://stripe.com/docs/api/invoices) and only exist within the context of an invoice.\n\nEach line item is backed by either an [invoice item](https://stripe.com/docs/api/invoiceitems) or a [subscription item](https://stripe.com/docs/api/subscription_items)."
+  @moduledoc "Invoice Line Items represent the individual lines within an [invoice](https://docs.stripe.com/api/invoices) and only exist within the context of an invoice.\n\nEach line item is backed by either an [invoice item](https://docs.stripe.com/api/invoiceitems) or a [subscription item](https://docs.stripe.com/api/subscription_items)."
   (
     defstruct [
       :amount,
@@ -20,11 +20,13 @@ defmodule Stripe.LineItem do
       :pretax_credit_amounts,
       :pricing,
       :quantity,
+      :quantity_decimal,
       :subscription,
+      :subtotal,
       :taxes
     ]
 
-    @typedoc "The `line_item` type.\n\n  * `amount` The amount, in cents (or local equivalent).\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `discount_amounts` The amount of discount calculated per discount for this line item.\n  * `discountable` If true, discounts will apply to this line item. Always false for prorations.\n  * `discounts` The discounts applied to the invoice line item. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.\n  * `id` Unique identifier for the object.\n  * `invoice` The ID of the invoice that contains this line item.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `metadata` Set of [key-value pairs](https://stripe.com/docs/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Note that for line items with `type=subscription`, `metadata` reflects the current metadata from the subscription associated with the line item, unless the invoice line was directly updated with different metadata after creation.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `parent` The parent that generated this line item.\n  * `period` \n  * `pretax_credit_amounts` Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this line item.\n  * `pricing` The pricing information of the line item.\n  * `quantity` The quantity of the subscription, if the line item is a subscription or a proration.\n  * `subscription` \n  * `taxes` The tax information of the line item.\n"
+    @typedoc "The `line_item` type.\n\n  * `amount` The amount, in cents (or local equivalent).\n  * `currency` Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies).\n  * `description` An arbitrary string attached to the object. Often useful for displaying to users.\n  * `discount_amounts` The amount of discount calculated per discount for this line item.\n  * `discountable` If true, discounts will apply to this line item. Always false for prorations.\n  * `discounts` The discounts applied to the invoice line item. Line item discounts are applied before invoice discounts. Use `expand[]=discounts` to expand each discount.\n  * `id` Unique identifier for the object.\n  * `invoice` The ID of the invoice that contains this line item.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `metadata` Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Note that for line items with `type=subscription`, `metadata` reflects the current metadata from the subscription associated with the line item, unless the invoice line was directly updated with different metadata after creation.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `parent` The parent that generated this line item.\n  * `period` \n  * `pretax_credit_amounts` Contains pretax credit amounts (ex: discount, credit grants, etc) that apply to this line item.\n  * `pricing` The pricing information of the line item.\n  * `quantity` Quantity of units for the invoice line item in integer format, with any decimal precision truncated. For the line item's full-precision decimal quantity, use `quantity_decimal`. This field will be deprecated in favor of `quantity_decimal` in a future version. If the line item is a proration or subscription, the quantity of the subscription that the proration was computed for.\n  * `quantity_decimal` Non-negative decimal with at most 12 decimal places. The quantity of units for the line item.\n  * `subscription` \n  * `subtotal` The subtotal of the line item, in cents (or local equivalent), before any discounts or taxes.\n  * `taxes` The tax information of the line item.\n"
     @type t :: %__MODULE__{
             amount: integer,
             currency: binary,
@@ -42,7 +44,9 @@ defmodule Stripe.LineItem do
             pretax_credit_amounts: term | nil,
             pricing: term | nil,
             quantity: integer | nil,
+            quantity_decimal: binary | nil,
             subscription: (binary | Stripe.Subscription.t()) | nil,
+            subtotal: integer,
             taxes: term | nil
           }
   )
@@ -57,12 +61,12 @@ defmodule Stripe.LineItem do
   )
 
   (
-    @typedoc "The period associated with this invoice item. When set to different values, the period will be rendered on the invoice. If you have [Stripe Revenue Recognition](https://stripe.com/docs/revenue-recognition) enabled, the period will be used to recognize and defer revenue. See the [Revenue Recognition documentation](https://stripe.com/docs/revenue-recognition/methodology/subscriptions-and-invoicing) for details."
+    @typedoc "The period associated with this invoice item. When set to different values, the period will be rendered on the invoice. If you have [Stripe Revenue Recognition](https://docs.stripe.com/revenue-recognition) enabled, the period will be used to recognize and defer revenue. See the [Revenue Recognition documentation](https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing) for details."
     @type period :: %{optional(:end) => integer, optional(:start) => integer}
   )
 
   (
-    @typedoc "Data used to generate a new [Price](https://stripe.com/docs/api/prices) object inline."
+    @typedoc "Data used to generate a new [Price](https://docs.stripe.com/api/prices) object inline."
     @type price_data :: %{
             optional(:currency) => binary,
             optional(:product) => binary,
@@ -86,6 +90,7 @@ defmodule Stripe.LineItem do
             optional(:metadata) => %{optional(binary) => binary},
             optional(:name) => binary,
             optional(:tax_code) => binary,
+            optional(:tax_details) => tax_details,
             optional(:unit_label) => binary
           }
   )
@@ -116,6 +121,14 @@ defmodule Stripe.LineItem do
   )
 
   (
+    @typedoc "Tax details for this product, including the [tax code](/tax/tax-codes) and an optional performance location."
+    @type tax_details :: %{
+            optional(:performance_location) => binary,
+            optional(:tax_code) => binary | binary
+          }
+  )
+
+  (
     @typedoc "Data to find or create a TaxRate object.\n\nStripe automatically creates or reuses a TaxRate object for each tax amount. If the `tax_rate_data` exactly matches a previous value, Stripe will reuse the TaxRate object. TaxRate objects created automatically by Stripe are immediately archived, do not appear in the line item’s `tax_rates`, and cannot be directly added to invoices, payments, or line items."
     @type tax_rate_data :: %{
             optional(:country) => binary,
@@ -128,19 +141,33 @@ defmodule Stripe.LineItem do
             optional(:percentage) => number,
             optional(:state) => binary,
             optional(:tax_type) =>
-              :amusement_tax
+              :admissions_tax
+              | :amusement_tax
+              | :attendance_tax
               | :communications_tax
+              | :digital_excise_tax
+              | :entertainment_tax
+              | :get_fund
+              | :gross_receipts_tax
               | :gst
+              | :hospitality_tax
               | :hst
               | :igst
               | :jct
               | :lease_tax
+              | :luxury_tax
+              | :mass_transit_parking_tax
+              | :nhil
+              | :parking_tax
               | :pst
               | :qst
+              | :resort_tax
               | :retail_delivery_fee
               | :rst
               | :sales_tax
               | :service_tax
+              | :tourism_tax
+              | :utility_users_tax
               | :vat
           }
   )
@@ -187,7 +214,8 @@ defmodule Stripe.LineItem do
             [invoice]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
@@ -215,6 +243,7 @@ defmodule Stripe.LineItem do
                 optional(:price_data) => price_data,
                 optional(:pricing) => pricing,
                 optional(:quantity) => integer,
+                optional(:quantity_decimal) => binary,
                 optional(:tax_amounts) => list(tax_amounts) | binary,
                 optional(:tax_rates) => list(binary) | binary
               },
@@ -259,7 +288,8 @@ defmodule Stripe.LineItem do
             [invoice, line_item_id]
           )
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)

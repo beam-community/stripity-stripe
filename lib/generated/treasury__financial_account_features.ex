@@ -16,14 +16,15 @@ defmodule Stripe.Treasury.FinancialAccountFeatures do
 
     @typedoc "The `treasury.financial_account_features` type.\n\n  * `card_issuing` \n  * `deposit_insurance` \n  * `financial_addresses` \n  * `inbound_transfers` \n  * `intra_stripe_flows` \n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `outbound_payments` \n  * `outbound_transfers` \n"
     @type t :: %__MODULE__{
-            card_issuing: term,
-            deposit_insurance: term,
-            financial_addresses: term,
-            inbound_transfers: term,
-            intra_stripe_flows: term,
+            card_issuing: Stripe.TreasuryFinancialAccountsResourceToggleSettings.t(),
+            deposit_insurance: Stripe.TreasuryFinancialAccountsResourceToggleSettings.t(),
+            financial_addresses:
+              Stripe.TreasuryFinancialAccountsResourceFinancialAddressesFeatures.t(),
+            inbound_transfers: Stripe.TreasuryFinancialAccountsResourceInboundTransfers.t(),
+            intra_stripe_flows: Stripe.TreasuryFinancialAccountsResourceToggleSettings.t(),
             object: binary,
-            outbound_payments: term,
-            outbound_transfers: term
+            outbound_payments: Stripe.TreasuryFinancialAccountsResourceOutboundPayments.t(),
+            outbound_transfers: Stripe.TreasuryFinancialAccountsResourceOutboundTransfers.t()
           }
   )
 end

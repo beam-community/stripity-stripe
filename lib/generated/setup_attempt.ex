@@ -8,6 +8,7 @@ defmodule Stripe.SetupAttempt do
       :attach_to_self,
       :created,
       :customer,
+      :customer_account,
       :flow_directions,
       :id,
       :livemode,
@@ -21,12 +22,13 @@ defmodule Stripe.SetupAttempt do
       :usage
     ]
 
-    @typedoc "The `setup_attempt` type.\n\n  * `application` The value of [application](https://stripe.com/docs/api/setup_intents/object#setup_intent_object-application) on the SetupIntent at the time of this confirmation.\n  * `attach_to_self` If present, the SetupIntent's payment method will be attached to the in-context Stripe Account.\n\nIt can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer` The value of [customer](https://stripe.com/docs/api/setup_intents/object#setup_intent_object-customer) on the SetupIntent at the time of this confirmation.\n  * `flow_directions` Indicates the directions of money movement for which this payment method is intended to be used.\n\nInclude `inbound` if you intend to use the payment method as the origin to pull funds from. Include `outbound` if you intend to use the payment method as the destination to send funds to. You can include both if you intend to use the payment method for both purposes.\n  * `id` Unique identifier for the object.\n  * `livemode` Has the value `true` if the object exists in live mode or the value `false` if the object exists in test mode.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The value of [on_behalf_of](https://stripe.com/docs/api/setup_intents/object#setup_intent_object-on_behalf_of) on the SetupIntent at the time of this confirmation.\n  * `payment_method` ID of the payment method used with this SetupAttempt.\n  * `payment_method_details` \n  * `setup_error` The error encountered during this attempt to confirm the SetupIntent, if any.\n  * `setup_intent` ID of the SetupIntent that this attempt belongs to.\n  * `status` Status of this SetupAttempt, one of `requires_confirmation`, `requires_action`, `processing`, `succeeded`, `failed`, or `abandoned`.\n  * `usage` The value of [usage](https://stripe.com/docs/api/setup_intents/object#setup_intent_object-usage) on the SetupIntent at the time of this confirmation, one of `off_session` or `on_session`.\n"
+    @typedoc "The `setup_attempt` type.\n\n  * `application` The value of [application](https://docs.stripe.com/api/setup_intents/object#setup_intent_object-application) on the SetupIntent at the time of this confirmation.\n  * `attach_to_self` If present, the SetupIntent's payment method will be attached to the in-context Stripe Account.\n\nIt can only be used for this Stripe Account’s own money movement flows like InboundTransfer and OutboundTransfers. It cannot be set to true when setting up a PaymentMethod for a Customer, and defaults to false when attaching a PaymentMethod to a Customer.\n  * `created` Time at which the object was created. Measured in seconds since the Unix epoch.\n  * `customer` The value of [customer](https://docs.stripe.com/api/setup_intents/object#setup_intent_object-customer) on the SetupIntent at the time of this confirmation.\n  * `customer_account` The value of [customer_account](https://docs.stripe.com/api/setup_intents/object#setup_intent_object-customer_account) on the SetupIntent at the time of this confirmation.\n  * `flow_directions` Indicates the directions of money movement for which this payment method is intended to be used.\n\nInclude `inbound` if you intend to use the payment method as the origin to pull funds from. Include `outbound` if you intend to use the payment method as the destination to send funds to. You can include both if you intend to use the payment method for both purposes.\n  * `id` Unique identifier for the object.\n  * `livemode` If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`.\n  * `object` String representing the object's type. Objects of the same type share the same value.\n  * `on_behalf_of` The value of [on_behalf_of](https://docs.stripe.com/api/setup_intents/object#setup_intent_object-on_behalf_of) on the SetupIntent at the time of this confirmation.\n  * `payment_method` ID of the payment method used with this SetupAttempt.\n  * `payment_method_details` \n  * `setup_error` The error encountered during this attempt to confirm the SetupIntent, if any.\n  * `setup_intent` ID of the SetupIntent that this attempt belongs to.\n  * `status` Status of this SetupAttempt, one of `requires_confirmation`, `requires_action`, `processing`, `succeeded`, `failed`, or `abandoned`.\n  * `usage` The value of [usage](https://docs.stripe.com/api/setup_intents/object#setup_intent_object-usage) on the SetupIntent at the time of this confirmation, one of `off_session` or `on_session`.\n"
     @type t :: %__MODULE__{
-            application: (binary | term) | nil,
+            application: (binary | Stripe.Application.t()) | nil,
             attach_to_self: boolean,
             created: integer,
             customer: (binary | Stripe.Customer.t() | Stripe.DeletedCustomer.t()) | nil,
+            customer_account: binary | nil,
             flow_directions: term | nil,
             id: binary,
             livemode: boolean,
@@ -73,7 +75,8 @@ defmodule Stripe.SetupAttempt do
       def list(params \\ %{}, opts \\ []) do
         path = Stripe.OpenApi.Path.replace_path_params("/v1/setup_attempts", [], [])
 
-        Stripe.Request.new_request(opts)
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:get)
