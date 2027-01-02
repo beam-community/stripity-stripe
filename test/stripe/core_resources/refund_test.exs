@@ -13,14 +13,16 @@ defmodule Stripe.RefundTest do
     assert_stripe_requested(:get, "/v1/charges/ch123/refunds/re_123")
   end
 
-  # @tag :skip
-  # test "refund is retrievable" do
-  #   # /v1/refunds/{refund}" && /v1/charges/{charge}/refunds/{refund}"
-  #   # IO.inspect Stripe.Refund.__info__(:functions)
-  #  retrieve_refund operation doesn't exist in the API
-  #   assert {:ok, %Stripe.Refund{}} = Stripe.Refund.retrieve_refund("re_123")
-  #   assert_stripe_requested(:get, "/v1/refunds/re_123")
-  # end
+  test "is listable without a charge" do
+    assert {:ok, %Stripe.List{data: refunds}} = Stripe.Refund.list_all(%{limit: 3})
+    assert_stripe_requested(:get, "/v1/refunds", query: %{limit: 3})
+    assert %Stripe.Refund{} = hd(refunds)
+  end
+
+  test "is retrievable without a charge" do
+    assert {:ok, %Stripe.Refund{}} = Stripe.Refund.retrieve_by_id("re_123")
+    assert_stripe_requested(:get, "/v1/refunds/re_123")
+  end
 
   test "is creatable" do
     assert {:ok, %Stripe.Refund{}} = Stripe.Refund.create(%{charge: "ch_123"})

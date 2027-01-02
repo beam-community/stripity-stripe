@@ -15,8 +15,9 @@ defmodule Stripe.OpenApi.Phases.BuildModules do
            description: map["description"],
            operations:
              (map["x-stripeOperations"] || [])
-             # see connect/account_test.exs
-             |> Enum.uniq_by(& &1["method_name"])
+             # Operations on different paths can share a method name. They all have to reach the
+             # operation mapping in `Stripe.OpenApi.Phases.Compile`, which names them apart.
+             |> Enum.uniq_by(&{&1["method_name"], &1["operation"], &1["path"]})
              |> Enum.map(&%{&1 | "method_name" => Macro.underscore(&1["method_name"])}),
            # credo:disable-for-next-line Credo.Check.Warning.UnsafeToAtom
            module: Module.concat(["Stripe" | resource]),
