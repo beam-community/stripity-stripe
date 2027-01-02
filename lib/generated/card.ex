@@ -80,6 +80,18 @@ defmodule Stripe.Card do
   )
 
   (
+    @typedoc "Owner's address."
+    @type address :: %{
+            optional(:city) => binary,
+            optional(:country) => binary,
+            optional(:line1) => binary,
+            optional(:line2) => binary,
+            optional(:postal_code) => binary,
+            optional(:state) => binary
+          }
+  )
+
+  (
     @typedoc "One or more documents that support the [Bank account ownership verification](https://support.stripe.com/questions/bank-account-ownership-verification) requirement. Must be a document associated with the bank account that displays the last 4 digits of the account number, either a statement or a check."
     @type bank_account_ownership_verification :: %{optional(:files) => list(binary)}
   )
@@ -88,6 +100,16 @@ defmodule Stripe.Card do
     @typedoc "Documents that may be submitted to satisfy various informational requests."
     @type documents :: %{
             optional(:bank_account_ownership_verification) => bank_account_ownership_verification
+          }
+  )
+
+  (
+    @typedoc nil
+    @type owner :: %{
+            optional(:address) => address,
+            optional(:email) => binary,
+            optional(:name) => binary,
+            optional(:phone) => binary
           }
   )
 
@@ -141,6 +163,69 @@ defmodule Stripe.Card do
 
         Stripe.Request.new_request(opts)
         |> Stripe.Request.put_endpoint(path)
+        |> Stripe.Request.put_method(:delete)
+        |> Stripe.Request.make_request()
+      end
+    )
+  )
+
+  (
+    nil
+
+    @doc "<p>Delete a specified source for a given customer.</p>\n\n#### Details\n\n * Method: `delete`\n * Path: `/v1/customers/{customer}/sources/{id}`\n"
+    (
+      @spec delete_source(
+              customer :: binary(),
+              id :: binary(),
+              params :: %{optional(:expand) => list(binary)},
+              opts :: Keyword.t()
+            ) ::
+              {:ok, Stripe.PaymentSource.t() | Stripe.DeletedPaymentSource.t()}
+              | {:error, Stripe.ApiErrors.t()}
+              | {:error, term()}
+      def delete_source(customer, id, params \\ %{}, opts \\ []) do
+        path =
+          Stripe.OpenApi.Path.replace_path_params(
+            "/v1/customers/{customer}/sources/{id}",
+            [
+              %{
+                __struct__: OpenApiGen.Blueprint.Parameter,
+                in: "path",
+                name: "customer",
+                required: true,
+                schema: %{
+                  __struct__: OpenApiGen.Blueprint.Parameter.Schema,
+                  any_of: [],
+                  items: [],
+                  name: "customer",
+                  properties: [],
+                  title: nil,
+                  type: "string"
+                }
+              },
+              %{
+                __struct__: OpenApiGen.Blueprint.Parameter,
+                in: "path",
+                name: "id",
+                required: true,
+                schema: %{
+                  __struct__: OpenApiGen.Blueprint.Parameter.Schema,
+                  any_of: [],
+                  items: [],
+                  name: "id",
+                  properties: [],
+                  title: nil,
+                  type: "string"
+                }
+              }
+            ],
+            [customer, id]
+          )
+
+        opts
+        |> Stripe.Request.new_request()
+        |> Stripe.Request.put_endpoint(path)
+        |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:delete)
         |> Stripe.Request.make_request()
       end
@@ -218,6 +303,84 @@ defmodule Stripe.Card do
           )
 
         Stripe.Request.new_request(opts)
+        |> Stripe.Request.put_endpoint(path)
+        |> Stripe.Request.put_params(params)
+        |> Stripe.Request.put_method(:post)
+        |> Stripe.Request.make_request()
+      end
+    )
+  )
+
+  (
+    nil
+
+    @doc "<p>Update a specified source for a given customer.</p>\n\n#### Details\n\n * Method: `post`\n * Path: `/v1/customers/{customer}/sources/{id}`\n"
+    (
+      @spec update_source(
+              customer :: binary(),
+              id :: binary(),
+              params :: %{
+                optional(:account_holder_name) => binary,
+                optional(:account_holder_type) => :company | :individual,
+                optional(:address_city) => binary,
+                optional(:address_country) => binary,
+                optional(:address_line1) => binary,
+                optional(:address_line2) => binary,
+                optional(:address_state) => binary,
+                optional(:address_zip) => binary,
+                optional(:exp_month) => binary,
+                optional(:exp_year) => binary,
+                optional(:expand) => list(binary),
+                optional(:metadata) => %{optional(binary) => binary} | binary,
+                optional(:name) => binary,
+                optional(:owner) => owner
+              },
+              opts :: Keyword.t()
+            ) ::
+              {:ok, Stripe.Card.t() | Stripe.BankAccount.t() | Stripe.Source.t()}
+              | {:error, Stripe.ApiErrors.t()}
+              | {:error, term()}
+      def update_source(customer, id, params \\ %{}, opts \\ []) do
+        path =
+          Stripe.OpenApi.Path.replace_path_params(
+            "/v1/customers/{customer}/sources/{id}",
+            [
+              %{
+                __struct__: OpenApiGen.Blueprint.Parameter,
+                in: "path",
+                name: "customer",
+                required: true,
+                schema: %{
+                  __struct__: OpenApiGen.Blueprint.Parameter.Schema,
+                  any_of: [],
+                  items: [],
+                  name: "customer",
+                  properties: [],
+                  title: nil,
+                  type: "string"
+                }
+              },
+              %{
+                __struct__: OpenApiGen.Blueprint.Parameter,
+                in: "path",
+                name: "id",
+                required: true,
+                schema: %{
+                  __struct__: OpenApiGen.Blueprint.Parameter.Schema,
+                  any_of: [],
+                  items: [],
+                  name: "id",
+                  properties: [],
+                  title: nil,
+                  type: "string"
+                }
+              }
+            ],
+            [customer, id]
+          )
+
+        opts
+        |> Stripe.Request.new_request()
         |> Stripe.Request.put_endpoint(path)
         |> Stripe.Request.put_params(params)
         |> Stripe.Request.put_method(:post)
